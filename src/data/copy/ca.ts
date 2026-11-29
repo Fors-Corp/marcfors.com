@@ -200,7 +200,7 @@ export const experience: readonly Job[] = [
 export const careerBreak: CareerBreak = {
   when: "Des 2025 — present",
   title: "CEO i CTO · Enginyer de programari IA",
-  body: "Entrego programari de nivell de producció de cap a cap amb un flux dirigit per agents: 5.742 contribucions l'últim any, 428 pull requests i releases contínues que passen per CodeQL, controls d'accessibilitat i auditories de dependències. Construint Wordkeep, Mensura, Fors, Forsight i sistemes RAG que citen les fonts. Els agents escriuen el codi. Jo fixo les regles, reparteixo per risc i només fusiono el que sobreviu.",
+  body: "Entrego programari de nivell de producció de cap a cap amb un flux dirigit per agents: 6.125 contribucions l'últim any, 220 pull requests (195 fusionades) en 7 repositoris durant els últims 30 dies i releases contínues que passen per CodeQL, controls d'accessibilitat i auditories de dependències. Construint Wordkeep, Mensura, Fors, Forsight i sistemes RAG que citen les fonts. Els agents escriuen el codi. Jo fixo les regles, reparteixo per risc i només fusiono el que sobreviu.",
 };
 
 export const education: readonly string[] = [
