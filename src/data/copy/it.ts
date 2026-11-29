@@ -200,7 +200,7 @@ export const experience: readonly Job[] = [
 export const careerBreak: CareerBreak = {
   when: "Dic 2025 — presente",
   title: "CEO e CTO · Ingegnere software IA",
-  body: "Porto software di livello produzione dall'inizio alla fine con un flusso guidato da agenti: 5.742 contributi nell'ultimo anno, 428 pull request e rilasci continui vincolati a CodeQL, controlli di accessibilità e audit delle dipendenze. Sto costruendo Wordkeep, Mensura, Fors, Forsight e sistemi RAG che citano le fonti. Gli agenti scrivono il codice. Io fisso le regole, smisto per rischio e unisco solo ciò che sopravvive.",
+  body: "Porto software di livello produzione dall'inizio alla fine con un flusso guidato da agenti: 6.125 contributi nell'ultimo anno, 220 pull request (195 unite) in 7 repository negli ultimi 30 giorni e rilasci continui vincolati a CodeQL, controlli di accessibilità e audit delle dipendenze. Sto costruendo Wordkeep, Mensura, Fors, Forsight e sistemi RAG che citano le fonti. Gli agenti scrivono il codice. Io fisso le regole, smisto per rischio e unisco solo ciò che sopravvive.",
 };
 
 export const education: readonly string[] = [

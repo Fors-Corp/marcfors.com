@@ -200,7 +200,7 @@ export const experience: readonly Job[] = [
 export const careerBreak: CareerBreak = {
   when: "Dez 2025 — heute",
   title: "CEO & CTO · KI-Softwareingenieur",
-  body: "Ich liefere produktionsreife Software von Anfang bis Ende mit einem agentengesteuerten Workflow: 5.742 Beiträge im letzten Jahr, 428 Pull-Requests und laufende Releases, abgesichert durch CodeQL, Barrierefreiheitsprüfungen und Abhängigkeits-Audits. Ich baue Wordkeep, Mensura, Fors, Forsight und RAG-Systeme, die ihre Quellen zitieren. Agenten schreiben den Code. Ich setze die Regeln, verteile nach Risiko und merge nur, was besteht.",
+  body: "Ich liefere produktionsreife Software von Anfang bis Ende mit einem agentengesteuerten Workflow: 6.125 Beiträge im letzten Jahr, 220 Pull-Requests (195 gemergt) in 7 Repositories in den letzten 30 Tagen und laufende Releases, abgesichert durch CodeQL, Barrierefreiheitsprüfungen und Abhängigkeits-Audits. Ich baue Wordkeep, Mensura, Fors, Forsight und RAG-Systeme, die ihre Quellen zitieren. Agenten schreiben den Code. Ich setze die Regeln, verteile nach Risiko und merge nur, was besteht.",
 };
 
 export const education: readonly string[] = [

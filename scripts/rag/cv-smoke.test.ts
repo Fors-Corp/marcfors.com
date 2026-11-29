@@ -13,7 +13,7 @@ import { contextCoversQuestion } from "../../src/lib/rag/lexical.js";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 const QUESTIONS: Array<{ q: string; must: RegExp }> = [
-  { q: "What roles has Marc held?", must: /Fors Corp|Dynatrace|CREALOGIX|T-Systems/i },
+  { q: "What roles has Marc held?", must: /CEO & CTO \| AI Software Engineer \| Fors Corp/i },
   { q: "What skills does Marc list on his CV?", must: /React|TypeScript|Claude Code|MCP/i },
   { q: "What languages does Marc speak?", must: /Italian \(intermediate\)|Catalan \(native\)/i },
   { q: "Is Marc open to remote roles?", must: /Open to remote roles/i },

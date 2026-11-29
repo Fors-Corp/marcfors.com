@@ -200,7 +200,7 @@ export const experience: readonly Job[] = [
 export const careerBreak: CareerBreak = {
   when: "Dec 2025 — present",
   title: "CEO & CTO · AI Software Engineer",
-  body: "I ship production-grade software end to end with an agent-driven workflow — 5,742 contributions in the last year, 428 pull requests, and continuous releases gated by CodeQL, accessibility checks and dependency audits. Building Wordkeep, Mensura, Fors, Forsight and citation-first RAG systems. Agents write the code. I set the rules, route by risk, and only merge what survives.",
+  body: "I ship production-grade software end to end with an agent-driven workflow — 6,125 contributions in the last year, 220 pull requests (195 merged) across 7 repositories in the last 30 days, and continuous releases gated by CodeQL, accessibility checks and dependency audits. Building Wordkeep, Mensura, Fors, Forsight and citation-first RAG systems. Agents write the code. I set the rules, route by risk, and only merge what survives.",
 };
 
 export const education: readonly string[] = [

@@ -47,7 +47,9 @@ describe("locale copy", () => {
     for (const locale of LOCALES) {
       expect(careerBreak[locale].title, locale).toMatch(/^CEO (&|y|i|e|et) CTO · /);
       expect(careerBreak[locale].body, locale).toMatch(/Wordkeep, Mensura, Fors, Forsight/);
-      expect(careerBreak[locale].body, locale).toMatch(/428/);
+      expect(careerBreak[locale].body, locale).toMatch(/6[,. ]125/);
+      expect(careerBreak[locale].body, locale).toMatch(/220/);
+      expect(careerBreak[locale].body, locale).toMatch(/195/);
     }
   });
 
