@@ -36,6 +36,13 @@ export function generateStaticParams() {
 // late swap was shifting the hero ~0.19 CLS. Optional keeps metric overrides and
 // skips the swap when the face is not ready in time — no CLS, brand fonts still
 // apply on warm/fast loads.
+//
+// Homepage LCP is the Spectral tagline (`p.tagline`). Keep Spectral latin
+// preloads (400 + 600 for the hero H1); do **not** preload Manrope — its
+// ~25 KiB High-priority latin file was competing with Spectral on the critical
+// path and leaving desktop LCP score at 0.98–0.99 (Perf rounds to 0.99 under
+// CI noise). Manrope still self-hosts with `display: optional` and loads when
+// body/UI first needs it.
 const serif = Spectral({
   subsets: ["latin"],
   weight: ["400", "600"],
@@ -50,6 +57,7 @@ const mono = Manrope({
   variable: "--font-mono-loaded",
   display: "optional",
   adjustFontFallback: true,
+  preload: false,
 });
 
 // Match the paper/ink palette backgrounds (src/lib/themePalettes.ts) so the mobile

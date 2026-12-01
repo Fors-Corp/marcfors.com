@@ -4,9 +4,10 @@ import { describe, expect, it } from "vitest";
 import { careerBreak, contact, copy, education, experience, languages, skills } from "@/data/copy";
 import { featured } from "@/data/projects";
 
-// `app/[locale]/layout.tsx` preloads only the `latin` subset of Spectral and
-// Manrope. That is safe exactly as long as no shipped string needs a glyph that
-// lives in `latin-ext` instead — so this guard fails the build the moment one does.
+// `app/[locale]/layout.tsx` preloads only the `latin` subset of Spectral
+// (Manrope is `preload: false` — LCP is Spectral). That is safe exactly as long
+// as no shipped string needs a glyph that lives in `latin-ext` instead — so this
+// guard fails the build the moment one does.
 //
 // Failing is the point. next/font still emits the `latin-ext` @font-face rules
 // with their `unicode-range`, so a stray character degrades to a lazy fetch rather
@@ -79,6 +80,11 @@ describe("font subset", () => {
     expect(layout).toMatch(/Manrope\(\{[\s\S]*?weight: \["400", "500", "600"\]/);
     expect(layout).not.toMatch(/weight: \[[^\]]*700/);
     expect(layout.match(/display: "optional"/g)).toHaveLength(2);
+    // LCP is Spectral; Manrope must not steal a High-priority preload slot.
+    expect(layout).toMatch(/Manrope\(\{[\s\S]*?preload: false/);
+    const spectralBlock = layout.match(/const serif = Spectral\(\{[\s\S]*?\}\);/)?.[0] ?? "";
+    expect(spectralBlock).toContain('weight: ["400", "600"]');
+    expect(spectralBlock).not.toContain("preload: false");
     expect(readFileSync(path.join(SRC, "app/globals.css"), "utf8")).toMatch(/font-synthesis: none/);
   });
 });

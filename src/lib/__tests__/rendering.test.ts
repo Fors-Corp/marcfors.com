@@ -74,9 +74,10 @@ describe("static rendering invariants", () => {
     expect(config).toMatch(/experimental:\s*\{[\s\S]*inlineCss:\s*true/);
   });
 
-  it("defers the Wordkeep atlas until after load idle", () => {
+  it("defers the Wordkeep atlas until after post-load delay + idle", () => {
     const lazy = read("components/WordAtlasLazy.tsx");
-    expect(lazy).toMatch(/ATLAS_IDLE_TIMEOUT_MS\s*=\s*4_000/);
+    expect(lazy).toMatch(/ATLAS_POST_LOAD_DELAY_MS\s*=\s*8_000/);
+    expect(lazy).toMatch(/ATLAS_IDLE_TIMEOUT_MS\s*=\s*1_500/);
     expect(lazy).toContain('window.addEventListener("load"');
   });
 
@@ -86,6 +87,16 @@ describe("static rendering invariants", () => {
     expect(desk).toContain('import type { SignalStrings } from "@/components/SignalBoard"');
     expect(desk).not.toContain('from "@/components/SignalBoard"\n');
     expect(desk).not.toMatch(/import \{[^}]*\bSignalBoard\b/);
+    // dynamic() alone still mounts after hydration; DeferredMount keeps the
+    // web-vitals / activity chunks out of the mobile TBT window.
+    expect(desk).toContain("DeferredMount");
+    expect(desk).toMatch(/<DeferredMount[\s\S]*?<SignalBoard/);
+    expect(desk).toMatch(/<DeferredMount[\s\S]*?<GitHubActivity/);
+  });
+
+  it("does not preload Manrope (LCP is Spectral)", () => {
+    const localeLayout = read("app/[locale]/layout.tsx");
+    expect(localeLayout).toMatch(/Manrope\(\{[\s\S]*?preload: false/);
   });
 
   it("ships a global-error boundary with its own html/body", () => {

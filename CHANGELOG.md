@@ -10,6 +10,13 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
   an Artificial Intelligence engineer. Fors Corp stays the current role. Dynatrace
   stays past tense (ended Nov 2025).
 
+### Fixed
+
+- Lighthouse Perf headroom: stop preloading Manrope (homepage LCP is Spectral),
+  defer the Wordkeep atlas / SignalBoard / GitHubActivity until after an 8s
+  post-load delay + idle (mobile TBT), and skip atlas-hero intro entrance
+  animation so desktop LCP render-delay is not spent on a parent transform.
+
 ## 0.31.0 — 2026-12-01
 
 ### Changed
