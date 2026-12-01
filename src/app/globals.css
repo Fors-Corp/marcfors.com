@@ -19,6 +19,12 @@
   html {
     scrollbar-width: none;
     -ms-overflow-style: none;
+    /* The sticky header is taller than a focused link, and the Ask launcher
+       sits on the bottom edge. Padding the scrollport keeps keyboard focus
+       and in-page jumps from landing entirely underneath either one
+       (WCAG 2.4.11). Section scroll-margin used to do only the hash case. */
+    scroll-padding-top: calc(var(--s-10) + 52px);
+    scroll-padding-bottom: calc(var(--s-12) + var(--s-4));
   }
   html::-webkit-scrollbar {
     display: none;
@@ -446,7 +452,6 @@
 }
 
 .section {
-  scroll-margin-top: calc(var(--s-10) + 52px);
   padding: var(--s-12) 0;
   border-top: 1px solid var(--line);
   content-visibility: auto;
@@ -1211,6 +1216,13 @@ footer {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* Brass and the muted footer text are within ~1:1 of each other on the night
+   themes, so colour alone does not show which words are links (WCAG 1.4.1). */
+footer a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
 
 .stage {
   display: grid;
@@ -1328,6 +1340,9 @@ footer {
 }
 .case-body a {
   color: var(--signal);
+  /* Signal and body text are nearly the same luminance on the night themes. */
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 .case-body a:hover {
@@ -1655,6 +1670,20 @@ footer {
      gesture inside it — `pan-y` would hand a vertical drag to page scroll
      before a pointer handler ever saw it. */
   touch-action: none;
+}
+/* The stage clips overflow, so an outset ring would disappear. Inset keeps
+   keyboard focus visible on the graph (WCAG 2.4.7). */
+.atlas-canvas:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: -4px;
+}
+.atlas-keys-hint {
+  flex-basis: 100%;
+  color: var(--paper-dim);
+  font-size: 12px;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
 }
 .atlas-readout {
   position: absolute;
