@@ -1460,8 +1460,18 @@ footer {
 }
 .atlas-hero-title .role {
   margin-top: 10px;
-  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-size: clamp(1.05rem, 1.7vw, 1.25rem);
   color: var(--signal);
+  max-width: 40rem;
+  min-height: 1.2em;
+}
+/* One line on the desktop hero so the tagline stays the LCP element and paints
+   where it did before the title grew. Narrow screens keep the break after Fors Corp. */
+@media (min-width: 900px) {
+  .atlas-hero-title .role br { display: none; }
+}
+@media (max-width: 899px) {
+  .atlas-hero-title .role { min-height: 2.45em; }
 }
 .atlas-hero-title .seeking,
 .atlas-hero-title .tagline {
