@@ -1911,16 +1911,6 @@ footer {
     animation: pip-pulse 2.4s ease-out infinite;
   }
 
-  /* Role accent: static clipped gradient (no background-position animation —
-     that property is not compositor-friendly and was the last non-composited
-     hero animation Lighthouse flagged). */
-  .role {
-    background: linear-gradient(110deg, var(--signal) 35%, var(--paper) 52%, var(--brass) 68%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
   /* Highlighted chips catch the light one after another, then rest. */
   .chip.hit {
     background:
