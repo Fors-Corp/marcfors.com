@@ -38,8 +38,16 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 /** The OG image route is static, so the unhashed URL resolves. */
 export const PORTRAIT_URL = `${SITE_URL}/opengraph-image`;
 
-/** The role phrasings recruiters and search engines use for the same job. */
-export const OCCUPATIONS = ["AI Software Engineer", "LLM Engineer", "AI Agent Engineer"] as const;
+/** Primary public title: Fors Corp office first, then the engineering role. */
+export const JOB_TITLE = "CEO & CTO at Fors Corp · Artificial Intelligence Engineer";
+
+/** Recruiter and search phrasings for the same engineering work. CEO & CTO is the job title. */
+export const OCCUPATIONS = [
+  "Artificial Intelligence Engineer",
+  "AI Software Engineer",
+  "LLM Engineer",
+  "AI Agent Engineer",
+] as const;
 
 /**
  * One robots policy for every crawler. The generic tag is what Bing, DuckDuckGo
@@ -77,7 +85,7 @@ export function pageSocialMetadata({
   type = "website",
   authors,
 }: PageSocialMetadataOptions): Pick<Metadata, "openGraph" | "twitter"> {
-  const imageAlt = `${SITE_NAME} — ${OCCUPATIONS[0]}`;
+  const imageAlt = `${SITE_NAME} — ${copy[locale].headline}`;
   const imageUrl = localeUrl(locale, "/opengraph-image", SITE_URL);
   const twitterImageUrl = localeUrl(locale, "/twitter-image", SITE_URL);
   const image = {
@@ -157,7 +165,7 @@ function person() {
     },
     email: DEV_EMAIL,
     description: copy.en.metaDescription,
-    jobTitle: OCCUPATIONS[0],
+    jobTitle: JOB_TITLE,
     hasOccupation: OCCUPATIONS.map((name) => ({ "@type": "Occupation", name, occupationLocation: BARCELONA })),
     worksFor: { "@type": "Organization", name: "Fors Corp", url: GITHUB_ORG_URL },
     address: { "@type": "PostalAddress", addressLocality: "Barcelona", addressCountry: "ES" },

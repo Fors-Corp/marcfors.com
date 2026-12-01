@@ -1,10 +1,11 @@
+import { copy } from "@/data/copy";
 import { isLocale, LOCALES } from "@/lib/locale";
 import { openGraphImage, OG_SIZE, OG_TYPE } from "@/lib/og";
 import { SITE_NAME } from "@/lib/site";
 
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
-export const alt = `${SITE_NAME} — AI software engineer`;
+export const alt = `${SITE_NAME} — ${copy.en.headline}`;
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));

@@ -42,20 +42,44 @@ describe("locale copy", () => {
     expect(`${careerBreak.en.body} ${experience.en[0]?.body}`).not.toMatch(/currently at Dynatrace/i);
   });
 
-  it("lists CEO and CTO of Fors Corp first in the current role, in every locale", () => {
-    expect(careerBreak.en.title).toBe("CEO & CTO · AI Software Engineer");
+  it("lists CEO and CTO of Fors Corp first, and an Artificial Intelligence engineer, in every locale", () => {
+    const engineer =
+      /Artificial Intelligence engineer|Ingeniero de inteligencia artificial|Enginyer d'intel·ligència artificial|Ingegnere di intelligenza artificiale|Engenheiro de inteligência artificial|Ingenieur für künstliche Intelligenz|Ingénieur en intelligence artificielle/i;
+    const roleNoun = /engineer|ingenier|enginyer|ingegner|engenheir|ingénieur|Ingenieur/i;
+    expect(copy.en.headline).toBe("CEO & CTO at Fors Corp · Artificial Intelligence engineer");
+    expect(careerBreak.en.title).toBe("CEO & CTO · Artificial Intelligence engineer");
     for (const locale of LOCALES) {
+      expect(copy[locale].breakTitle, locale).toMatch(/^Fors Corp\b/);
+      expect(copy[locale].headline, locale).toMatch(/^CEO (&|y|i|e|et) CTO /);
+      expect(copy[locale].headline, locale).toMatch(engineer);
+      expect(copy[locale].headline.indexOf("Fors Corp"), locale).toBeLessThan(copy[locale].headline.search(roleNoun));
       expect(careerBreak[locale].title, locale).toMatch(/^CEO (&|y|i|e|et) CTO · /);
+      expect(careerBreak[locale].title, locale).toMatch(engineer);
+      expect(copy[locale].metaTitle, locale).toMatch(/Fors Corp/);
+      expect(copy[locale].metaDescription, locale).toMatch(/Fors Corp/);
+      expect(copy[locale].metaDescription, locale).toMatch(engineer);
+      expect(experience[locale][0]?.org, locale).toBe("Dynatrace");
+      expect(experience[locale][0]?.when, locale).toMatch(/2025$/);
+      expect(
+        JSON.stringify({ ui: copy[locale], break: careerBreak[locale], jobs: experience[locale] }),
+        locale,
+      ).not.toMatch(
+        /currently at Dynatrace|actualmente en Dynatrace|actualment a Dynatrace|attualmente (a|in|presso) Dynatrace|atualmente na Dynatrace|derzeit bei Dynatrace|aktuell bei Dynatrace|actuellement (chez|à) Dynatrace/i,
+      );
       expect(careerBreak[locale].body, locale).toMatch(/Wordkeep, Mensura, Fors, Forsight/);
       expect(careerBreak[locale].body, locale).toMatch(/6[,. ]125/);
       expect(careerBreak[locale].body, locale).toMatch(/220/);
       expect(careerBreak[locale].body, locale).toMatch(/195/);
+      if (locale !== "en") {
+        expect(copy[locale].headline, locale).not.toBe(copy.en.headline);
+        expect(careerBreak[locale].title, locale).not.toBe(careerBreak.en.title);
+      }
     }
   });
 
   it("makes recruiter and custom-work paths obvious", () => {
     expect(copy.en.kicker).toMatch(/open to work/i);
-    expect(copy.en.headline).toMatch(/AI software engineer/i);
+    expect(copy.en.headline).toMatch(/CEO & CTO at Fors Corp · Artificial Intelligence engineer/);
     expect(copy.en.breakTitle).toMatch(/Fors Corp/);
     expect(copy.en.tagline).toMatch(/LLM agents/);
     expect(Object.values(copy).map((t) => t.proofLine).join("\n")).not.toMatch(/mlaas/);

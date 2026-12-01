@@ -18,7 +18,22 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
-  keywords: ["Marc Fors", "AI software engineer", "LLM engineer", "LLM agents", "Claude Code", "MCP", "React", "TypeScript", "Go", "Barcelona"],
+  keywords: [
+    "Marc Fors",
+    "CEO",
+    "CTO",
+    "Fors Corp",
+    "Artificial Intelligence engineer",
+    "AI software engineer",
+    "LLM engineer",
+    "LLM agents",
+    "Claude Code",
+    "MCP",
+    "React",
+    "TypeScript",
+    "Go",
+    "Barcelona",
+  ],
   robots: CRAWL_ROBOTS,
   // Webmaster ownership tokens. Set in Vercel; undefined simply omits the tag.
   // Bing's token is the `msvalidate.01` meta name.

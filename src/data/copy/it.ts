@@ -17,9 +17,9 @@ export const ui: UiCopy = {
   atlasLive: "Atlante live",
   pendingRibbon: "Wordkeep · Rilascio App Store in sospeso",
   legendLabel: "Legenda dell'atlante",
-  headline: "Ingegnere software IA",
-  metaTitle: "Marc Fors — Ingegnere software IA, agenti LLM · Barcellona",
-  metaDescription: "Marc Fors, ingegnere software IA a Barcellona. Prodotti con agenti LLM, Claude Code e MCP in React, TypeScript e Go. Aperto a ruoli IA. Guida: Wordkeep (App Store in sospeso).",
+  headline: "CEO e CTO di Fors Corp · Ingegnere di intelligenza artificiale",
+  metaTitle: "Marc Fors — CEO e CTO, Fors Corp · LLM · Barcellona",
+  metaDescription: "Marc Fors, CEO e CTO di Fors Corp e ingegnere di intelligenza artificiale a Barcellona. Prodotti con agenti LLM, Claude Code e MCP in React, TypeScript e Go. Aperto a ruoli IA.",
   tagline: "Costruisco prodotti completi con agenti LLM e verifico ogni riga che scrivono.",
   lede: "Oltre sette anni in observability, fintech, banking e pubblica amministrazione, ora costruisco prodotti completi con agenti LLM come team di consegna. Eseguo Claude Code, Codex, Cursor e Grok contro regole versionate, collego server MCP a ogni repository, assegno ogni task al modello giusto, e tutto ciò che producono passa dalla CI prima del merge.",
   proofLine: "LMaaS · Claude Code · Go · React · TypeScript · Barcellona",
@@ -199,7 +199,7 @@ export const experience: readonly Job[] = [
 
 export const careerBreak: CareerBreak = {
   when: "Dic 2025 — presente",
-  title: "CEO e CTO · Ingegnere software IA",
+  title: "CEO e CTO · Ingegnere di intelligenza artificiale",
   body: "Porto software di livello produzione dall'inizio alla fine con un flusso guidato da agenti: 6.125 contributi nell'ultimo anno, 220 pull request (195 unite) in 7 repository negli ultimi 30 giorni e rilasci continui vincolati a CodeQL, controlli di accessibilità e audit delle dipendenze. Sto costruendo Wordkeep, Mensura, Fors, Forsight e sistemi RAG che citano le fonti. Gli agenti scrivono il codice. Io fisso le regole, smisto per rischio e unisco solo ciò che sopravvive.",
 };
 

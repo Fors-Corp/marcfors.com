@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITE_NAME,
     short_name: SITE_NAME,
-    description: "AI software engineer in Barcelona.",
+    description: "CEO & CTO at Fors Corp and Artificial Intelligence engineer in Barcelona.",
     start_url: "/",
     display: "browser",
     background_color: "#070b14",

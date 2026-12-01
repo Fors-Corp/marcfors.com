@@ -512,8 +512,8 @@ h1 {
   letter-spacing: -0.02em;
   margin: 0;
   color: var(--brass);
-  max-width: 22ch;
-  min-height: 1.15em;
+  max-width: 42ch;
+  min-height: 2.45em;
 }
 .seeking {
   margin: 0;
@@ -1460,8 +1460,18 @@ footer {
 }
 .atlas-hero-title .role {
   margin-top: 10px;
-  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-size: clamp(1.05rem, 1.7vw, 1.25rem);
   color: var(--signal);
+  max-width: 40rem;
+  min-height: 1.2em;
+}
+/* One line on the desktop hero so the tagline stays the LCP element and paints
+   where it did before the title grew. Narrow screens keep the break after Fors Corp. */
+@media (min-width: 900px) {
+  .atlas-hero-title .role br { display: none; }
+}
+@media (max-width: 899px) {
+  .atlas-hero-title .role { min-height: 2.45em; }
 }
 .atlas-hero-title .seeking,
 .atlas-hero-title .tagline {
@@ -1899,16 +1909,6 @@ footer {
   /* Open-to-work pip: atlas live phosphor. */
   .signal-pip {
     animation: pip-pulse 2.4s ease-out infinite;
-  }
-
-  /* Role accent: static clipped gradient (no background-position animation —
-     that property is not compositor-friendly and was the last non-composited
-     hero animation Lighthouse flagged). */
-  .role {
-    background: linear-gradient(110deg, var(--signal) 35%, var(--paper) 52%, var(--brass) 68%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
   }
 
   /* Highlighted chips catch the light one after another, then rest. */

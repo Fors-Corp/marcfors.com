@@ -20,7 +20,7 @@ function header(): string[] {
     "",
     `> ${copy.en.metaDescription}`,
     "",
-    `${SITE_NAME} is an ${OCCUPATIONS.join(", ")} in Barcelona. Public mailbox: ${DEV_EMAIL}. There is no phone number on this site.`,
+    `${SITE_NAME} is CEO & CTO at Fors Corp and an ${OCCUPATIONS.join(", ")} in Barcelona. Public mailbox: ${DEV_EMAIL}. There is no phone number on this site.`,
     "",
   ];
 }

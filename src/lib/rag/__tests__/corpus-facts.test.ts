@@ -38,6 +38,8 @@ function corpusSlug(project: Pick<Project, "name" | "caseStudy">): string {
 describe("public portfolio facts in the Ask corpus", () => {
   it("keeps who Marc is, where he is based, and remote availability", () => {
     const about = readCorpus("about.md");
+    expect(about).toMatch(/CEO & CTO at Fors Corp/);
+    expect(about).toMatch(/Artificial Intelligence engineer/i);
     expect(about).toMatch(/AI software engineer/i);
     expect(about).toMatch(/Barcelona, Spain/);
     expect(about).toMatch(/EU citizen/);
@@ -67,7 +69,11 @@ describe("public portfolio facts in the Ask corpus", () => {
     expect(body).toContain(experience.en[1]!.org);
     expect(body).toContain(experience.en[2]!.org);
     expect(body).toMatch(/Open to remote roles/i);
+    expect(body).toMatch(/^## Fors Corp · CEO & CTO · Artificial Intelligence engineer/m);
+    expect(body.indexOf("## Fors Corp")).toBeLessThan(body.indexOf("## Dynatrace"));
+    expect(body).toMatch(/Artificial Intelligence engineer/);
     expect(body).toMatch(/AI Software Engineer/);
+    expect(body).not.toMatch(/currently at Dynatrace/i);
   });
 
   it("lists the public skill groups", () => {
