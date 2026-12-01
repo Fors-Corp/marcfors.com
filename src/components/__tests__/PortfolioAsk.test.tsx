@@ -225,6 +225,33 @@ describe("PortfolioAsk", () => {
     expect(screen.queryByText(/Ă|Ã/)).not.toBeInTheDocument();
   });
 
+  it("repairs ISO-8859-2 Spanish mojibake before showing the answer", async () => {
+    const user = userEvent.setup();
+    const answer = "Sí, Marc está abierto. Consulta la página; el único correo público.";
+    const mangled = new TextDecoder("iso-8859-2").decode(new TextEncoder().encode(answer));
+    expect(mangled).toContain("estĂĄ");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).includes("/api/rag-sources")) {
+          return jsonResponse({ files: ["about.md"], embedding_model: "local/x" });
+        }
+        return jsonResponse({
+          answer: mangled,
+          citations: [{ source_path: "about.md", chunk_index: 0, distance: 0.1 }],
+          embedding_model: "local/x",
+          chat_model: "claude-sonnet-5-5",
+          run_id: null,
+        });
+      }),
+    );
+    render(<PortfolioAsk strings={strings} locale="es" variant="widget" />);
+    await user.type(screen.getByPlaceholderText(copy.en.askPlaceholder), "¿Marc acepta remoto?");
+    await user.click(screen.getByRole("button", { name: copy.en.askSubmit }));
+    expect(await screen.findByText(answer)).toBeInTheDocument();
+    expect(screen.queryByText(/estĂ/)).not.toBeInTheDocument();
+  });
+
   it("blurs the composer after send so the mobile keyboard dismisses", async () => {
     const user = userEvent.setup();
     vi.stubGlobal(

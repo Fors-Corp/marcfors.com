@@ -4,6 +4,10 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+### Fixed
+
+- Ask replies follow the page locale when the question is written in another language. The reply-language rule is repeated after the corpus and after the question. A Spanish answer that arrives as ISO-8859-2 digraphs is repaired before it is shown.
+
 ## 0.32.0 — 2026-12-02
 
 ### Changed
