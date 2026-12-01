@@ -4,6 +4,8 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.31.1 — 2026-12-01
+
 ### Changed
 
 - The public title, in all seven locales, names Marc as CEO & CTO at Fors Corp and
