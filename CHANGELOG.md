@@ -28,6 +28,7 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
   `DeskBootstrap` island (createRoot into placeholders) keep FontEnhancer, Ask,
   and homepage chrome off the first client graph. Live contribution count still
   fetches marcfs31’s public calendar after the defer gate (CV snapshot until then).
+- Ask retrieval ranks CV and named-source chunks by the question, folds accents in lexical search, and no longer lets a far CV chunk, a generic “pdf” or “documento” mention, or an out-of-gate vector hit crowd out the page that answers.
 
 ## 0.32.0 — 2026-12-02
 
