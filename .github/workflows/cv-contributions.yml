@@ -1,7 +1,9 @@
 name: CV contributions
 
-# Weekly refresh of the downloadable CV's GitHub activity clause.
-# Grok (and humans) can also run `npm run cv:update` locally — see
+# Refresh the downloadable CV, the Ask corpus, and the site's contribution
+# snapshot from the same GitHub stats. The homepage also reads the public
+# calendar at request time, so the visible total does not wait on this PR.
+# Grok (and humans) can run `npm run cv:update` locally — see
 # `.grok/skills/update-cv/SKILL.md`.
 
 on:
@@ -41,14 +43,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet -- docs/cv/Marc_Fors_CV_AI.docx docs/cv/Marc_Fors_CV_AI.pdf public/marc-fors-cv.pdf; then
-            echo "CV already current"
+          if git diff --quiet -- docs/cv/Marc_Fors_CV_AI.docx docs/cv/Marc_Fors_CV_AI.pdf public/marc-fors-cv.pdf src/generated/github-stats.json corpus/experience.md; then
+            echo "CV and site contribution stats already current"
             exit 0
           fi
           git config user.email "developer@marcfors.com"
           git config user.name "Marc Fors"
           git checkout -B chore/cv-contributions
-          git add docs/cv/Marc_Fors_CV_AI.docx docs/cv/Marc_Fors_CV_AI.pdf public/marc-fors-cv.pdf
+          git add docs/cv/Marc_Fors_CV_AI.docx docs/cv/Marc_Fors_CV_AI.pdf public/marc-fors-cv.pdf src/generated/github-stats.json corpus/experience.md
           git commit -m "chore: refresh CV GitHub contribution stats"
           git push -u origin chore/cv-contributions --force-with-lease
           if gh pr view chore/cv-contributions --json number >/dev/null 2>&1; then
@@ -59,11 +61,15 @@ jobs:
               --head chore/cv-contributions \
               --title "chore: refresh CV GitHub contribution stats" \
               --body "$(cat <<'EOF'
-          Automated refresh of the downloadable CV activity clause
-          (`docs/cv/Marc_Fors_CV_AI.docx` → `public/marc-fors-cv.pdf`).
+          Automated refresh of the GitHub activity stats shared by the
+          downloadable CV (`docs/cv/Marc_Fors_CV_AI.docx` → `public/marc-fors-cv.pdf`),
+          the Ask corpus (`corpus/experience.md`), and the site snapshot
+          (`src/generated/github-stats.json`).
 
           Stats come from the public contribution calendar (trailing year) and
           the GitHub Search API (PRs created / merged in the last 30 days).
+          The homepage contribution total also refreshes from that calendar,
+          so it does not stay on a number baked into copy.
 
           Triggered by `.github/workflows/cv-contributions.yml`. Grok skill:
           `.grok/skills/update-cv/`.

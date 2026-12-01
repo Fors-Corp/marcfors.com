@@ -31,7 +31,7 @@ const ASK_TRANSCRIPT_NOT_STORED: Record<Locale, string> = {
 
 describe("privacy and legal notice", () => {
   it("dates the Ask and GitHub activity disclosures", () => {
-    expect(PRIVACY_UPDATED).toBe("2026-11-11");
+    expect(PRIVACY_UPDATED).toBe("2026-12-01");
   });
 
   it.each(LOCALES)("%s discloses the first-party GitHub activity endpoint", (locale) => {

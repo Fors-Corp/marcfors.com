@@ -13,11 +13,11 @@
  * Python 3 are required.
  */
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { activityClause, fetchCvStats } from "./lib/cvStats.mjs";
+import { activityClause, fetchCvStats, replaceActivityClause } from "./lib/cvStats.mjs";
 import { scanPublicAssets } from "./lib/privacy.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -25,6 +25,34 @@ const DOCX = path.join(ROOT, "docs/cv/Marc_Fors_CV_AI.docx");
 const DOCX_PDF = path.join(ROOT, "docs/cv/Marc_Fors_CV_AI.pdf");
 const PUBLIC_PDF = path.join(ROOT, "public/marc-fors-cv.pdf");
 const PATCH_PY = path.join(ROOT, "scripts/lib/patch-cv-docx.py");
+const STATS_JSON = path.join(ROOT, "src/generated/github-stats.json");
+const CORPUS_EXPERIENCE = path.join(ROOT, "corpus/experience.md");
+
+function displayedStats(stats) {
+  return {
+    user: "marcfs31",
+    contributions: stats.contributions,
+    pullRequests: stats.pullRequests,
+    merged: stats.merged,
+    repositories: stats.repositories,
+  };
+}
+
+function writeDisplayedStats(stats) {
+  const next = `${JSON.stringify(displayedStats(stats), null, 2)}\n`;
+  const prev = readFileSync(STATS_JSON, "utf8");
+  if (prev === next) return false;
+  writeFileSync(STATS_JSON, next);
+  return true;
+}
+
+function patchCorpus(stats) {
+  const prev = readFileSync(CORPUS_EXPERIENCE, "utf8");
+  const next = replaceActivityClause(prev, stats);
+  if (prev === next) return false;
+  writeFileSync(CORPUS_EXPERIENCE, next);
+  return true;
+}
 
 function whichSoffice() {
   for (const bin of ["soffice", "libreoffice"]) {
@@ -74,6 +102,10 @@ const clause = activityClause(stats);
 console.log(JSON.stringify({ stats, clause }, null, 2));
 const changed = patchDocx(clause);
 console.log(changed ? `DOCX updated` : "DOCX already current");
+const statsChanged = writeDisplayedStats(stats);
+console.log(statsChanged ? "Site stats snapshot updated" : "Site stats snapshot already current");
+const corpusChanged = patchCorpus(stats);
+console.log(corpusChanged ? "Ask corpus activity clause updated" : "Ask corpus activity clause already current");
 rebuildPdf();
 assertPrivacyClean();
 console.log(`Wrote ${path.relative(ROOT, DOCX_PDF)} and ${path.relative(ROOT, PUBLIC_PDF)}`);

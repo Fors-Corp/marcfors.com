@@ -13,15 +13,15 @@ export const ui: UiCopy = {
   },
   place: "Barcelona · EU citizen",
   now: "LLM agents · React · TypeScript · Go",
-  kicker: "Open to work",
+  kicker: "Open to partnerships",
   atlasLive: "Atlas live",
   pendingRibbon: "Wordkeep · App Store release pending",
   legendLabel: "Atlas legend",
-  headline: "CEO & CTO at Fors Corp · Artificial Intelligence engineer",
+  roles: ["CEO & CTO at Fors Corp", "Artificial Intelligence engineer"],
   metaTitle: "Marc Fors — CEO & CTO, Fors Corp · LLM · Barcelona",
   metaDescription: "Marc Fors, CEO & CTO at Fors Corp and an Artificial Intelligence engineer in Barcelona. Builds with LLM agents, Claude Code and MCP in React, TypeScript and Go. Open to AI roles.",
   tagline: "I ship complete products with LLM agents — and gate every line they write.",
-  lede: "Seven-plus years in observability, fintech, banking and government, now building complete products with LLM agents as the delivery team. I run Claude Code, Codex, Cursor and Grok against versioned standing rules, wire MCP servers into each repository, route each task to the right model, and gate everything they produce behind CI before it merges.",
+  lede: "Seven-plus years of enterprise web in observability, fintech, banking and government. Fors Corp ships with LLM agents as the delivery team.",
   proofLine: "LMaaS · Claude Code · Go · React · TypeScript · Barcelona",
   workTitle: "Work",
   breakTitle: "Fors Corp · independent practice",
@@ -37,14 +37,14 @@ export const ui: UiCopy = {
   healthLine: "Health",
   healthWaiting: "waiting for probe",
   contactTitle: "Contact",
-  contactLede: "Two doors, one mailbox. Recruiters with an AI or frontend role, or someone who needs a custom app. I read it.",
+  contactLede: "Two doors, one mailbox. Recruiters with an AI or frontend role, or strategic partnerships and custom product work across the EU. I read it.",
   hireCta: "Hire me",
   buildCta: "Commission work",
   writeCta: "Write to me",
   hirePath: "Recruiters",
   buildPath: "Custom work",
   hirePathLede: "AI and LLM engineering roles. Barcelona or remote EU. Agents, React, TypeScript, Go.",
-  buildPathLede: "Need a product, dashboard or internal tool? I take it from technical design to production.",
+  buildPathLede: "Strategic partnerships and custom product work across the EU, from technical design to production.",
   hireSubject: `AI engineering role — ${SITE_HOST}`,
   buildSubject: `Custom app — ${SITE_HOST}`,
   source: "Source",
@@ -59,7 +59,7 @@ export const ui: UiCopy = {
   theme: "Theme",
   skipToContent: "Skip to content",
   navLabel: "Primary",
-  seeking: "AI engineering · LLM agents · Barcelona or remote EU · available now",
+  seeking: "Partnerships · custom product work · Barcelona · EU",
   proofMetric: "Raised automated test coverage ~20% in two weeks on a critical Dynatrace project.",
   printCta: "Print CV",
   printTitle: "Curriculum",
@@ -78,8 +78,8 @@ export const ui: UiCopy = {
     "LLM agents as the delivery team",
     "Claude Code, Codex, Cursor and Grok",
     "MCP servers",
-    "route each task to the right model",
-    "AI and LLM engineering roles",
+    "the model best suited",
+    "strategic partnerships and custom product work across the EU",
     "Barcelona or remote EU",
     "Recruiters with an AI or frontend role",
   ],
@@ -171,6 +171,7 @@ export const experience: readonly Job[] = [
     body: "Frontend for Dashboards and Notebooks — Angular, then React and TypeScript. Owned work from technical design through release.",
     points: [
       "Shared frontend library used across both products",
+      "Mentored engineers on the shared Dashboards and Notebooks frontend",
       "Raised automated test coverage ~20% in two weeks on a critical project",
       "Cut the integration-test suite so Jenkins ran faster",
     ],
@@ -197,11 +198,18 @@ export const experience: readonly Job[] = [
   },
 ];
 
-export const careerBreak: CareerBreak = {
-  when: "Dec 2025 — present",
-  title: "CEO & CTO · Artificial Intelligence engineer",
-  body: "I ship production-grade software end to end with an agent-driven workflow — 6,125 contributions in the last year, 220 pull requests (195 merged) across 7 repositories in the last 30 days, and continuous releases gated by CodeQL, accessibility checks and dependency audits. Building Wordkeep, Mensura, Fors, Forsight and citation-first RAG systems. Agents write the code. I set the rules, route by risk, and only merge what survives.",
-};
+export const careerBreak: CareerBreak = [
+  {
+    when: "Dec 2025 — present",
+    title: "CEO & CTO",
+    body: "I founded Fors Corp to build smart, accessible, secure technology: AI systems, digital assets and cyber defence. I am CEO, CTO and the engineer who ships the code. LLM agents are the delivery team. Building from Barcelona, open to strategic partnerships and custom product work across the EU. Portfolios: marcfors.com and forscorp.es.",
+  },
+  {
+    when: "Dec 2025 — present",
+    title: "Artificial Intelligence engineer",
+    body: "Claude Code, Codex, Cursor and Grok execute repositories against versioned standing rules. MCP servers and project skills are wired in. Each task goes to the model best suited to it. Nothing merges until CI, accessibility checks and dependency audits pass. {contributions} contributions in the last year, {pullRequests} pull requests ({merged} merged) across {repositories} repositories in the last 30 days. Shipping LMaaS, a self-hosted model service on Apple Silicon; Forsight, observability with ML anomaly scoring; the Fors Design System; and AI-powered sites and assistants for clinics and professional services.",
+  },
+];
 
 export const education: readonly string[] = [
   "Computer Engineering coursework — Universitat Oberta de Catalunya, 2021–2022",

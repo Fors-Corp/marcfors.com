@@ -2,6 +2,7 @@ import { caseStudyBody, caseStudyBySlug, listCaseStudySlugs } from "@/data/caseS
 import { careerBreak, copy, education, experience, languages } from "@/data/copy";
 import { featured } from "@/data/projects";
 import { LOCALES, localeUrl } from "@/lib/locale";
+import { fillActivityStats } from "@/lib/githubStats";
 import { OCCUPATIONS } from "@/lib/seo";
 import { CV_PATH, DEV_EMAIL, GITHUB_ORG_URL, GITHUB_URL, LINKEDIN_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -20,7 +21,7 @@ function header(): string[] {
     "",
     `> ${copy.en.metaDescription}`,
     "",
-    `${SITE_NAME} is CEO & CTO at Fors Corp and an ${OCCUPATIONS.join(", ")} in Barcelona. Public mailbox: ${DEV_EMAIL}. There is no phone number on this site.`,
+    `${SITE_NAME} holds two current roles: CEO & CTO at Fors Corp, and Artificial Intelligence engineer. Search aliases: ${OCCUPATIONS.join(", ")}. Based in Barcelona. Public mailbox: ${DEV_EMAIL}. There is no phone number on this site.`,
     "",
   ];
 }
@@ -61,7 +62,10 @@ function experienceSection(withPoints: boolean): string[] {
   ]);
   return [
     "## Experience",
-    `- ${careerBreak.en.when}: ${careerBreak.en.title}, Fors Corp (independent practice). ${careerBreak.en.body}`,
+    ...careerBreak.en.map(
+      (role) =>
+        `- ${role.when}: ${role.title}, Fors Corp (independent practice). ${fillActivityStats(role.body, "en")}`,
+    ),
     ...jobs,
     "",
     "## Education and languages",

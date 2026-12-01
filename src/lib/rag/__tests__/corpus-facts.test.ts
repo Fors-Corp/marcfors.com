@@ -39,12 +39,12 @@ describe("public portfolio facts in the Ask corpus", () => {
   it("keeps who Marc is, where he is based, and remote availability", () => {
     const about = readCorpus("about.md");
     expect(about).toMatch(/CEO & CTO at Fors Corp/);
-    expect(about).toMatch(/Artificial Intelligence engineer/i);
-    expect(about).toMatch(/AI software engineer/i);
+    expect(about).toMatch(/Artificial Intelligence engineer/);
+    expect(about).toMatch(/CEO & CTO \| AI Software Engineer at Fors Corp/);
     expect(about).toMatch(/Barcelona, Spain/);
     expect(about).toMatch(/EU citizen/);
-    expect(about).toMatch(/Open to remote roles/i);
-    expect(about).toMatch(/Available now/i);
+    expect(about).toMatch(/strategic partnerships/i);
+    expect(about).toMatch(/custom product work across the EU/i);
     expect(about).toContain(DEV_EMAIL);
     expect(about).toContain(languages.en);
     expect(about).toMatch(/Fors Corp/);
@@ -63,16 +63,23 @@ describe("public portfolio facts in the Ask corpus", () => {
 
   it("keeps employment dates and the independent-practice window", () => {
     const body = readCorpus("experience.md");
-    expect(body).toContain(careerBreak.en.when);
+    expect(body).toContain(careerBreak.en[0].when);
+    expect(body).toContain("CEO & CTO");
+    expect(body).toContain("Artificial Intelligence engineer");
     expect(body).toContain(experience.en[0]!.org);
     expect(body).toContain(experience.en[0]!.when);
     expect(body).toContain(experience.en[1]!.org);
     expect(body).toContain(experience.en[2]!.org);
-    expect(body).toMatch(/Open to remote roles/i);
-    expect(body).toMatch(/^## Fors Corp · CEO & CTO · Artificial Intelligence engineer/m);
+    expect(body).toMatch(/strategic partnerships/i);
+    expect(body).toMatch(/^## Fors Corp · CEO & CTO · independent practice/m);
+    expect(body).toMatch(/^## Fors Corp · Artificial Intelligence engineer · independent practice/m);
+    expect(body.indexOf("## Fors Corp · CEO & CTO")).toBeLessThan(
+      body.indexOf("## Fors Corp · Artificial Intelligence engineer"),
+    );
     expect(body.indexOf("## Fors Corp")).toBeLessThan(body.indexOf("## Dynatrace"));
     expect(body).toMatch(/Artificial Intelligence engineer/);
-    expect(body).toMatch(/AI Software Engineer/);
+    expect(body).not.toMatch(/CEO & CTO · AI Software Engineer/);
+    expect(body).toMatch(/GitHub contributions in the past year/);
     expect(body).not.toMatch(/currently at Dynatrace/i);
   });
 
@@ -92,7 +99,8 @@ describe("public portfolio facts in the Ask corpus", () => {
     expect(contact).toContain("https://github.com/marcfs31");
     expect(contact).toContain("https://github.com/Fors-Corp");
     expect(contact).toMatch(/Recruiters with an AI or frontend role/i);
-    expect(contact).toMatch(/custom app/i);
+    expect(contact).toMatch(/strategic partnerships/i);
+    expect(contact).toMatch(/custom product work/i);
     expect(contact).toMatch(/Barcelona or remote EU/);
     expect(contact).toContain("https://marcfors.com/marc-fors-cv.pdf");
     expect(contact).toMatch(/no phone number/i);
