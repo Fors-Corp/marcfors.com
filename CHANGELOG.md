@@ -16,6 +16,9 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
   defer the Wordkeep atlas / SignalBoard / GitHubActivity until after an 8s
   post-load delay + idle (mobile TBT), and skip atlas-hero intro entrance
   animation so desktop LCP render-delay is not spent on a parent transform.
+- Skip `onnxruntime-node`’s CUDA nuget postinstall (`.npmrc` + CI env) so e2e
+  `npm ci` does not fail when api.nuget.org times out; Ask still uses the
+  bundled CPU binding.
 
 ## 0.31.0 — 2026-12-01
 
