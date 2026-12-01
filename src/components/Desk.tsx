@@ -18,6 +18,7 @@ import { TechnologyChips } from "@/components/TechnologyChips";
 import { linkLabel } from "@/lib/labels";
 import { CV_FILENAME, CV_PATH, SITE_HOST, SITE_NAME, SITE_REPO } from "@/lib/site";
 import { SUPPORT_PATH } from "@/lib/support";
+import { DeferredMount } from "@/components/DeferredMount";
 import { SpotlightLayer } from "@/components/SpotlightLayer";
 import type { SignalStrings } from "@/components/SignalBoard";
 import { WordAtlasLazy } from "@/components/WordAtlasLazy";
@@ -437,11 +438,22 @@ export function Desk({
             </div>
           </section>
 
-          <GitHubActivity locale={locale} strings={t.activity} />
+          {/* Post-load + idle: keep activity fetch + web-vitals off the mobile TBT window. */}
+          <DeferredMount
+            fallback={
+              <section id="github" className="section activity-skeleton" aria-busy="true">
+                <div className="skeleton-block" />
+              </section>
+            }
+          >
+            <GitHubActivity locale={locale} strings={t.activity} />
+          </DeferredMount>
 
           <section id="signal" className="section reveal">
             <h2>{t.signalTitle}</h2>
-            <SignalBoard audit={audit} strings={signalStrings} showHeading={false} />
+            <DeferredMount fallback={<div className="signal-board" aria-busy="true" />}>
+              <SignalBoard audit={audit} strings={signalStrings} showHeading={false} />
+            </DeferredMount>
           </section>
 
           <section id="edu" className="section reveal">

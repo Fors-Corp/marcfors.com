@@ -26,6 +26,11 @@ beforeEach(() => {
     observe() {}
     disconnect() {}
   });
+  vi.stubGlobal("ResizeObserver", class {
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+  });
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ ok: true, audit }) }));
 });
 afterEach(() => {

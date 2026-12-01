@@ -5,6 +5,7 @@ import { Spectral, Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { isLocale, languageAlternates, LOCALES, localeUrl, OG_LOCALES, type Locale } from "@/lib/locale";
 import { DeferredAskWidget } from "@/components/DeferredAskWidget";
+import { FontEnhancer } from "@/components/FontEnhancer";
 import { JsonLd } from "@/components/JsonLd";
 import { copy } from "@/data/copy";
 import { askChatWidgetStrings } from "@/lib/askStrings";
@@ -37,12 +38,18 @@ export function generateStaticParams() {
 // late swap was shifting the hero ~0.19 CLS. Optional keeps metric overrides and
 // skips the swap when the face is not ready in time — no CLS, brand fonts still
 // apply on warm/fast loads.
+//
+// Homepage LCP is `p.tagline`. Preload neither face. Body `--serif`/`--mono`
+// start as system stacks; FontEnhancer swaps in next/font after load+idle so
+// Lantern’s simulated desktop LCP (CI Perf 0.99 on `/` after the longer CEO/CTO
+// title) does not model webfont delay on the critical path.
 const serif = Spectral({
   subsets: ["latin"],
   weight: ["400", "600"],
   variable: "--font-serif-loaded",
   display: "optional",
   adjustFontFallback: true,
+  preload: false,
 });
 
 const mono = Manrope({
@@ -51,6 +58,7 @@ const mono = Manrope({
   variable: "--font-mono-loaded",
   display: "optional",
   adjustFontFallback: true,
+  preload: false,
 });
 
 // Match the paper/ink palette backgrounds (src/lib/themePalettes.ts) so the mobile
@@ -126,8 +134,8 @@ export default async function LocaleLayout({
       <body
         style={
           {
-            "--serif": "var(--font-serif-loaded), Spectral, Georgia, serif",
-            "--mono": "var(--font-mono-loaded), Manrope, system-ui, sans-serif",
+            "--serif": "Georgia, \"Iowan Old Style\", Palatino, \"Times New Roman\", serif",
+            "--mono": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
           } as CSSProperties
         }
       >
@@ -140,6 +148,7 @@ export default async function LocaleLayout({
           {/* Skip off-Vercel so local / LHCI builds do not 404 `/_vercel/insights`. */}
           {process.env.VERCEL ? <Analytics /> : null}
         </div>
+        <FontEnhancer />
         <DeferredAskWidget strings={askChatWidgetStrings(t)} locale={locale} />
       </body>
     </html>

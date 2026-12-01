@@ -10,6 +10,10 @@ vi.mock("@/components/WordAtlas", () => ({
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  Object.defineProperty(document, "readyState", {
+    configurable: true,
+    get: () => "complete",
+  });
 });
 
 describe("WordAtlasLazy", () => {
@@ -61,10 +65,5 @@ describe("WordAtlasLazy", () => {
       pending?.({ didTimeout: false, timeRemaining: () => 50 });
     });
     expect(await screen.findByTestId("atlas")).toHaveTextContent("en");
-
-    Object.defineProperty(document, "readyState", {
-      configurable: true,
-      get: () => "complete",
-    });
   });
 });

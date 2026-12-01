@@ -4,9 +4,10 @@ import { describe, expect, it } from "vitest";
 import { careerBreak, contact, copy, education, experience, languages, skills } from "@/data/copy";
 import { featured } from "@/data/projects";
 
-// `app/[locale]/layout.tsx` preloads only the `latin` subset of Spectral and
-// Manrope. That is safe exactly as long as no shipped string needs a glyph that
-// lives in `latin-ext` instead — so this guard fails the build the moment one does.
+// `app/[locale]/layout.tsx` loads only the `latin` subset (both faces
+// `preload: false`; homepage LCP is system Georgia on `.tagline`). That is safe
+// exactly as long as no shipped string needs a glyph that lives in `latin-ext`
+// instead — so this guard fails the build the moment one does.
 //
 // Failing is the point. next/font still emits the `latin-ext` @font-face rules
 // with their `unicode-range`, so a stray character degrades to a lazy fetch rather
@@ -79,6 +80,20 @@ describe("font subset", () => {
     expect(layout).toMatch(/Manrope\(\{[\s\S]*?weight: \["400", "500", "600"\]/);
     expect(layout).not.toMatch(/weight: \[[^\]]*700/);
     expect(layout.match(/display: "optional"/g)).toHaveLength(2);
-    expect(readFileSync(path.join(SRC, "app/globals.css"), "utf8")).toMatch(/font-synthesis: none/);
+    // Neither face preloads; homepage LCP tagline uses system Georgia in CSS.
+    expect(layout).toMatch(/Manrope\(\{[\s\S]*?preload: false/);
+    const spectralBlock = layout.match(/const serif = Spectral\(\{[\s\S]*?\}\);/)?.[0] ?? "";
+    expect(spectralBlock).toContain('weight: ["400", "600"]');
+    expect(spectralBlock).toContain("preload: false");
+    expect(layout.match(/preload: false/g)?.length).toBeGreaterThanOrEqual(2);
+    const css = readFileSync(path.join(SRC, "app/globals.css"), "utf8");
+    expect(css).toMatch(/font-synthesis: none/);
+    expect(css).toMatch(
+      /\.tagline \{[\s\S]*?font-family: Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif/,
+    );
+    expect(css).toMatch(
+      /:root \{[\s\S]*?--serif: Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif/,
+    );
+    expect(css).toMatch(/:root \{[\s\S]*?--mono: system-ui, -apple-system, "Segoe UI", sans-serif/);
   });
 });
