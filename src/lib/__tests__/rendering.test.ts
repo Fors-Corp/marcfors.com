@@ -74,9 +74,11 @@ describe("static rendering invariants", () => {
     expect(config).toMatch(/experimental:\s*\{[\s\S]*inlineCss:\s*true/);
   });
 
-  it("defers the Wordkeep atlas until after post-load delay + idle", () => {
+  it("defers the Wordkeep atlas until after load idle (no multi-second post-load delay)", () => {
     const lazy = read("components/WordAtlasLazy.tsx");
-    expect(lazy).toMatch(/ATLAS_POST_LOAD_DELAY_MS\s*=\s*8_000/);
+    // Canvas must appear within the e2e 5s budget; heavy below-fold chunks use
+    // DeferredMount's 8s delay instead.
+    expect(lazy).not.toMatch(/ATLAS_POST_LOAD_DELAY_MS/);
     expect(lazy).toMatch(/ATLAS_IDLE_TIMEOUT_MS\s*=\s*1_500/);
     expect(lazy).toContain('window.addEventListener("load"');
   });

@@ -13,9 +13,10 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 ### Fixed
 
 - Lighthouse Perf headroom: stop preloading Manrope (homepage LCP is Spectral),
-  defer the Wordkeep atlas / SignalBoard / GitHubActivity until after an 8s
-  post-load delay + idle (mobile TBT), and skip atlas-hero intro entrance
-  animation so desktop LCP render-delay is not spent on a parent transform.
+  defer SignalBoard / GitHubActivity until after an 8s post-load delay + idle
+  (mobile TBT), mount the Wordkeep atlas shell after load idle only (so e2e
+  sees `.atlas-canvas` within 5s), and skip atlas-hero intro entrance animation
+  so desktop LCP render-delay is not spent on a parent transform.
 - Skip `onnxruntime-node`’s CUDA nuget postinstall (`.npmrc` + CI env) so e2e
   `npm ci` does not fail when api.nuget.org times out; Ask still uses the
   bundled CPU binding.

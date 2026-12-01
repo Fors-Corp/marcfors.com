@@ -8,10 +8,12 @@ import type { Locale } from "@/lib/locale";
  * Code-split the canvas atlas off the first homepage JS. A sized stage keeps
  * layout stable while the chunk loads (see `.atlas-stage--loading` in CSS).
  *
- * Same timing as Ask / DeferredMount: wait for `load`, then a post-load delay,
- * then an idle slot — so settle()+first draw do not stack on React hydration
- * inside the mobile TBT window (CI was seeing Perf 0.86–0.96 on `/` when the
- * atlas armed idle immediately on load with only a 4s timeout).
+ * Mount after `load` + idle so settle()+first draw do not stack on React
+ * hydration inside the mobile TBT window. No multi-second post-load delay:
+ * e2e asserts `.atlas-canvas` within 5s on the Wordkeep case study, and the
+ * SignalBoard / GitHubActivity `DeferredMount` (8s) already covers the heavier
+ * below-fold chunks. The canvas shell must appear promptly; simulation cost is
+ * bounded inside WordAtlas (sync settle, no entrance rAF).
  */
 const WordAtlasDynamic = dynamic(
   () => import("@/components/WordAtlas").then((mod) => mod.WordAtlas),
@@ -20,10 +22,7 @@ const WordAtlasDynamic = dynamic(
   },
 );
 
-/** After `load`, wait this long before arming idle mount. */
-export const ATLAS_POST_LOAD_DELAY_MS = 8_000;
-
-/** Cap how long we wait for an idle slot after the post-load delay. */
+/** Cap how long we wait for an idle slot after `load` before pulling the atlas. */
 export const ATLAS_IDLE_TIMEOUT_MS = 1_500;
 
 function LoadingStage() {
@@ -45,7 +44,6 @@ export function WordAtlasLazy({
     let cancelled = false;
     let idleId = 0;
     let timeoutId = 0;
-    let delayId = 0;
 
     const start = () => {
       if (!cancelled) setReady(true);
@@ -60,22 +58,17 @@ export function WordAtlasLazy({
       }
     };
 
-    const onLoad = () => {
-      delayId = window.setTimeout(armIdle, ATLAS_POST_LOAD_DELAY_MS);
-    };
-
     if (document.readyState === "complete") {
-      onLoad();
+      armIdle();
     } else {
-      window.addEventListener("load", onLoad, { once: true });
+      window.addEventListener("load", armIdle, { once: true });
     }
 
     return () => {
       cancelled = true;
-      window.removeEventListener("load", onLoad);
+      window.removeEventListener("load", armIdle);
       if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
       window.clearTimeout(timeoutId);
-      window.clearTimeout(delayId);
     };
   }, []);
 
