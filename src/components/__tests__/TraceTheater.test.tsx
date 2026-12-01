@@ -38,7 +38,7 @@ describe("TraceTheater", () => {
   it("flags invalid JSON and clears back to empty", async () => {
     render(<TraceTheater strings={strings} />);
     await paste("not json");
-    expect(screen.getByText(t.traceInvalid)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(t.traceInvalid);
 
     await userEvent.click(screen.getByRole("button", { name: t.traceClear }));
     expect(screen.queryByText(t.traceInvalid)).not.toBeInTheDocument();

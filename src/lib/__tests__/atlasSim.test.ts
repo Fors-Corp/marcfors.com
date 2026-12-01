@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   IDLE_FRAME_BUDGET,
+  atlasReadingOrder,
   buildAdjacency,
+  nextAtlasFocus,
   nodeAt,
   seedRing,
   settle,
@@ -115,6 +117,42 @@ describe("shouldAnimate", () => {
   it("honours a custom budget", () => {
     expect(shouldAnimate(5, false, 10)).toBe(true);
     expect(shouldAnimate(10, false, 10)).toBe(false);
+  });
+});
+
+describe("atlas keyboard focus", () => {
+  const pts = [
+    { x: 0.2, y: 0.8 },
+    { x: 0.1, y: 0.2 },
+    { x: 0.9, y: 0.2 },
+  ];
+
+  it("orders nodes from top to bottom, then left to right", () => {
+    expect(atlasReadingOrder(pts)).toEqual([1, 2, 0]);
+  });
+
+  it("walks that order with the arrows and wraps", () => {
+    const order = atlasReadingOrder(pts);
+    expect(nextAtlasFocus(order, -1, "ArrowDown")).toBe(1);
+    expect(nextAtlasFocus(order, -1, "ArrowUp")).toBe(0);
+    expect(nextAtlasFocus(order, 1, "ArrowRight")).toBe(2);
+    expect(nextAtlasFocus(order, 2, "ArrowDown")).toBe(0);
+    expect(nextAtlasFocus(order, 0, "ArrowRight")).toBe(1);
+    expect(nextAtlasFocus(order, 1, "ArrowLeft")).toBe(0);
+  });
+
+  it("jumps with Home and End and clears with Escape", () => {
+    const order = atlasReadingOrder(pts);
+    expect(nextAtlasFocus(order, 0, "Home")).toBe(1);
+    expect(nextAtlasFocus(order, 1, "Home")).toBeNull();
+    expect(nextAtlasFocus(order, 1, "End")).toBe(0);
+    expect(nextAtlasFocus(order, 2, "Escape")).toBe(-1);
+    expect(nextAtlasFocus(order, -1, "Escape")).toBeNull();
+  });
+
+  it("ignores keys that are not graph keys, and an empty graph", () => {
+    expect(nextAtlasFocus(atlasReadingOrder(pts), 1, "Tab")).toBeNull();
+    expect(nextAtlasFocus([], -1, "ArrowDown")).toBeNull();
   });
 });
 

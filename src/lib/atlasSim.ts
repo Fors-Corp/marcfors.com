@@ -135,6 +135,40 @@ export function shouldAnimate(frame: number, dragging: boolean, budget = IDLE_FR
   return dragging || frame < budget;
 }
 
+/** Top-to-bottom, then left-to-right. Stable when two nodes share a coordinate. */
+export function atlasReadingOrder(pts: readonly { x: number; y: number }[]): number[] {
+  return pts
+    .map((_, index) => index)
+    .sort((a, b) => pts[a].y - pts[b].y || pts[a].x - pts[b].x || a - b);
+}
+
+const ATLAS_KEY_STEP: Record<string, number> = {
+  ArrowDown: 1,
+  ArrowRight: 1,
+  ArrowUp: -1,
+  ArrowLeft: -1,
+};
+
+/**
+ * Keyboard selection for the atlas. Returns the next pinned index, -1 to clear,
+ * or null when the key is not a graph key (so the caller can leave it alone).
+ * Arrows walk `order` and wrap. A selection is reachable without dragging.
+ */
+export function nextAtlasFocus(order: readonly number[], current: number, key: string): number | null {
+  if (order.length === 0) return null;
+  if (key === "Escape") return current < 0 ? null : -1;
+  if (key === "Home") return order[0] === current ? null : order[0];
+  if (key === "End") {
+    const last = order[order.length - 1];
+    return last === current ? null : last;
+  }
+  const delta = ATLAS_KEY_STEP[key];
+  if (!delta) return null;
+  const pos = order.indexOf(current);
+  if (pos < 0) return delta > 0 ? order[0] : order[order.length - 1];
+  return order[(pos + delta + order.length) % order.length];
+}
+
 /**
  * Index of the node whose pixel position is within `hit` px of (`mx`, `my`) in
  * a `W`×`H` canvas, or -1. The radius is generous by default — a fingertip,
