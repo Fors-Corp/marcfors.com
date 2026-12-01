@@ -26,7 +26,11 @@ export type UiCopy = {
   pendingRibbon: string;
   /** Aria label for the first-viewport legend strip. */
   legendLabel: string;
-  headline: string;
+  /**
+   * Two public titles. Index 0 is the Fors Corp office. Index 1 is the engineering role.
+   * Render them as separate elements. Do not join them with a middle dot.
+   */
+  roles: readonly [string, string];
   /** <title> of the home page: name first, then the role phrasings recruiters search for. */
   metaTitle: string;
   /** <meta name="description"> of the home page, ≤160 characters. */
@@ -165,7 +169,9 @@ export type UiCopy = {
   };
 };
 
-/** The current Fors Corp role: `breakTitle` names the practice, `title` the roles held. */
-export type CareerBreak = { when: string; title: string; body: string };
+export type RoleEntry = { when: string; title: string; body: string };
+
+/** Two current roles at Fors Corp. Index 0 is the office. Index 1 is the engineering role. */
+export type CareerBreak = readonly [RoleEntry, RoleEntry];
 
 export type Job = { org: string; title: string; when: string; body: string; points: readonly string[] };

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { axe } from "vitest-axe";
 import { WordAtlas } from "@/components/WordAtlas";
 import { ATLAS_COPY, WORDKEEP_GRAPH_URL, WORDKEEP_URL } from "@/data/wordAtlas";
@@ -23,13 +23,41 @@ describe("WordAtlas", () => {
   it("renders a labelled canvas figure with the census and full legend", () => {
     render(<WordAtlas locale="en" />);
     const fig = screen.getByRole("figure");
-    expect(within(fig).getByRole("img", { name: /wordkeep atlas/i })).toBeInTheDocument();
+    const graph = within(fig).getByRole("application", {
+      name: `${ATLAS_COPY.en.heading} — ${ATLAS_COPY.en.hint}`,
+    });
+    expect(graph).toHaveAttribute("aria-describedby");
+    expect(within(fig).getByText(ATLAS_COPY.en.keys)).toBeInTheDocument();
     expect(within(fig).getByText("56 words · 90 links · 4 languages")).toBeInTheDocument();
     for (const label of ["synonym", "antonym", "translation", "related"]) {
       expect(within(fig).getByText(label)).toBeInTheDocument();
     }
     for (const code of ["EN", "ES", "FR", "DE"]) {
       expect(within(fig).getByText(code)).toBeInTheDocument();
+    }
+  });
+
+  it("selects a word from the keyboard and clears it with Escape", () => {
+    const proto = HTMLCanvasElement.prototype as unknown as {
+      getContext: () => CanvasRenderingContext2D | null;
+    };
+    const original = proto.getContext;
+    proto.getContext = () =>
+      new Proxy({} as CanvasRenderingContext2D, {
+        get: () => () => undefined,
+        set: () => true,
+      });
+    try {
+      render(<WordAtlas locale="en" />);
+      const canvas = screen.getByRole("application");
+      fireEvent.keyDown(canvas, { key: "ArrowDown" });
+      const readout = document.querySelector(".atlas-readout");
+      expect(readout).toHaveClass("on");
+      expect(readout?.querySelector("strong")?.textContent).toBeTruthy();
+      fireEvent.keyDown(canvas, { key: "Escape" });
+      expect(readout).not.toHaveClass("on");
+    } finally {
+      proto.getContext = original;
     }
   });
 

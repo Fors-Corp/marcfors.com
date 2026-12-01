@@ -14,6 +14,11 @@ concurrency:
 permissions:
   contents: read
 
+# Mirror `.npmrc`: skip onnxruntime-node's CUDA nuget download. Only the bundled
+# CPU binding is used; a nuget timeout must not fail `npm ci` on either job.
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
 jobs:
   verify:
     runs-on: blacksmith-4vcpu-ubuntu-2404

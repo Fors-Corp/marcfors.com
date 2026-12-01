@@ -110,64 +110,73 @@ type AtlasCopy = {
   open: string;
   visit: string;
   hint: string;
+  /** Keyboard instructions for the graph. Dragging is optional. */
+  keys: string;
   rel: Record<AtlasRelation, string>;
 };
 
 export const ATLAS_COPY: Record<Locale, AtlasCopy> = {
   en: {
     heading: "The Atlas",
-    lede: "A live slice of my other project, Wordkeep: saved vocabulary wired together by sense. Drag a word to move it, tap or click one to read its links; open the full 3D map on Wordkeep.",
+    lede: "A live slice of my other project, Wordkeep: saved vocabulary wired together by sense. Drag a word to move it, or select one with a click, a tap, or the arrow keys to read its links; open the full 3D map on Wordkeep.",
     open: "Open the 3D atlas",
     visit: "Visit Wordkeep",
     hint: "56 words · 90 links · 4 languages",
+    keys: "Arrow keys move between words. Escape clears the selection.",
     rel: { syn: "synonym", ant: "antonym", tr: "translation", rel: "related" },
   },
   es: {
     heading: "El Atlas",
-    lede: "Un trozo en vivo de mi otro proyecto, Wordkeep: vocabulario guardado conectado por significado. Arrastra una palabra para moverla, tócala o haz clic para ver sus enlaces; abre el mapa 3D completo en Wordkeep.",
+    lede: "Un trozo en vivo de mi otro proyecto, Wordkeep: vocabulario guardado conectado por significado. Arrastra una palabra para moverla, o selecciónala con un clic, un toque o las flechas para ver sus enlaces; abre el mapa 3D completo en Wordkeep.",
     open: "Abrir el atlas 3D",
     visit: "Ir a Wordkeep",
     hint: "56 palabras · 90 enlaces · 4 idiomas",
+    keys: "Las flechas pasan de una palabra a otra. Escape borra la selección.",
     rel: { syn: "sinónimo", ant: "antónimo", tr: "traducción", rel: "relacionada" },
   },
   ca: {
     heading: "L'Atles",
-    lede: "Un tall en directe del meu altre projecte, Wordkeep: vocabulari desat connectat pel sentit. Arrossega una paraula per moure-la, toca-la o clica-hi per veure'n els enllaços; obre el mapa 3D complet a Wordkeep.",
+    lede: "Un tall en directe del meu altre projecte, Wordkeep: vocabulari desat connectat pel sentit. Arrossega una paraula per moure-la, o selecciona-la amb un clic, un toc o les fletxes per veure'n els enllaços; obre el mapa 3D complet a Wordkeep.",
     open: "Obre l'atles 3D",
     visit: "Vés a Wordkeep",
     hint: "56 paraules · 90 enllaços · 4 llengües",
+    keys: "Les fletxes passen d'una paraula a l'altra. Escape esborra la selecció.",
     rel: { syn: "sinònim", ant: "antònim", tr: "traducció", rel: "relacionada" },
   },
   it: {
     heading: "L'Atlante",
-    lede: "Una fetta live del mio altro progetto, Wordkeep: vocaboli salvati collegati per significato. Trascina una parola per spostarla, toccala o cliccala per leggerne i legami; apri la mappa 3D completa su Wordkeep.",
+    lede: "Una fetta live del mio altro progetto, Wordkeep: vocaboli salvati collegati per significato. Trascina una parola per spostarla, oppure selezionala con un clic, un tocco o i tasti freccia per leggerne i legami; apri la mappa 3D completa su Wordkeep.",
     open: "Apri l'atlante 3D",
     visit: "Vai a Wordkeep",
     hint: "56 parole · 90 collegamenti · 4 lingue",
+    keys: "I tasti freccia passano da una parola all'altra. Esc cancella la selezione.",
     rel: { syn: "sinonimo", ant: "contrario", tr: "traduzione", rel: "correlata" },
   },
   pt: {
     heading: "O Atlas",
-    lede: "Uma fatia ao vivo do meu outro projeto, Wordkeep: vocabulário guardado ligado pelo sentido. Arrasta uma palavra para a mover, toca-lhe ou clica para ver as ligações; abre o mapa 3D completo no Wordkeep.",
+    lede: "Uma fatia ao vivo do meu outro projeto, Wordkeep: vocabulário guardado ligado pelo sentido. Arrasta uma palavra para a mover, ou seleciona-a com um clique, um toque ou as setas para ver as ligações; abre o mapa 3D completo no Wordkeep.",
     open: "Abrir o atlas 3D",
     visit: "Ir para Wordkeep",
     hint: "56 palavras · 90 ligações · 4 línguas",
+    keys: "As setas passam de uma palavra a outra. Escape limpa a seleção.",
     rel: { syn: "sinónimo", ant: "antónimo", tr: "tradução", rel: "relacionada" },
   },
   de: {
     heading: "Der Atlas",
-    lede: "Ein Live-Ausschnitt aus meinem anderen Projekt Wordkeep: gespeicherte Vokabeln, über Bedeutung verknüpft. Ziehe ein Wort, um es zu verschieben, tippe oder klicke, um seine Kanten zu sehen; die volle 3D-Karte gibt es auf Wordkeep.",
+    lede: "Ein Live-Ausschnitt aus meinem anderen Projekt Wordkeep: gespeicherte Vokabeln, über Bedeutung verknüpft. Ziehe ein Wort, um es zu verschieben, oder wähle es mit Klick, Tipp oder den Pfeiltasten, um seine Kanten zu sehen; die volle 3D-Karte gibt es auf Wordkeep.",
     open: "3D-Atlas öffnen",
     visit: "Zu Wordkeep",
     hint: "56 Wörter · 90 Kanten · 4 Sprachen",
+    keys: "Die Pfeiltasten wechseln das Wort. Escape hebt die Auswahl auf.",
     rel: { syn: "Synonym", ant: "Gegenteil", tr: "Übersetzung", rel: "verwandt" },
   },
   fr: {
     heading: "L’Atlas",
-    lede: "Une tranche en direct de mon autre projet, Wordkeep : du vocabulaire enregistré, relié par le sens. Faites glisser un mot pour le déplacer, touchez-le ou cliquez dessus pour lire ses liens ; ouvrez la carte 3D complète sur Wordkeep.",
+    lede: "Une tranche en direct de mon autre projet, Wordkeep : du vocabulaire enregistré, relié par le sens. Faites glisser un mot pour le déplacer, ou sélectionnez-le par un clic, un toucher ou les flèches pour lire ses liens ; ouvrez la carte 3D complète sur Wordkeep.",
     open: "Ouvrir l’atlas 3D",
     visit: "Voir Wordkeep",
     hint: "56 mots · 90 liens · 4 langues",
+    keys: "Les flèches passent d’un mot à l’autre. Échap efface la sélection.",
     rel: { syn: "synonyme", ant: "antonyme", tr: "traduction", rel: "apparenté" },
   },
 };

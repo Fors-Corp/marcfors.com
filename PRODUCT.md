@@ -37,7 +37,7 @@ Next.js App Router on Vercel; locales in the URL; theme preference in localStora
 - Name: Marc Fors / SITE_NAME.
 - Visual: Semantic Atlas — night cartography, phosphor edges, force-graph nodes, legend HUD (`#070b14` / `#d9e2f2` / `#7dffb3` / `#4d7cff` / `#0a1020`).
 - Anti-reference: the retired signal-desk (ink, brass, paper grid) — do not restore it.
-- Role line: AI software engineer (open to work).
+- Two current roles, rendered separately: CEO & CTO at Fors Corp, then Artificial Intelligence engineer. Fors Corp is first; Dynatrace is past tense. Open to strategic partnerships and custom product work across the EU.
 - Product brand: Wordkeep (never “WordKeep” / “wordkeep” in UI copy).
 - LinkedIn vanity: linkedin.com/in/marc-fors.
 - GitHub user marcfs31 is public; private repos must not be linked unless explicitly opted in.

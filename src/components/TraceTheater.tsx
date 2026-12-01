@@ -73,7 +73,11 @@ export function TraceTheater({ strings: t }: { strings: TraceStrings }) {
           {t.traceClear}
         </button>
       </div>
-      {raw.trim() && spans === null ? <p className="badge private">{t.traceInvalid}</p> : null}
+      {raw.trim() && spans === null ? (
+        <p className="badge private" role="alert">
+          {t.traceInvalid}
+        </p>
+      ) : null}
       {spans && spans.length === 0 ? <p className="muted">{t.traceEmpty}</p> : null}
       {spans && spans.length > 0 ? (
         <div>

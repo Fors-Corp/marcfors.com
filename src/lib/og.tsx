@@ -51,7 +51,11 @@ export function openGraphImage(locale: Locale) {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ display: "flex", fontSize: 80, lineHeight: 1, letterSpacing: -2 }}>{SITE_NAME}</div>
-          <div style={{ display: "flex", fontSize: 34, color: "#c9bba0" }}>{t.headline}</div>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 32, lineHeight: 1.2, color: "#c9bba0" }}>
+            {t.roles.map((line) => (
+              <div key={line} style={{ display: "flex" }}>{line}</div>
+            ))}
+          </div>
           <div
             style={{
               display: "flex",

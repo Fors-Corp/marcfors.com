@@ -8,8 +8,12 @@ import type { Locale } from "@/lib/locale";
  * Code-split the canvas atlas off the first homepage JS. A sized stage keeps
  * layout stable while the chunk loads (see `.atlas-stage--loading` in CSS).
  *
- * The import waits for `load`, then an idle slot, so settle()+first draw do
- * not stack on top of React hydration inside the mobile TBT window.
+ * Mount after `load` + idle so settle()+first draw do not stack on React
+ * hydration inside the mobile TBT window. No multi-second post-load delay:
+ * e2e asserts `.atlas-canvas` within 5s on the Wordkeep case study, and the
+ * SignalBoard / GitHubActivity `DeferredMount` (8s) already covers the heavier
+ * below-fold chunks. The canvas shell must appear promptly; simulation cost is
+ * bounded inside WordAtlas (sync settle, no entrance rAF).
  */
 const WordAtlasDynamic = dynamic(
   () => import("@/components/WordAtlas").then((mod) => mod.WordAtlas),
@@ -19,7 +23,7 @@ const WordAtlasDynamic = dynamic(
 );
 
 /** Cap how long we wait for an idle slot after `load` before pulling the atlas. */
-export const ATLAS_IDLE_TIMEOUT_MS = 4_000;
+export const ATLAS_IDLE_TIMEOUT_MS = 1_500;
 
 function LoadingStage() {
   return <div className="atlas-stage atlas-stage--loading" aria-hidden="true" />;

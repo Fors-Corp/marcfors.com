@@ -15,8 +15,15 @@ npm run privacy
 ```
 
 `cv:update` fetches live stats for `marcfs31`, patches the activity clause in
-`docs/cv/Marc_Fors_CV_AI.docx`, rebuilds the PDF with LibreOffice, and copies it
-to `public/marc-fors-cv.pdf`.
+`docs/cv/Marc_Fors_CV_AI.docx`, writes the same counts to
+`src/generated/github-stats.json` and `corpus/experience.md`, rebuilds the PDF
+with LibreOffice, and copies it to `public/marc-fors-cv.pdf`.
+
+Locale copy keeps `{contributions}` / `{pullRequests}` / `{merged}` /
+`{repositories}` tokens. The site fills them from the snapshot, and the visible
+contribution total is replaced from `/api/github-activity` (trailing year) so it
+cannot sit on a stale hardcoded figure. Do not paste a contribution total into
+`src/data/copy`.
 
 ## Stats
 
@@ -35,4 +42,5 @@ Set `GITHUB_TOKEN` when Search API rate limits bite (CI already passes one).
 ## Automation
 
 `.github/workflows/cv-contributions.yml` runs Mondays (and on `workflow_dispatch`)
-and opens `chore/cv-contributions` when the clause changed.
+and opens `chore/cv-contributions` when the CV, the corpus clause, or
+`src/generated/github-stats.json` changed.

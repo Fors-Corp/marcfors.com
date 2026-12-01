@@ -1,9 +1,11 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Locale } from "@/lib/locale";
 import {
+  atlasReadingOrder,
   buildAdjacency,
+  nextAtlasFocus,
   seedRing,
   settle,
   shouldAnimate,
@@ -12,7 +14,6 @@ import {
 } from "@/lib/atlasSim";
 import {
   ATLAS_COPY,
-  ATLAS_STATS,
   WORD_ATLAS,
   WORDKEEP_GRAPH_URL,
   WORDKEEP_URL,
@@ -44,6 +45,7 @@ export function WordAtlas({
   overlay?: ReactNode;
 }) {
   const t = ATLAS_COPY[locale];
+  const helpId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const readoutRef = useRef<HTMLDivElement>(null);
@@ -300,6 +302,18 @@ export function WordAtlas({
       readout.classList.add("on");
     }
 
+    // Click and the arrow keys both select a word. Dragging only repositions.
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      const next = nextAtlasFocus(atlasReadingOrder(pts), pinIdx, ev.key);
+      if (next === null) return;
+      ev.preventDefault();
+      pinIdx = next;
+      hoverIdx = -1;
+      updateReadout();
+      if (!raf) draw();
+    };
+
     const onDown = (ev: PointerEvent) => {
       const { mx, my } = localXY(ev);
       const i = hit(mx, my);
@@ -350,6 +364,7 @@ export function WordAtlas({
       }
     };
 
+    canvas.addEventListener("keydown", onKeyDown);
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", endDrag);
@@ -363,6 +378,7 @@ export function WordAtlas({
       window.removeEventListener("resize", resize);
       mo.disconnect();
       mq.removeEventListener("change", onThemeChange);
+      canvas.removeEventListener("keydown", onKeyDown);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", endDrag);
@@ -382,8 +398,10 @@ export function WordAtlas({
           <canvas
             ref={canvasRef}
             className="atlas-canvas"
-            role="img"
-            aria-label={`Wordkeep Atlas — ${ATLAS_STATS.words} words in ${ATLAS_STATS.languages} languages, ${ATLAS_STATS.links} links`}
+            role="application"
+            tabIndex={0}
+            aria-label={`${t.heading} — ${t.hint}`}
+            aria-describedby={helpId}
           />
           <div className="atlas-readout" ref={readoutRef} aria-live="polite" />
         </div>
@@ -391,6 +409,9 @@ export function WordAtlas({
       </div>
       <figcaption className="atlas-legend">
         <span className="atlas-count">{t.hint}</span>
+        <span id={helpId} className="atlas-keys-hint">
+          {t.keys}
+        </span>
         <span className="atlas-keys">
           {RELATIONS.map((r) => (
             <span className="atlas-key" key={r} data-rel={r}>
