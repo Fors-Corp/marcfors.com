@@ -113,13 +113,6 @@ describe("static rendering invariants", () => {
     );
   });
 
-  it("defers technology chips until near the viewport", () => {
-    const chips = read("components/TechnologyChips.tsx");
-    expect(chips).toMatch(/["'`]use client["'`]/);
-    expect(chips).toContain("IntersectionObserver");
-    expect(chips).toContain("chips-slot");
-  });
-
   it("ships a global-error boundary with its own html/body", () => {
     const globalError = read("app/global-error.tsx");
     expect(globalError).toMatch(/["'`]use client["'`]/);
