@@ -4,6 +4,14 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+### Changed
+
+- The current work is two roles, not one blended title: CEO & CTO of Fors Corp,
+  then Artificial Intelligence engineer, in every locale, the work list, JSON-LD,
+  `llms.txt` and the Ask corpus. The contribution total is filled from
+  `src/generated/github-stats.json` (refreshed by `npm run cv:update`) and the
+  visible count updates from the public GitHub calendar.
+
 ## 0.31.1 — 2026-12-01
 
 ### Changed

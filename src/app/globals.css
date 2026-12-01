@@ -506,6 +506,10 @@ h1 {
   min-height: 1.15em;
 }
 .role {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05em;
   font-family: var(--serif);
   font-size: clamp(22px, 3.4vw, 36px);
   line-height: 1.15;
@@ -514,6 +518,9 @@ h1 {
   color: var(--brass);
   max-width: 42ch;
   min-height: 2.45em;
+}
+.contribution-count {
+  font-variant-numeric: tabular-nums;
 }
 .seeking {
   margin: 0;
@@ -1463,15 +1470,22 @@ footer {
   font-size: clamp(1.05rem, 1.7vw, 1.25rem);
   color: var(--signal);
   max-width: 40rem;
-  min-height: 1.2em;
+  min-height: 2.45em;
 }
-/* One line on the desktop hero so the tagline stays the LCP element and paints
-   where it did before the title grew. Narrow screens keep the break after Fors Corp. */
+/* One row on the desktop hero so the tagline stays the LCP element and paints
+   where it did before the title grew. Narrow screens stack the two roles. */
 @media (min-width: 900px) {
-  .atlas-hero-title .role br { display: none; }
-}
-@media (max-width: 899px) {
-  .atlas-hero-title .role { min-height: 2.45em; }
+  .atlas-hero-title .role {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    column-gap: 0.75em;
+    min-height: 1.2em;
+  }
+  .atlas-hero-title .role-office,
+  .atlas-hero-title .role-engineer {
+    white-space: nowrap;
+  }
 }
 .atlas-hero-title .seeking,
 .atlas-hero-title .tagline {

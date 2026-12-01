@@ -2,7 +2,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { Emphasize } from "@/components/Emphasize";
-import { RoleLine, splitRole } from "@/components/RoleLine";
+import { RoleLine } from "@/components/RoleLine";
+import { RoleParagraph } from "@/components/RoleParagraph";
 import { careerBreak, contact, copy, education, experience, languages, skills } from "@/data/copy";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
@@ -180,7 +181,6 @@ export function Desk({
   const t = copy[locale];
   const hits = t.hits;
   const tokens = [...hits, ...RECRUITER_TOKENS];
-  const currentTitle = splitRole(careerBreak[locale].title);
   const spotlight = featured.filter((item) => item.spotlight);
   const restWork = featured.filter((item) => !item.spotlight);
 
@@ -251,7 +251,7 @@ export function Desk({
               <p className="atlas-pending">{t.pendingRibbon}</p>
               <div className="atlas-hero-title">
                 <h1>{SITE_NAME}</h1>
-                <RoleLine headline={t.headline} />
+                <RoleLine roles={t.roles} />
                 <p className="seeking">{t.seeking}</p>
                 <p className="tagline">{t.tagline}</p>
               </div>
@@ -340,27 +340,16 @@ export function Desk({
           <section id="work" className="section reveal">
             <h2>{t.workTitle}</h2>
             <div className="trace">
-              <article className="job job-now">
-                <div>
-                  <div className="org">{t.breakTitle}</div>
-                  <div className="title">
-                    {currentTitle.tail ? (
-                      <>
-                        {currentTitle.lead}
-                        {" · "}
-                        <br />
-                        {currentTitle.tail}
-                      </>
-                    ) : (
-                      careerBreak[locale].title
-                    )}
+              {careerBreak[locale].map((role) => (
+                <article className="job job-now" key={role.title}>
+                  <div>
+                    <div className="org">{t.breakTitle}</div>
+                    <div className="title">{role.title}</div>
+                    <div className="when">{role.when}</div>
                   </div>
-                  <div className="when">{careerBreak[locale].when}</div>
-                </div>
-                <p>
-                  <Emphasize text={careerBreak[locale].body} phrases={tokens} />
-                </p>
-              </article>
+                  <RoleParagraph body={role.body} locale={locale} phrases={tokens} />
+                </article>
+              ))}
               {experience[locale].map((job) => (
                 <article className="job" key={job.org + job.when}>
                   <div>

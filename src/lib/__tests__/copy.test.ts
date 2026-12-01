@@ -27,72 +27,80 @@ describe("locale copy", () => {
       for (const key of prose) {
         expect(copy[locale][key], `${locale}.${key}`).not.toBe(copy.en[key]);
       }
-      expect(careerBreak[locale].body, `${locale} career break`).not.toBe(careerBreak.en.body);
+      expect(JSON.stringify(careerBreak[locale]), `${locale} career break`).not.toBe(JSON.stringify(careerBreak.en));
       expect(copy[locale].activity.lede).not.toBe(copy.en.activity.lede);
     }
   });
 
   it("leads with independent practice, not a current Dynatrace role", () => {
     expect(copy.en.breakTitle).toMatch(/independent practice/i);
-    expect(careerBreak.en.when).toMatch(/Dec 2025/i);
-    expect(careerBreak.en.body).toMatch(/^I ship production-grade software end to end with an agent-driven workflow/);
-    expect(careerBreak.en.body).toMatch(/Agents write the code\. I set the rules, route by risk, and only merge what survives\.$/);
+    expect(careerBreak.en[0].when).toMatch(/Dec 2025/i);
+    expect(careerBreak.en[0].body).toMatch(/founded Fors Corp/i);
+    expect(careerBreak.en[1].body).toContain("{contributions}");
     expect(experience.en[0]?.org).toBe("Dynatrace");
     expect(experience.en[0]?.when).toMatch(/Nov 2025/);
-    expect(`${careerBreak.en.body} ${experience.en[0]?.body}`).not.toMatch(/currently at Dynatrace/i);
+    expect(`${careerBreak.en.map((role) => role.body).join(" ")} ${experience.en[0]?.body}`).not.toMatch(/currently at Dynatrace/i);
   });
 
-  it("lists CEO and CTO of Fors Corp first, and an Artificial Intelligence engineer, in every locale", () => {
+  it("lists CEO & CTO and an Artificial Intelligence engineer as two roles, in every locale", () => {
     const engineer =
       /Artificial Intelligence engineer|Ingeniero de inteligencia artificial|Enginyer d'intel·ligència artificial|Ingegnere di intelligenza artificiale|Engenheiro de inteligência artificial|Ingenieur für künstliche Intelligenz|Ingénieur en intelligence artificielle/i;
-    const roleNoun = /engineer|ingenier|enginyer|ingegner|engenheir|ingénieur|Ingenieur/i;
-    expect(copy.en.headline).toBe("CEO & CTO at Fors Corp · Artificial Intelligence engineer");
-    expect(careerBreak.en.title).toBe("CEO & CTO · Artificial Intelligence engineer");
+    expect(copy.en.roles).toEqual(["CEO & CTO at Fors Corp", "Artificial Intelligence engineer"]);
+    expect(careerBreak.en.map((role) => role.title)).toEqual(["CEO & CTO", "Artificial Intelligence engineer"]);
     for (const locale of LOCALES) {
+      expect(careerBreak[locale], locale).toHaveLength(2);
+      expect(copy[locale].roles, locale).toHaveLength(2);
       expect(copy[locale].breakTitle, locale).toMatch(/^Fors Corp\b/);
-      expect(copy[locale].headline, locale).toMatch(/^CEO (&|y|i|e|et) CTO /);
-      expect(copy[locale].headline, locale).toMatch(engineer);
-      expect(copy[locale].headline.indexOf("Fors Corp"), locale).toBeLessThan(copy[locale].headline.search(roleNoun));
-      expect(careerBreak[locale].title, locale).toMatch(/^CEO (&|y|i|e|et) CTO · /);
-      expect(careerBreak[locale].title, locale).toMatch(engineer);
+      expect(copy[locale].roles[0], locale).toMatch(/^CEO (&|y|i|e|et) CTO /);
+      expect(copy[locale].roles[0], locale).toMatch(/Fors Corp/);
+      expect(copy[locale].roles[1], locale).toMatch(engineer);
+      expect(copy[locale].roles.join(" "), locale).not.toMatch(/ · /);
+      expect(careerBreak[locale][0].title, locale).toMatch(/^CEO (&|y|i|e|et) CTO$/);
+      expect(careerBreak[locale][1].title, locale).toMatch(engineer);
+      expect(careerBreak[locale][0].title, locale).not.toMatch(/·/);
+      expect(careerBreak[locale][1].body, locale).toContain("{contributions}");
+      expect(careerBreak[locale][1].body, locale).toContain("{pullRequests}");
+      expect(careerBreak[locale][1].body, locale).not.toMatch(/\d{1,3}(?:[,.\u00a0\u202f]\d{3})+/);
+      expect(careerBreak[locale][0].body, locale).toMatch(/LMaaS|Forsight|forscorp\.es/);
+      expect(careerBreak[locale][1].body, locale).toMatch(/Forsight/);
+      expect(careerBreak[locale][1].body, locale).toMatch(/Fors Design System/);
       expect(copy[locale].metaTitle, locale).toMatch(/Fors Corp/);
       expect(copy[locale].metaDescription, locale).toMatch(/Fors Corp/);
       expect(copy[locale].metaDescription, locale).toMatch(engineer);
       expect(experience[locale][0]?.org, locale).toBe("Dynatrace");
       expect(experience[locale][0]?.when, locale).toMatch(/2025$/);
+      expect(experience[locale][0]?.points.join(" "), locale).toMatch(/mentor/i);
       expect(
         JSON.stringify({ ui: copy[locale], break: careerBreak[locale], jobs: experience[locale] }),
         locale,
       ).not.toMatch(
         /currently at Dynatrace|actualmente en Dynatrace|actualment a Dynatrace|attualmente (a|in|presso) Dynatrace|atualmente na Dynatrace|derzeit bei Dynatrace|aktuell bei Dynatrace|actuellement (chez|à) Dynatrace/i,
       );
-      expect(careerBreak[locale].body, locale).toMatch(/Wordkeep, Mensura, Fors, Forsight/);
-      expect(careerBreak[locale].body, locale).toMatch(/6[,. ]125/);
-      expect(careerBreak[locale].body, locale).toMatch(/220/);
-      expect(careerBreak[locale].body, locale).toMatch(/195/);
       if (locale !== "en") {
-        expect(copy[locale].headline, locale).not.toBe(copy.en.headline);
-        expect(careerBreak[locale].title, locale).not.toBe(careerBreak.en.title);
+        expect(copy[locale].roles[1], locale).not.toBe(copy.en.roles[1]);
+        expect(careerBreak[locale][1].title, locale).not.toBe(careerBreak.en[1].title);
       }
     }
   });
 
   it("makes recruiter and custom-work paths obvious", () => {
-    expect(copy.en.kicker).toMatch(/open to work/i);
-    expect(copy.en.headline).toMatch(/CEO & CTO at Fors Corp · Artificial Intelligence engineer/);
+    expect(copy.en.kicker).toMatch(/open to partnerships/i);
+    expect(copy.en.roles[0]).toMatch(/CEO & CTO at Fors Corp/);
+    expect(copy.en.roles[1]).toMatch(/Artificial Intelligence engineer/);
     expect(copy.en.breakTitle).toMatch(/Fors Corp/);
     expect(copy.en.tagline).toMatch(/LLM agents/);
     expect(Object.values(copy).map((t) => t.proofLine).join("\n")).not.toMatch(/mlaas/);
     expect(copy.en.hirePath).toMatch(/recruiter/i);
     expect(copy.en.buildPath).toMatch(/custom/i);
-    expect(copy.en.seeking).toMatch(/AI engineering|LLM agents/i);
+    expect(copy.en.seeking).toMatch(/partnerships/i);
     expect(copy.en.seeking).toMatch(/barcelona/i);
-    expect(copy.en.seeking).toMatch(/available now/i);
+    expect(copy.en.seeking).toMatch(/custom product work/i);
+    expect(copy.en.buildPathLede).toMatch(/strategic partnerships/i);
     expect(copy.en.proofMetric).toMatch(/~20%/);
     expect(copy.en.hireCta).toMatch(/hire/i);
     expect(copy.en.buildCta).toMatch(/commission/i);
     expect(copy.en.contactLede).toMatch(/recruiter/i);
-    expect(copy.en.contactLede).toMatch(/custom app/i);
+    expect(copy.en.contactLede).toMatch(/custom product work/i);
   });
 
   it("covers the CV skill groups", () => {
