@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { TECHNOLOGY_BRANDS } from "@/lib/technologyIcons";
 
 const symbols = {
@@ -56,6 +59,14 @@ function TechnologyIcon({ name }: { name: string }) {
   );
 }
 
+/**
+ * Stack chips for project cards and the skills section.
+ *
+ * Chip trees stay off the server HTML and only mount once the slot is near the
+ * viewport. Hydrating every SVG + `/technology-icons.svg` on first paint blew
+ * mobile TBT (and the lists themselves delayed desktop LCP HTML) after the
+ * longer CEO/CTO role landed on main.
+ */
 export function TechnologyChips({
   items,
   highlighted,
@@ -63,16 +74,54 @@ export function TechnologyChips({
   items: readonly string[];
   highlighted?: ReadonlySet<string>;
 }) {
+  const slotRef = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const node = slotRef.current;
+    if (!node) return;
+
+    let cancelled = false;
+    const reveal = () => {
+      if (!cancelled) setReady(true);
+    };
+
+    if (typeof IntersectionObserver !== "function") {
+      reveal();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        reveal();
+      },
+      { rootMargin: "120px 0px" },
+    );
+    observer.observe(node);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, []);
+
   return (
-    <ul className="chips" role="list">
-      {items.map((name) => (
-        <li key={name}>
-          <span className={highlighted?.has(name) ? "chip hit" : "chip"} translate="no">
-            <TechnologyIcon name={name} />
-            <span>{name}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div ref={slotRef} className="chips-slot">
+      {ready ? (
+        <ul className="chips" role="list">
+          {items.map((name) => (
+            <li key={name}>
+              <span className={highlighted?.has(name) ? "chip hit" : "chip"} translate="no">
+                <TechnologyIcon name={name} />
+                <span>{name}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }

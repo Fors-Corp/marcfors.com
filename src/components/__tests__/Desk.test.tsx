@@ -26,6 +26,11 @@ beforeEach(() => {
     observe() {}
     disconnect() {}
   });
+  vi.stubGlobal("ResizeObserver", class {
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+  });
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ ok: true, audit }) }));
 });
 afterEach(() => {
@@ -34,16 +39,15 @@ afterEach(() => {
 });
 
 describe("Desk", () => {
-  it.each(LOCALES)("pairs every project and skill label with a decorative icon (%s)", (locale) => {
+  it.each(LOCALES)("reserves project and skill chip slots without mounting offscreen (%s)", (locale) => {
     const { container } = renderDesk(locale);
-    for (const card of container.querySelectorAll(".project-card")) {
-      const chips = card.querySelectorAll(".chips li");
-      expect(chips.length).toBeGreaterThan(0);
-      for (const chip of chips) expect(chip.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
-    }
     const stack = container.querySelector("#skills") as HTMLElement;
     expect(within(stack).getAllByRole("heading", { level: 3 })).toHaveLength(Object.keys(skills).length);
-    expect(stack.querySelectorAll(".technology-icon")).toHaveLength(Object.values(skills).flat().length);
+    // Chips mount via IntersectionObserver when near the viewport (mobile TBT);
+    // slots are present so layout keeps a stable anchor.
+    expect(container.querySelectorAll(".project-card .chips-slot").length).toBeGreaterThan(0);
+    expect(stack.querySelectorAll(".chips-slot").length).toBe(Object.keys(skills).length);
+    expect(container.querySelectorAll(".chips li")).toHaveLength(0);
   });
 
   it("leads with the name and both roles, Fors Corp first", () => {

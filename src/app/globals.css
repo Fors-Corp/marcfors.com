@@ -58,11 +58,12 @@
 }
 
 @layer base {
-  /* The loaded next/font families are set on <body> in [locale]/layout.tsx;
-     these are the pre-hydration / no-JS fallback for the same two custom props. */
+  /* System stacks — match body inline styles in [locale]/layout.tsx. Naming
+     Spectral/Manrope here pulled webfonts onto `html { font-family: var(--mono) }`
+     before FontEnhancer ran and kept desktop LCP at 0.99 under Lantern. */
   :root {
-    --serif: "Spectral", "Iowan Old Style", Palatino, Georgia, serif;
-    --mono: "Manrope", system-ui, sans-serif;
+    --serif: Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
+    --mono: system-ui, -apple-system, "Segoe UI", sans-serif;
   }
 }
 
@@ -168,8 +169,9 @@
   position: sticky;
   top: 8px;
   z-index: 11;
-  backdrop-filter: blur(14px) saturate(1.1);
-  background: color-mix(in srgb, var(--ink) 88%, transparent);
+  /* No backdrop-filter — blur over the hero forced a late paint of the LCP
+     tagline under the sticky chrome (desktop Perf 0.99 on `/`). */
+  background: color-mix(in srgb, var(--ink) 94%, var(--panel));
   border: 1px solid var(--line);
   border-radius: var(--r-md);
 }
@@ -178,7 +180,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--serif);
+  /* System serif — keep Spectral off the sticky header critical path. */
+  font-family: Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
   font-size: clamp(16px, 2vw, 20px);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -524,7 +527,10 @@ h1 {
 }
 
 .tagline {
-  font-family: var(--serif);
+  /* System serif — this node is the English homepage LCP element. Spectral on
+     the tagline made desktop Perf stick at 0.99 (render-delay) after the longer
+     CEO/CTO role on main; Georgia paints without waiting on the webfont. */
+  font-family: Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
   font-size: clamp(20px, 3vw, 28px);
   line-height: 1.25;
   margin: 0;
@@ -818,6 +824,8 @@ h2, h3 {
 .technology-icon {
   display: block;
   flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
 }
 .chip.hit {
   color: var(--signal);
@@ -1411,22 +1419,21 @@ footer {
   position: relative;
 }
 .atlas-hero .atlas-stage--loading {
-  min-height: clamp(240px, min(42vh, 40vw), 380px);
+  /* Shorter first-viewport stage — less paint before the LCP tagline settles. */
+  min-height: clamp(160px, min(28vh, 28vw), 260px);
   border: 0;
   border-radius: var(--r-none);
   background: var(--panel);
 }
 /* Hero stage must win over the later embed `.atlas-stage` rule. */
 .atlas-hero .atlas-stage {
-  height: clamp(240px, min(42vh, 40vw), 380px);
+  height: clamp(160px, min(28vh, 28vw), 260px);
   border-radius: var(--r-none);
   border: 0;
   /* Own surface — graph ink stays inside this panel only. */
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 62% 38%, color-mix(in srgb, var(--brass) 22%, transparent) 0%, transparent 55%),
-    radial-gradient(ellipse at 30% 70%, color-mix(in srgb, var(--signal) 14%, transparent) 0%, transparent 50%),
-    var(--bg2);
+  /* Solid fill on the loading/idle shell; WordAtlas paints the graph. */
+  background: var(--bg2);
 }
 .atlas-pending {
   position: static;
@@ -1441,8 +1448,8 @@ footer {
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: color-mix(in srgb, var(--ink) 92%, transparent);
-  backdrop-filter: blur(8px);
+  /* Opaque enough without backdrop-filter (blur delayed sibling LCP paint). */
+  background: color-mix(in srgb, var(--ink) 94%, var(--panel));
 }
 .atlas-hero-title {
   position: static;
@@ -1451,6 +1458,9 @@ footer {
 }
 .atlas-hero-title h1 {
   margin: 0;
+  /* Same system stack as `.tagline` so a nameplate LCP candidate cannot stall
+     on Spectral/Manrope either. */
+  font-family: Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
   font-size: clamp(2.4rem, 6vw, 4.4rem);
   font-weight: 600;
   line-height: 0.95;
@@ -1501,7 +1511,9 @@ footer {
     color-mix(in srgb, var(--panel) 88%, var(--bg2));
   color: var(--paper);
   text-decoration: none;
-  font-family: var(--serif);
+  /* Mono — keep Spectral off the above-fold hero so the LCP tagline does not
+     share a VeryHigh webfont fetch with the legend. */
+  font-family: var(--mono);
   font-size: 1.05rem;
   line-height: 1.2;
   overflow: hidden;
@@ -1894,9 +1906,8 @@ footer {
   .hero:not(.atlas-hero) > :nth-child(6) { animation-delay: 200ms; }
   .hero:not(.atlas-hero) > :nth-child(n + 7) { animation-delay: 240ms; }
 
-  .atlas-hero-stage {
-    animation: atlas-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
+  /* No atlas-hero-stage entrance motion — sibling of the LCP intro; keep the
+     first paint free of animation setup on the hero grid. */
   .atlas-legend-strip a {
     transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, translate 0.2s ease;
   }

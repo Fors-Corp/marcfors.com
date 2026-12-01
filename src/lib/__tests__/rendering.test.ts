@@ -96,9 +96,28 @@ describe("static rendering invariants", () => {
     expect(desk).toMatch(/<DeferredMount[\s\S]*?<GitHubActivity/);
   });
 
-  it("does not preload Manrope (LCP is Spectral)", () => {
+  it("does not preload hero fonts; body starts on system stacks", () => {
     const localeLayout = read("app/[locale]/layout.tsx");
+    expect(localeLayout).toMatch(/Spectral\(\{[\s\S]*?preload: false/);
     expect(localeLayout).toMatch(/Manrope\(\{[\s\S]*?preload: false/);
+    expect(localeLayout).toContain("<FontEnhancer");
+    expect(localeLayout).toMatch(
+      /"--serif":\s*"Georgia, \\"Iowan Old Style\\", Palatino, \\"Times New Roman\\", serif"/,
+    );
+    expect(localeLayout).toMatch(
+      /"--mono":\s*"system-ui, -apple-system, \\"Segoe UI\\", sans-serif"/,
+    );
+    const css = read("app/globals.css");
+    expect(css).toMatch(
+      /\.tagline \{[\s\S]*?font-family: Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif/,
+    );
+  });
+
+  it("defers technology chips until near the viewport", () => {
+    const chips = read("components/TechnologyChips.tsx");
+    expect(chips).toMatch(/["'`]use client["'`]/);
+    expect(chips).toContain("IntersectionObserver");
+    expect(chips).toContain("chips-slot");
   });
 
   it("ships a global-error boundary with its own html/body", () => {

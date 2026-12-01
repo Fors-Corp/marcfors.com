@@ -12,11 +12,16 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ### Fixed
 
-- Lighthouse Perf headroom: stop preloading Manrope (homepage LCP is Spectral),
-  defer SignalBoard / GitHubActivity until after an 8s post-load delay + idle
-  (mobile TBT), mount the Wordkeep atlas shell after load idle only (so e2e
-  sees `.atlas-canvas` within 5s), and skip atlas-hero intro entrance animation
-  so desktop LCP render-delay is not spent on a parent transform.
+- Lighthouse Perf headroom: stop preloading Spectral and Manrope; start `--serif`
+  / `--mono` on system stacks (including `:root`) and swap next/font in after
+  load idle (`FontEnhancer`) so Lantern does not model webfonts into desktop LCP
+  on `/`; paint the LCP tagline / nameplate / sticky brand with Georgia; drop
+  sticky-header and pending-ribbon `backdrop-filter`; defer technology-chip lists
+  until near the viewport (keeps SVG sprite work out of mobile TBT); shrink the
+  hero atlas stage shell; defer SignalBoard /
+  GitHubActivity until after an 8s post-load delay + idle (mobile TBT); mount the
+  Wordkeep atlas shell after load idle only (e2e `.atlas-canvas` within 5s); skip
+  atlas-hero entrance motion.
 - Skip `onnxruntime-node`’s CUDA nuget postinstall (`.npmrc` + CI env) so e2e
   `npm ci` does not fail when api.nuget.org times out; Ask still uses the
   bundled CPU binding.
