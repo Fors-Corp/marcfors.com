@@ -2255,6 +2255,29 @@ footer a {
     margin: 0;
     color: var(--danger);
   }
+  .ask-failure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+  }
+  .ask-retry {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--brass);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .ask-retry:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
   .ask-turn {
     margin: 0;
     padding: 0.85rem 1rem;
@@ -2407,8 +2430,7 @@ footer a {
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
-  .ask-composer textarea::placeholder,
-  .ask-shell.ask-shell-widget .ask-composer input[type="text"]::placeholder {
+  .ask-composer textarea::placeholder {
     color: var(--paper-dim);
     opacity: 1;
   }
@@ -2446,7 +2468,7 @@ footer a {
   .ask-fab {
     --ask-fab-pad: 1rem;
     --ask-edge: max(1.25rem, env(safe-area-inset-right, 0px));
-    --ask-bottom: 0.75rem;
+    --ask-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
     /* --ask-vv-* set from visualViewport so the sheet clears the soft keyboard. */
     --ask-vv-bottom: 0px;
     --ask-vv-height: 100dvh;
@@ -2471,6 +2493,7 @@ footer a {
       calc(var(--ask-vv-height) - var(--ask-bottom) - 0.75rem)
     );
     overflow: hidden;
+    overscroll-behavior: contain;
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     background: color-mix(in srgb, var(--panel) 97%, transparent);
@@ -2566,8 +2589,29 @@ footer a {
   }
   .ask-shell.ask-shell-widget .ask-samples ul {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.35rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .ask-shell.ask-shell-widget .ask-samples-toggle {
+    appearance: none;
+    flex: 0 0 auto;
+    align-self: flex-start;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--brass);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+    cursor: pointer;
+    min-height: 44px;
   }
   .ask-shell.ask-shell-widget .ask-sample,
   .ask-shell.ask-shell-widget .ask-turn,
@@ -2578,10 +2622,11 @@ footer a {
     line-height: 1.35;
   }
   .ask-shell.ask-shell-widget .ask-sample {
+    flex: 0 0 auto;
     padding: 0.35rem 0.6rem;
     line-height: 1.25;
     min-width: 0;
-    max-width: 100%;
+    max-width: 16rem;
     overflow-wrap: anywhere;
   }
   .ask-shell.ask-shell-widget .ask-thread {
@@ -2590,6 +2635,7 @@ footer a {
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
     gap: 0.5rem;
   }
   .ask-shell.ask-shell-widget .ask-empty {
@@ -2600,7 +2646,7 @@ footer a {
     order: 2;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
+    align-items: end;
     gap: 0.5rem;
     margin: 0;
     padding-block-start: var(--ask-fab-pad);
@@ -2608,22 +2654,25 @@ footer a {
     padding-block-end: 0;
     border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   }
-  .ask-shell.ask-shell-widget .ask-composer input[type="text"] {
+  .ask-shell.ask-shell-widget .ask-composer textarea {
     box-sizing: border-box;
     width: 100%;
-    min-height: 2.75rem;
-    height: 2.75rem;
+    min-height: 3.75rem;
+    max-height: 6.5rem;
+    height: 3.75rem;
     margin: 0;
-    padding: 0 0.75rem;
+    padding: 0.55rem 0.75rem;
+    resize: none;
+    overflow: auto;
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     background: var(--panel);
     color: var(--paper);
     font: inherit;
     font-size: 0.9rem;
-    line-height: 1.3;
+    line-height: 1.35;
   }
-  .ask-shell.ask-shell-widget .ask-composer input[type="text"]:focus-visible {
+  .ask-shell.ask-shell-widget .ask-composer textarea:focus-visible {
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
@@ -2667,7 +2716,7 @@ footer a {
   @media (max-width: 640px) {
     .ask-fab {
       --ask-edge: max(0.5rem, env(safe-area-inset-right, 0px));
-      --ask-bottom: 0.5rem;
+      --ask-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
       --ask-fab-pad: 0.7rem;
       inset-inline-start: var(--ask-edge);
       width: auto;
@@ -2680,19 +2729,19 @@ footer a {
     .ask-shell.ask-shell-widget .ask-sample {
       min-width: 44px;
       min-height: 44px;
-      max-width: 100%;
+      max-width: 16rem;
     }
     .ask-shell.ask-shell-widget .ask-composer {
       grid-template-columns: minmax(0, 1fr) auto;
     }
-    .ask-shell.ask-shell-widget .ask-composer input[type="text"],
+    .ask-shell.ask-shell-widget .ask-composer textarea,
     .ask-shell.ask-shell-widget .ask-submit {
       min-height: 44px;
-      height: 44px;
     }
-    .ask-shell.ask-shell-widget .ask-composer input[type="text"] {
+    .ask-shell.ask-shell-widget .ask-composer textarea {
+      height: 4.5rem;
       font-size: 16px;
-      line-height: 44px;
+      line-height: 1.35;
     }
     .ask-shell.ask-shell-widget .ask-submit {
       width: auto;

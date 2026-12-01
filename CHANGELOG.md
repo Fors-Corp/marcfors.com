@@ -4,6 +4,10 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+### Changed
+
+- The Ask widget keeps the conversation in the panel: sample questions collapse to one control after the first question, the thread scrolls on its own (and stays put if you have scrolled up to read), and the sheet clears the home indicator. A typed follow-up keeps the caret on a pointer device and dismisses the keyboard on a touch screen. A failed question can be tried again without retyping, and the send button keeps its label while a request is in flight.
+
 ### Fixed
 
 - On a phone, the theme and language menus stay inside the screen. The panels were anchored to a narrow trigger, so the theme list ran off the left edge (swatches and the start of each name clipped) and the language list ran off the right edge on a 320px screen.

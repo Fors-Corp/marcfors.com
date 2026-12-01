@@ -114,6 +114,7 @@ export const ui: UiCopy = {
   askBusy: "Retrieving…",
   askEmpty: "Try a sample prompt, or type your own question.",
   askError: "Request failed",
+  askRetry: "Try again",
   askUnavailable: "Ask is not configured on this deploy yet (needs Neon + Anthropic). The UI still works locally once those secrets are set.",
   askCitations: "Citations",
   askSamplesLabel: "Sample questions",

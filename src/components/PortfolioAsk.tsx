@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, KeyboardEvent, UIEvent } from "react";
 import Link from "next/link";
 
 import { AskAnswer } from "@/components/AskAnswer";
@@ -32,6 +32,7 @@ export type PortfolioAskStrings = {
   busy: string;
   empty: string;
   error: string;
+  retry: string;
   unavailable: string;
   citations: string;
   samplesLabel: string;
@@ -55,6 +56,24 @@ type Message = {
   text: string;
   meta?: AskResponse;
 };
+
+type AskSource = "composer" | "sample" | "retry";
+
+const STICK_THRESHOLD_PX = 64;
+const COMPOSER_MAX_PX = 104;
+/** Matches the Ask route default (`MAX_QUESTION_CHARS`). */
+const QUESTION_MAX_CHARS = 2000;
+
+function prefersCoarsePointer() {
+  return window.matchMedia("(pointer: coarse)").matches;
+}
+
+function resizeComposer(field: HTMLTextAreaElement) {
+  field.style.height = "auto";
+  const next = field.scrollHeight;
+  if (next > 0) field.style.height = `${Math.min(next, COMPOSER_MAX_PX)}px`;
+  else field.style.removeProperty("height");
+}
 
 type SourcesResponse = {
   files: string[];
@@ -85,19 +104,60 @@ export function PortfolioAsk({
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retryQuestion, setRetryQuestion] = useState<string | null>(null);
+  const [samplesOpen, setSamplesOpen] = useState(false);
   const [files, setFiles] = useState<string[]>([]);
   const [sourcesNote, setSourcesNote] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const fieldRef = useRef<HTMLTextAreaElement | null>(null);
+  const stickToBottom = useRef(true);
+  const restoreFocus = useRef(false);
   const samplePrompts = isWidget ? strings.samples.slice(0, 3) : strings.samples;
+  const samplesVisible = !isWidget || messages.length === 0 || samplesOpen;
+  const latestAssistant =
+    [...messages].reverse().find((message) => message.role === "assistant")?.text ?? "";
 
   useEffect(() => {
+    const anchor = bottomRef.current;
+    if (!anchor) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    bottomRef.current?.scrollIntoView?.({
-      block: "nearest",
-      behavior: reduce ? "auto" : "smooth",
-    });
-  }, [messages, busy]);
+    const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+    // The widget thread is its own scroller. scrollIntoView would also move the
+    // portfolio underneath the fixed panel.
+    if (isWidget) {
+      if (!stickToBottom.current) return;
+      const thread = anchor.closest(".ask-thread");
+      if (thread instanceof HTMLElement && typeof thread.scrollTo === "function") {
+        thread.scrollTo({ top: thread.scrollHeight, behavior });
+      }
+      return;
+    }
+    if (typeof anchor.scrollIntoView === "function") {
+      anchor.scrollIntoView({ block: "nearest", behavior });
+    }
+  }, [messages, busy, isWidget]);
+
+  useEffect(() => {
+    const field = fieldRef.current;
+    if (!isWidget || !field || field.value) return;
+    resizeComposer(field);
+  }, [isWidget, question, strings.placeholder]);
+
+  useEffect(() => {
+    if (busy || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    const field = fieldRef.current;
+    if (!field || field.disabled) return;
+    const active = document.activeElement;
+    const leftTheComposer =
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      active !== field &&
+      field.form instanceof HTMLFormElement &&
+      !field.form.contains(active);
+    if (leftTheComposer) return;
+    field.focus({ preventScroll: true });
+  }, [busy]);
 
   useEffect(() => {
     if (isWidget) return;
@@ -131,14 +191,37 @@ export function PortfolioAsk({
     };
   }, [isWidget, strings.sourcesEmpty, strings.sourcesUnavailable, strings.unavailable]);
 
-  async function ask(raw: string) {
+  function onThreadScroll(event: UIEvent<HTMLElement>) {
+    const el = event.currentTarget;
+    stickToBottom.current =
+      el.scrollHeight - el.scrollTop - el.clientHeight < STICK_THRESHOLD_PX;
+  }
+
+  function onComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    void ask(question, "composer");
+  }
+
+  async function ask(raw: string, source: AskSource = "sample") {
     const next = raw.trim();
     if (!next || busy) return;
-    // Dismiss the mobile keyboard until the visitor taps the field again.
-    fieldRef.current?.blur();
+    stickToBottom.current = true;
+    if (isWidget) setSamplesOpen(false);
+    // A coarse pointer has a soft keyboard. Leave it dismissed until the next tap.
+    // A fine pointer gets the caret back so the next question can be typed.
+    const coarse = isWidget && prefersCoarsePointer();
+    if (coarse) fieldRef.current?.blur();
+    restoreFocus.current = isWidget && !coarse && source !== "sample";
     setQuestion("");
     setError(null);
-    setMessages((prev) => [...prev, { role: "user", text: next }]);
+    setRetryQuestion(null);
+    if (fieldRef.current) fieldRef.current.style.removeProperty("height");
+    setMessages((prev) => {
+      const last = prev[prev.length - 1];
+      if (source === "retry" && last?.role === "user" && last.text === next) return prev;
+      return [...prev, { role: "user", text: next }];
+    });
     setBusy(true);
     try {
       const response = await fetch("/api/ask", {
@@ -150,6 +233,7 @@ export function PortfolioAsk({
       if (!response.ok) {
         // Keep API machine English (`request failed`, `rate limit exceeded`, …)
         // out of the alert — 503 already has a localized unavailable string.
+        setRetryQuestion(next);
         setError(response.status === 503 ? strings.unavailable : strings.error);
         return;
       }
@@ -160,6 +244,7 @@ export function PortfolioAsk({
         { role: "assistant", text: answer, meta: { ...payload, answer } },
       ]);
     } catch {
+      setRetryQuestion(next);
       setError(strings.error);
     } finally {
       setBusy(false);
@@ -168,7 +253,7 @@ export function PortfolioAsk({
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    void ask(question);
+    void ask(question, "composer");
   }
 
   return (
@@ -180,27 +265,42 @@ export function PortfolioAsk({
         </header>
       ) : null}
 
-      <section className="ask-samples" aria-label={strings.samplesLabel}>
-        {!isWidget ? (
-          <p className="ask-samples-label">{strings.samplesLabel}</p>
-        ) : null}
-        <ul>
-          {samplePrompts.map((sample) => (
-            <li key={sample}>
-              <button
-                type="button"
-                className="ask-sample"
-                disabled={busy}
-                onClick={() => void ask(sample)}
-              >
-                {sample}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {isWidget && messages.length > 0 ? (
+        <button
+          type="button"
+          className="ask-samples-toggle"
+          aria-expanded={samplesOpen}
+          onClick={() => setSamplesOpen((open) => !open)}
+        >
+          {strings.samplesLabel}
+        </button>
+      ) : null}
+      {samplesVisible ? (
+        <section className="ask-samples" aria-label={strings.samplesLabel}>
+          {!isWidget ? (
+            <p className="ask-samples-label">{strings.samplesLabel}</p>
+          ) : null}
+          <ul>
+            {samplePrompts.map((sample) => (
+              <li key={sample}>
+                <button
+                  type="button"
+                  className="ask-sample"
+                  disabled={busy}
+                  onClick={() => void ask(sample)}
+                >
+                  {sample}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
-      <section className="ask-thread" aria-live="polite">
+      <p className="vh" aria-live="polite" aria-atomic="true">
+        {busy ? strings.busy : latestAssistant}
+      </p>
+      <section className="ask-thread" onScroll={isWidget ? onThreadScroll : undefined}>
         {messages.length === 0 && !busy ? (
           <p className="ask-empty">{strings.empty}</p>
         ) : null}
@@ -239,55 +339,48 @@ export function PortfolioAsk({
         ))}
         {busy ? <p className="ask-busy">{strings.busy}</p> : null}
         {error ? (
-          <p className="ask-error" role="alert">
-            {error}
-          </p>
+          <div className="ask-failure">
+            <p className="ask-error" role="alert">
+              {error}
+            </p>
+            {retryQuestion ? (
+              <button
+                type="button"
+                className="ask-retry"
+                disabled={busy}
+                onClick={() => void ask(retryQuestion, "retry")}
+              >
+                {strings.retry}
+              </button>
+            ) : null}
+          </div>
         ) : null}
         <div ref={bottomRef} />
       </section>
 
-      <form className="ask-composer" id={formId} onSubmit={onSubmit}>
+      <form className="ask-composer" id={formId} aria-busy={busy} onSubmit={onSubmit}>
         <label className="vh" htmlFor={`${formId}-input`}>
           {strings.placeholder}
         </label>
-        {isWidget ? (
-          <input
-            ref={(el) => {
-              fieldRef.current = el;
-            }}
-            id={`${formId}-input`}
-            name="question"
-            type="text"
-            autoComplete="off"
-            enterKeyHint="send"
-            value={question}
-            disabled={busy}
-            placeholder={strings.placeholder}
-            onChange={(event) => setQuestion(event.target.value)}
-          />
-        ) : (
-          <textarea
-            ref={(el) => {
-              fieldRef.current = el;
-            }}
-            id={`${formId}-input`}
-            name="question"
-            rows={3}
-            enterKeyHint="send"
-            value={question}
-            disabled={busy}
-            placeholder={strings.placeholder}
-            onChange={(event) => setQuestion(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                void ask(question);
-              }
-            }}
-          />
-        )}
+        <textarea
+          ref={fieldRef}
+          id={`${formId}-input`}
+          name="question"
+          rows={isWidget ? 1 : 3}
+          maxLength={QUESTION_MAX_CHARS}
+          autoComplete="off"
+          enterKeyHint="send"
+          value={question}
+          disabled={busy}
+          placeholder={strings.placeholder}
+          onChange={(event) => {
+            setQuestion(event.target.value);
+            if (isWidget) resizeComposer(event.currentTarget);
+          }}
+          onKeyDown={onComposerKeyDown}
+        />
         <button type="submit" className="ask-submit" disabled={busy || !question.trim()}>
-          {busy ? strings.busy : strings.submit}
+          {strings.submit}
         </button>
       </form>
 
