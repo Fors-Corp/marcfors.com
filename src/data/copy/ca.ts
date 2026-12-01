@@ -17,9 +17,9 @@ export const ui: UiCopy = {
   atlasLive: "Atles en directe",
   pendingRibbon: "Wordkeep · Llançament a l'App Store pendent",
   legendLabel: "Llegenda de l'atles",
-  headline: "Enginyer de programari IA",
-  metaTitle: "Marc Fors — Enginyer de programari IA, agents LLM · Barcelona",
-  metaDescription: "Marc Fors, enginyer de programari IA a Barcelona. Productes amb agents LLM, Claude Code i MCP en React, TypeScript i Go. Obert a rols d'IA. Principal: Wordkeep (App Store pendent).",
+  headline: "CEO i CTO a Fors Corp · Enginyer d'intel·ligència artificial",
+  metaTitle: "Marc Fors — CEO i CTO, Fors Corp · LLM · Barcelona",
+  metaDescription: "Marc Fors, CEO i CTO a Fors Corp i enginyer d'intel·ligència artificial a Barcelona. Productes amb agents LLM, Claude Code i MCP en React, TypeScript i Go. Obert a rols d'IA.",
   tagline: "Construeixo productes complets amb agents LLM i controlo cada línia que escriuen.",
   lede: "Més de set anys en observabilitat, fintech, banca i administració, ara construint productes complets amb agents LLM com a equip d'entrega. Executo Claude Code, Codex, Cursor i Grok contra regles versionades, connecto servidors MCP a cada repositori, assigno cada tasca al model adequat, i tot el que produeixen passa per CI abans d'integrar-se.",
   proofLine: "LMaaS · Claude Code · Go · React · TypeScript · Barcelona",
@@ -199,7 +199,7 @@ export const experience: readonly Job[] = [
 
 export const careerBreak: CareerBreak = {
   when: "Des 2025 — present",
-  title: "CEO i CTO · Enginyer de programari IA",
+  title: "CEO i CTO · Enginyer d'intel·ligència artificial",
   body: "Entrego programari de nivell de producció de cap a cap amb un flux dirigit per agents: 6.125 contribucions l'últim any, 220 pull requests (195 fusionades) en 7 repositoris durant els últims 30 dies i releases contínues que passen per CodeQL, controls d'accessibilitat i auditories de dependències. Construint Wordkeep, Mensura, Fors, Forsight i sistemes RAG que citen les fonts. Els agents escriuen el codi. Jo fixo les regles, reparteixo per risc i només fusiono el que sobreviu.",
 };
 

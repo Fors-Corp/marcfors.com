@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { copy } from "@/data/copy";
 import { askChatWidgetStrings } from "@/lib/askStrings";
 import { OG_SIZE, OG_TYPE } from "@/lib/og";
-import { FAMILY_NAME, GIVEN_NAME, OCCUPATIONS, siteJsonLd } from "@/lib/seo";
+import { FAMILY_NAME, GIVEN_NAME, siteJsonLd } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { ANTI_FLASH_SCRIPT } from "@/lib/theme";
 
@@ -72,7 +72,7 @@ export async function generateMetadata({
   const locale: Locale = raw;
 
   const t = copy[locale];
-  const imageAlt = `${SITE_NAME} — ${OCCUPATIONS[0]}`;
+  const imageAlt = `${SITE_NAME} — ${t.headline}`;
   const image = {
     url: localeUrl(locale, "/opengraph-image", SITE_URL),
     alt: imageAlt,

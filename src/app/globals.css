@@ -512,8 +512,8 @@ h1 {
   letter-spacing: -0.02em;
   margin: 0;
   color: var(--brass);
-  max-width: 22ch;
-  min-height: 1.15em;
+  max-width: 42ch;
+  min-height: 2.45em;
 }
 .seeking {
   margin: 0;

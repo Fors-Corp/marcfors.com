@@ -1,3 +1,4 @@
+import { RoleLine } from "@/components/RoleLine";
 import { careerBreak, contact, copy, education, experience, languages, skills } from "@/data/copy";
 import type { Locale } from "@/lib/locale";
 import { SITE_NAME } from "@/lib/site";
@@ -7,7 +8,7 @@ export function PrintDesk({ locale }: { locale: Locale }) {
   return (
     <article className="print-cv">
       <h1>{SITE_NAME}</h1>
-      <p className="role">{t.headline}</p>
+      <RoleLine headline={t.headline} />
       <p className="seeking">{t.seeking}</p>
       <p>
         {contact.email} · {contact.linkedin} · {contact.github}

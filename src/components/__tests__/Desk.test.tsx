@@ -46,10 +46,14 @@ describe("Desk", () => {
     expect(stack.querySelectorAll(".technology-icon")).toHaveLength(Object.values(skills).flat().length);
   });
 
-  it("leads with the name and role", () => {
+  it("leads with the name and both roles, Fors Corp first", () => {
     renderDesk();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Marc Fors");
-    expect(screen.getByText(copy.en.headline)).toBeInTheDocument();
+    const role = document.querySelector(".atlas-hero-title .role") as HTMLElement;
+    expect(role).toHaveTextContent(copy.en.headline);
+    expect(role.querySelector("br")).toBeTruthy();
+    expect(role.childNodes[0]?.textContent).toMatch(/Fors Corp/);
+    expect(role).toHaveTextContent("Artificial Intelligence engineer");
   });
 
   it("links Ask in the primary nav", () => {
@@ -63,7 +67,7 @@ describe("Desk", () => {
     const now = document.querySelector("#work .job") as HTMLElement;
     expect(now).toHaveClass("job-now");
     expect(within(now).getByText(copy.en.breakTitle)).toBeInTheDocument();
-    expect(within(now).getByText("CEO & CTO · AI Software Engineer")).toHaveClass("title");
+    expect(within(now).getByText("CEO & CTO · Artificial Intelligence engineer")).toHaveClass("title");
     expect(now).toHaveTextContent(/Agents write the code/);
   });
 

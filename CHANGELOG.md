@@ -4,6 +4,12 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+### Changed
+
+- The public title, in all seven locales, names Marc as CEO & CTO at Fors Corp and
+  an Artificial Intelligence engineer. Fors Corp stays the current role. Dynatrace
+  stays past tense (ended Nov 2025).
+
 ## 0.31.0 — 2026-12-01
 
 ### Changed

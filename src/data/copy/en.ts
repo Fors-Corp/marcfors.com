@@ -17,9 +17,9 @@ export const ui: UiCopy = {
   atlasLive: "Atlas live",
   pendingRibbon: "Wordkeep · App Store release pending",
   legendLabel: "Atlas legend",
-  headline: "AI software engineer",
-  metaTitle: "Marc Fors — AI Software Engineer, LLM agents · Barcelona",
-  metaDescription: "Marc Fors, AI software engineer in Barcelona. Builds with LLM agents, Claude Code and MCP in React, TypeScript and Go. Open to AI roles. Lead: Wordkeep (App Store pending).",
+  headline: "CEO & CTO at Fors Corp · Artificial Intelligence engineer",
+  metaTitle: "Marc Fors — CEO & CTO, Fors Corp · LLM · Barcelona",
+  metaDescription: "Marc Fors, CEO & CTO at Fors Corp and an Artificial Intelligence engineer in Barcelona. Builds with LLM agents, Claude Code and MCP in React, TypeScript and Go. Open to AI roles.",
   tagline: "I ship complete products with LLM agents — and gate every line they write.",
   lede: "Seven-plus years in observability, fintech, banking and government, now building complete products with LLM agents as the delivery team. I run Claude Code, Codex, Cursor and Grok against versioned standing rules, wire MCP servers into each repository, route each task to the right model, and gate everything they produce behind CI before it merges.",
   proofLine: "LMaaS · Claude Code · Go · React · TypeScript · Barcelona",
@@ -199,7 +199,7 @@ export const experience: readonly Job[] = [
 
 export const careerBreak: CareerBreak = {
   when: "Dec 2025 — present",
-  title: "CEO & CTO · AI Software Engineer",
+  title: "CEO & CTO · Artificial Intelligence engineer",
   body: "I ship production-grade software end to end with an agent-driven workflow — 6,125 contributions in the last year, 220 pull requests (195 merged) across 7 repositories in the last 30 days, and continuous releases gated by CodeQL, accessibility checks and dependency audits. Building Wordkeep, Mensura, Fors, Forsight and citation-first RAG systems. Agents write the code. I set the rules, route by risk, and only merge what survives.",
 };
 

@@ -17,9 +17,9 @@ export const ui: UiCopy = {
   atlasLive: "Atlas live",
   pendingRibbon: "Wordkeep · App-Store-Release ausstehend",
   legendLabel: "Atlas-Legende",
-  headline: "KI-Softwareingenieur",
-  metaTitle: "Marc Fors — KI-Softwareingenieur, LLM-Agenten · Barcelona",
-  metaDescription: "Marc Fors, KI-Softwareingenieur in Barcelona. LLM-Agenten, Claude Code und MCP in React, TypeScript und Go. Offen für KI-Rollen. Leitprodukt: Wordkeep (App Store ausstehend).",
+  headline: "CEO & CTO bei Fors Corp · Ingenieur für künstliche Intelligenz",
+  metaTitle: "Marc Fors — CEO & CTO, Fors Corp · LLM · Barcelona",
+  metaDescription: "Marc Fors, CEO & CTO bei Fors Corp und Ingenieur für künstliche Intelligenz in Barcelona. LLM-Agenten, Claude Code und MCP in React, TypeScript und Go. Offen für KI-Rollen.",
   tagline: "Ich baue vollständige Produkte mit LLM-Agenten und prüfe jede Zeile, die sie schreiben.",
   lede: "Mehr als sieben Jahre in Observability, Fintech, Banking und Verwaltung, heute baue ich vollständige Produkte mit LLM-Agenten als Lieferteam. Ich führe Claude Code, Codex, Cursor und Grok gegen versionierte Regeln, binde MCP-Server in jedes Repository ein, weise jede Aufgabe dem passenden Modell zu, und alles, was sie produzieren, muss vor dem Merge durch die CI.",
   proofLine: "LMaaS · Claude Code · Go · React · TypeScript · Barcelona",
@@ -199,7 +199,7 @@ export const experience: readonly Job[] = [
 
 export const careerBreak: CareerBreak = {
   when: "Dez 2025 — heute",
-  title: "CEO & CTO · KI-Softwareingenieur",
+  title: "CEO & CTO · Ingenieur für künstliche Intelligenz",
   body: "Ich liefere produktionsreife Software von Anfang bis Ende mit einem agentengesteuerten Workflow: 6.125 Beiträge im letzten Jahr, 220 Pull-Requests (195 gemergt) in 7 Repositories in den letzten 30 Tagen und laufende Releases, abgesichert durch CodeQL, Barrierefreiheitsprüfungen und Abhängigkeits-Audits. Ich baue Wordkeep, Mensura, Fors, Forsight und RAG-Systeme, die ihre Quellen zitieren. Agenten schreiben den Code. Ich setze die Regeln, verteile nach Risiko und merge nur, was besteht.",
 };
 

@@ -2,6 +2,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { Emphasize } from "@/components/Emphasize";
+import { RoleLine, splitRole } from "@/components/RoleLine";
 import { careerBreak, contact, copy, education, experience, languages, skills } from "@/data/copy";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
@@ -179,6 +180,7 @@ export function Desk({
   const t = copy[locale];
   const hits = t.hits;
   const tokens = [...hits, ...RECRUITER_TOKENS];
+  const currentTitle = splitRole(careerBreak[locale].title);
   const spotlight = featured.filter((item) => item.spotlight);
   const restWork = featured.filter((item) => !item.spotlight);
 
@@ -249,7 +251,7 @@ export function Desk({
               <p className="atlas-pending">{t.pendingRibbon}</p>
               <div className="atlas-hero-title">
                 <h1>{SITE_NAME}</h1>
-                <p className="role">{t.headline}</p>
+                <RoleLine headline={t.headline} />
                 <p className="seeking">{t.seeking}</p>
                 <p className="tagline">{t.tagline}</p>
               </div>
@@ -341,7 +343,18 @@ export function Desk({
               <article className="job job-now">
                 <div>
                   <div className="org">{t.breakTitle}</div>
-                  <div className="title">{careerBreak[locale].title}</div>
+                  <div className="title">
+                    {currentTitle.tail ? (
+                      <>
+                        {currentTitle.lead}
+                        {" · "}
+                        <br />
+                        {currentTitle.tail}
+                      </>
+                    ) : (
+                      careerBreak[locale].title
+                    )}
+                  </div>
                   <div className="when">{careerBreak[locale].when}</div>
                 </div>
                 <p>

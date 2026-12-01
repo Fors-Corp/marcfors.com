@@ -17,9 +17,9 @@ export const ui: UiCopy = {
   atlasLive: "Atlas en vivo",
   pendingRibbon: "Wordkeep · Lanzamiento en App Store pendiente",
   legendLabel: "Leyenda del atlas",
-  headline: "Ingeniero de software IA",
-  metaTitle: "Marc Fors — Ingeniero de software IA, agentes LLM · Barcelona",
-  metaDescription: "Marc Fors, ingeniero software IA en Barcelona. Productos con agentes LLM, Claude Code y MCP en React, TypeScript y Go. Abierto a roles de IA. Principal: Wordkeep (App Store pendiente).",
+  headline: "CEO y CTO en Fors Corp · Ingeniero de inteligencia artificial",
+  metaTitle: "Marc Fors — CEO y CTO, Fors Corp · LLM · Barcelona",
+  metaDescription: "Marc Fors, CEO y CTO en Fors Corp e ingeniero de inteligencia artificial en Barcelona. Productos con agentes LLM, Claude Code y MCP en React, TypeScript y Go. Abierto a roles de IA.",
   tagline: "Construyo productos completos con agentes LLM y controlo cada línea que escriben.",
   lede: "Más de siete años en observabilidad, fintech, banca y administración, ahora construyendo productos completos con agentes LLM como equipo de entrega. Ejecuto Claude Code, Codex, Cursor y Grok contra reglas versionadas, conecto servidores MCP a cada repositorio, asigno cada tarea al modelo adecuado, y todo lo que producen pasa por CI antes de integrarse.",
   proofLine: "LMaaS · Claude Code · Go · React · TypeScript · Barcelona",
@@ -199,7 +199,7 @@ export const experience: readonly Job[] = [
 
 export const careerBreak: CareerBreak = {
   when: "Dic 2025 — presente",
-  title: "CEO y CTO · Ingeniero de software IA",
+  title: "CEO y CTO · Ingeniero de inteligencia artificial",
   body: "Entrego software de nivel de producción de principio a fin con un flujo dirigido por agentes: 6.125 contribuciones en el último año, 220 pull requests (195 fusionadas) en 7 repositorios durante los últimos 30 días y releases continuas que pasan por CodeQL, controles de accesibilidad y auditorías de dependencias. Construyendo Wordkeep, Mensura, Fors, Forsight y sistemas RAG que citan sus fuentes. Los agentes escriben el código. Yo fijo las reglas, reparto por riesgo y solo fusiono lo que sobrevive.",
 };
 

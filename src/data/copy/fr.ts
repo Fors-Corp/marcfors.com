@@ -17,9 +17,9 @@ export const ui: UiCopy = {
   atlasLive: "Atlas en direct",
   pendingRibbon: "Wordkeep · Sortie App Store en attente",
   legendLabel: "Légende de l'atlas",
-  headline: "Ingénieur logiciel IA",
-  metaTitle: "Marc Fors — Ingénieur logiciel IA, agents LLM · Barcelone",
-  metaDescription: "Marc Fors, ingénieur logiciel IA à Barcelone. Produits avec agents LLM, Claude Code et MCP en React, TypeScript et Go. Ouvert aux postes IA. Phare : Wordkeep (App Store en attente).",
+  headline: "CEO et CTO chez Fors Corp · Ingénieur en intelligence artificielle",
+  metaTitle: "Marc Fors — CEO et CTO, Fors Corp · LLM · Barcelone",
+  metaDescription: "Marc Fors, CEO et CTO chez Fors Corp et ingénieur en intelligence artificielle à Barcelone. Agents LLM, Claude Code et MCP en React, TypeScript et Go. Ouvert aux postes IA.",
   tagline: "Je livre des produits complets avec des agents LLM — et je contrôle chaque ligne qu’ils écrivent.",
   lede: "Plus de sept ans dans l’observabilité, la fintech, la banque et l’administration, je construis aujourd’hui des produits complets avec des agents LLM comme équipe de livraison. Je fais tourner Claude Code, Codex, Cursor et Grok sous des règles versionnées, je branche des serveurs MCP à chaque dépôt, j’oriente chaque tâche vers le bon modèle, et tout ce qu’ils produisent passe par la CI avant d’être fusionné.",
   proofLine: "LMaaS · Claude Code · Go · React · TypeScript · Barcelone",
@@ -199,7 +199,7 @@ export const experience: readonly Job[] = [
 
 export const careerBreak: CareerBreak = {
   when: "Déc. 2025 — aujourd’hui",
-  title: "CEO et CTO · Ingénieur logiciel IA",
+  title: "CEO et CTO · Ingénieur en intelligence artificielle",
   body: "Je livre du logiciel de niveau production de bout en bout avec un flux piloté par des agents — 6 125 contributions sur la dernière année, 220 pull requests (195 fusionnées) dans 7 dépôts au cours des 30 derniers jours et des mises en production continues verrouillées par CodeQL, des contrôles d’accessibilité et des audits de dépendances. Je construis Wordkeep, Mensura, Fors, Forsight et des systèmes RAG qui citent leurs sources. Les agents écrivent le code. Je fixe les règles, j’oriente selon le risque et ne fusionne que ce qui tient.",
 };
 
