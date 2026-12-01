@@ -4,6 +4,8 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.32.0 — 2026-12-02
+
 ### Changed
 
 - The current work is two roles, not one blended title: CEO & CTO of Fors Corp,
