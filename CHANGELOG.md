@@ -4,6 +4,8 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.31.0 — 2026-12-01
+
 ### Changed
 
 - Kevin AI's card and case study (all seven locales) now describe its Vite, React and
@@ -13,6 +15,13 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 - The current role now lists **CEO & CTO** of Fors Corp first, ahead of AI Software Engineer,
   with new copy on the agent-driven delivery workflow, in all seven locales, `llms.txt`,
   the print view and the Ask corpus.
+- Bump `@napi-rs/canvas` to `^1.2.1` (Dependabot #146; minor, font-descriptor and Skia m158
+  changes only — the CV extract script imports it as a pdfjs polyfill and still parses the PDF).
+- Bump the prod-patch group (Dependabot #145): `@neondatabase/serverless` 1.2.2,
+  `simple-icons` 16.38.1.
+- Bump the dev-minor group (Dependabot #144): `vitest` and `@vitest/coverage-v8` 5.1.2,
+  `@types/node` 26.6.11, `@types/react` 19.3.3.
+- Bump `github/codeql-action` init/analyze to 4.39.5 (Dependabot #143).
 
 ## 0.30.0 — 2026-11-26
 
