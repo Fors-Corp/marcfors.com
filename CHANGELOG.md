@@ -28,6 +28,7 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
   `DeskBootstrap` island (createRoot into placeholders) keep FontEnhancer, Ask,
   and homepage chrome off the first client graph. Live contribution count still
   fetches marcfs31’s public calendar after the defer gate (CV snapshot until then).
+- Ask abstains when the model names no retrieved source. The reply becomes the fixed English sentence and citations stay empty. A source path counts only as its own token, so a shorter path is not taken from inside a longer one.
 
 ## 0.32.0 — 2026-12-02
 

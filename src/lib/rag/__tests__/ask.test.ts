@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { REFUSAL } from "@/lib/rag/constants";
-import { citationsForAnswer } from "@/lib/rag/ask";
+import { citationsForAnswer, groundedAsk } from "@/lib/rag/ask";
 import type { ChunkRow } from "@/lib/rag/types";
 
 const rows: ChunkRow[] = [
@@ -34,5 +34,60 @@ describe("citationsForAnswer", () => {
     // (aligned with embedded-rag citationsFromMentions).
     const cited = citationsForAnswer("Marc builds language apps.", rows);
     expect(cited).toEqual([]);
+  });
+
+  it("does not cite a shorter path that only appears inside a longer one", () => {
+    const nested: ChunkRow[] = [
+      ...rows,
+      {
+        content: "Case study.",
+        source_path: "work/about.md",
+        chunk_index: 2,
+        distance: 0.15,
+      },
+    ];
+    const cited = citationsForAnswer("Details are in work/about.md.", nested);
+    expect(cited.map((row) => row.source_path)).toEqual(["work/about.md"]);
+  });
+
+  it("still cites a path that ends a sentence", () => {
+    const cited = citationsForAnswer("Marc is based in Barcelona (about.md).", rows);
+    expect(cited.map((row) => row.source_path)).toEqual(["about.md"]);
+  });
+
+  it("does not cite a path that is only a prefix of a longer token", () => {
+    const cited = citationsForAnswer("See about.mdx and my-about.md.", rows);
+    expect(cited).toEqual([]);
+  });
+
+  it("cites a later exact path after skipping a longer token", () => {
+    const cited = citationsForAnswer("Skip my-about.md.bak, then see about.md", rows);
+    expect(cited.map((row) => row.source_path)).toEqual(["about.md"]);
+  });
+});
+
+describe("groundedAsk", () => {
+  it("keeps the fixed abstain and returns no citations", () => {
+    expect(groundedAsk(REFUSAL, rows)).toEqual({ answer: REFUSAL, citations: [] });
+  });
+
+  it("keeps an answer that names a retrieved path", () => {
+    const result = groundedAsk("See about.md for location.", rows);
+    expect(result.answer).toBe("See about.md for location.");
+    expect(result.citations.map((row) => row.source_path)).toEqual(["about.md"]);
+  });
+
+  it("replaces prose that names no retrieved source with the fixed abstain", () => {
+    expect(groundedAsk("Marc builds language apps.", rows)).toEqual({
+      answer: REFUSAL,
+      citations: [],
+    });
+  });
+
+  it("abstains when the only named path was not retrieved", () => {
+    expect(groundedAsk("See secret.md for that.", rows)).toEqual({
+      answer: REFUSAL,
+      citations: [],
+    });
   });
 });
