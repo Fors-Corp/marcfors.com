@@ -28,7 +28,7 @@ function scale(prefix: string): Map<string, string> {
 const OFF_SCALE_BASELINE = {
   // Literal px font sizes that are not a --t-* step: atlas legend/readout/
   // snapshot labels (owned by the atlas work) and the print CV heading.
-  fontSize: 4,
+  fontSize: 3,
   // Literal px lengths in padding / margin / gap that are not a --s-* step
   // (1px hairlines, 10/14/18/28px legacy rhythm).
   spacing: 93,

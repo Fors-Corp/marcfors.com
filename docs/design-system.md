@@ -142,7 +142,7 @@ Rules:
 - **Uppercase is for short labels only** (nav, kickers, buttons, chips, badges,
   tooltip titles). Anything that reads as a sentence stays in sentence case:
   `.seeking`, `.meta-row`, `.proof-line`, `.atlas-pending`, `.atlas-count`,
-  `footer` (Impeccable audit, enforced by `designQuality.test.ts` with #166).
+  `footer` (Impeccable audit, enforced by `designQuality.test.ts`).
 
 ### 3.3 Spacing
 
@@ -182,8 +182,7 @@ not light: no blurred `--brass` / `--signal` / `--danger` box-shadows on
 buttons, the support pill, highlighted chips, live dots or the reading rail.
 The card hover light is a 6% `--brass` radial at the pointer, nothing stronger;
 there is no pointer-following page spotlight, and the backdrop is a neutral
-`--line` graticule. Enforced by `designQuality.test.ts`, which lands with the
-Impeccable PR (#166); until that merges the live site still has the old glows.
+`--line` graticule. Enforced by `designQuality.test.ts`.
 
 ### 3.6 Motion
 
@@ -234,8 +233,8 @@ Primary action. Pill, uppercase UI-label type, chart-blue fill.
 
 | State | Visual |
 |---|---|
-| Default | `--brass` fill, `--brass-ink` label, inner highlight + soft accent drop |
-| Hover | `brightness(1.08)`, deeper accent drop. Ghost: 12% accent wash, `--paper` label |
+| Default | `--brass` fill, `--brass-ink` label, 1px inner highlight, no glow |
+| Hover | `brightness(1.08)`. Ghost: 12% accent wash, `--paper` label |
 | Active | `translate: 0 1px`, no shadow |
 | Focus | 2px `--brass` outline, 3px offset (global `:focus-visible`) |
 | Motion opt-in | Hero primary gets the conic border orbit |
@@ -388,7 +387,7 @@ The Fors Corp mark before the Fors Corp project title. See §9.
 - a scale in §3 loses or renames a step, or the z-index ladder stops increasing;
 - a `z-index` is not a `--z-*` token;
 - a `font-size` or a padding / margin / gap re-types a scale step as a px literal;
-- the count of off-scale px literals goes **up** (baseline: 4 font sizes, 93
+- the count of off-scale px literals goes **up** (baseline: 3 font sizes, 93
   spacing lengths — lower the baseline when you remove some);
 - a `transition` uses a literal duration;
 - a `box-shadow` carries a raw hex / rgba colour (put it in an `--elev-*` token);
