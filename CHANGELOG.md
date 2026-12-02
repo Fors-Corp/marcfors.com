@@ -10,6 +10,7 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 - The privacy notice names Vercel Inc. and Stripe, LLC as the EU-US Data Privacy Framework participants, and names Stripe, LLC as the US Stripe entity. `PRIVACY_UPDATED` is 2026-12-02.
 - forsight no longer links a public Pages demo. `https://fors-corp.github.io/forsight/` returns 404.
 - The Fors Corp card and case study match the live forscorp.es offer: a one-minute accessibility and speed check, then a separate report and scoped fixes.
+- `www.marcfors.com` permanently redirects to `https://marcfors.com` on the same path. Both hosts were returning 200.
 - Ask replies follow the page locale when the question is written in another language. The reply-language rule is repeated after the corpus and after the question. A Spanish answer that arrives as ISO-8859-2 digraphs is repaired before it is shown.
 - The privacy notice in all seven locales now says Ask’s lexical search sends the question text to Neon. The index is still not written with the question. `PRIVACY_UPDATED` is 2026-12-01.
 - Mobile Lighthouse Perf headroom (main itself was failing `/ca` at 0.96–0.99):
