@@ -22,9 +22,12 @@ import type { AtlasPoint } from "@/lib/atlasLayout";
 export function AtlasSnapshot({
   locale,
   layout,
+  variant = "embed",
 }: {
   locale: Locale;
   layout: readonly AtlasPoint[];
+  /** Matches `WordAtlas`'s variant so the canvas replaces it in place. */
+  variant?: "embed" | "hero";
 }) {
   const hubs = atlasHubs(buildAdjacency(WORD_ATLAS.nodes.length, WORD_ATLAS.edges));
   const stage = (
@@ -36,7 +39,7 @@ export function AtlasSnapshot({
       dangerouslySetInnerHTML={{ __html: snapshotHtml(layout, hubs) }}
     />
   );
-  return <AtlasFrame locale={locale} stage={stage} />;
+  return <AtlasFrame locale={locale} variant={variant} stage={stage} />;
 }
 
 /** Unit coordinate → percent, trimmed so float noise stays out of the HTML. */

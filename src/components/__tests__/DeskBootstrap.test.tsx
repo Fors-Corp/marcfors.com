@@ -9,8 +9,10 @@ import { copy } from "@/data/copy";
 vi.mock("@/components/ThemeSwitcher", () => ({
   ThemeSwitcher: () => <div data-testid="theme" />,
 }));
-vi.mock("@/components/WordAtlasLazy", () => ({
-  WordAtlasLazy: () => <div data-testid="atlas" />,
+vi.mock("@/components/WordAtlas", () => ({
+  WordAtlas: ({ layout }: { layout?: unknown[] }) => (
+    <div data-testid="atlas" data-layout={layout?.length ?? "none"} />
+  ),
 }));
 vi.mock("@/components/DeskEffects", () => ({
   DeskEffects: () => <div data-testid="effects" />,
@@ -84,6 +86,10 @@ describe("DeskBootstrap", () => {
           ok: true,
         }}
         contributionsFallback={10}
+        atlasLayout={[
+          { x: 0.2, y: 0.3 },
+          { x: 0.6, y: 0.7 },
+        ]}
       />,
     );
 
@@ -100,7 +106,8 @@ describe("DeskBootstrap", () => {
     await waitFor(() => {
       expect(document.querySelector("[data-testid=theme]")).not.toBeNull();
     });
-    expect(document.querySelector("[data-testid=atlas]")).not.toBeNull();
+    // Hero canvas gets the build-time layout (no WordAtlasLazy double gate).
+    expect(document.querySelector("[data-testid=atlas]")).toHaveAttribute("data-layout", "2");
     expect(document.querySelector("[data-testid=effects]")).not.toBeNull();
     expect(document.querySelector("[data-testid=github]")).not.toBeNull();
     expect(document.querySelector("[data-testid=signal]")).not.toBeNull();

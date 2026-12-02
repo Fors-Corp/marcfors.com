@@ -8,6 +8,7 @@ import { DESK_DEFER } from "@/components/deskDefer";
 import { subscribeDeferReady } from "@/components/deferUntilReady";
 import type { ActivityStrings } from "@/data/copy/types";
 import type { AuditSnapshot } from "@/lib/audit";
+import type { AtlasPoint } from "@/lib/atlasLayout";
 import type { Locale } from "@/lib/locale";
 
 /**
@@ -24,6 +25,7 @@ export function DeskBootstrap({
   signal,
   audit,
   contributionsFallback,
+  atlasLayout,
 }: {
   locale: Locale;
   themeLabel: string;
@@ -32,6 +34,8 @@ export function DeskBootstrap({
   signal: SignalStrings;
   audit: AuditSnapshot;
   contributionsFallback: number;
+  /** Build-time settled atlas positions (the server snapshot uses the same). */
+  atlasLayout?: readonly AtlasPoint[];
 }) {
   useEffect(() => {
     let cancelled = false;
@@ -48,7 +52,9 @@ export function DeskBootstrap({
     const mount = () => {
       void Promise.all([
         import("@/components/ThemeSwitcher"),
-        import("@/components/WordAtlasLazy"),
+        // The canvas itself, not WordAtlasLazy: the server snapshot already
+        // holds the spot, and this gate has already waited for load + idle.
+        import("@/components/WordAtlas"),
         import("@/components/DeskEffects"),
         import("@/components/GitHubActivity"),
         import("@/components/SignalBoard"),
@@ -56,14 +62,14 @@ export function DeskBootstrap({
       ]).then(([themeMod, atlasMod, effectsMod, githubMod, signalMod, countMod]) => {
         if (cancelled) return;
         const ThemeSwitcher = themeMod.ThemeSwitcher;
-        const WordAtlasLazy = atlasMod.WordAtlasLazy;
+        const WordAtlas = atlasMod.WordAtlas;
         const DeskEffects = effectsMod.DeskEffects;
         const GitHubActivity = githubMod.GitHubActivity;
         const SignalBoard = signalMod.SignalBoard;
         const ContributionCount = countMod.ContributionCount;
 
         mountAt(DESK_DEFER.theme, <ThemeSwitcher label={themeLabel} names={themeNames} />);
-        mountAt(DESK_DEFER.atlas, <WordAtlasLazy locale={locale} variant="hero" />);
+        mountAt(DESK_DEFER.atlas, <WordAtlas locale={locale} variant="hero" layout={atlasLayout} />);
         mountAt(DESK_DEFER.effects, <DeskEffects />);
         mountAt(DESK_DEFER.github, <GitHubActivity locale={locale} strings={activity} />);
         mountAt(DESK_DEFER.signal, (
@@ -84,7 +90,7 @@ export function DeskBootstrap({
       unsub();
       for (const root of roots) root.unmount();
     };
-  }, [locale, themeLabel, themeNames, activity, signal, audit, contributionsFallback]);
+  }, [locale, themeLabel, themeNames, activity, signal, audit, contributionsFallback, atlasLayout]);
 
   return null;
 }

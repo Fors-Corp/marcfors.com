@@ -40,3 +40,13 @@ describe("AtlasSnapshot", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("AtlasSnapshot hero", () => {
+  it("renders the hero figure (legend, no Wordkeep links) so the canvas swaps in place", () => {
+    render(<AtlasSnapshot locale="en" variant="hero" layout={settledAtlasLayout()} />);
+    const fig = screen.getByRole("figure");
+    expect(fig).toHaveClass("atlas--hero");
+    expect(within(fig).getByText(ATLAS_COPY.en.hint)).toBeInTheDocument();
+    expect(within(fig).queryByRole("link")).not.toBeInTheDocument();
+  });
+});
