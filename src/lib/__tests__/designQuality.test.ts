@@ -47,9 +47,9 @@ describe("design quality", () => {
     expect(shell).not.toMatch(/className="spot"/);
   });
 
-  it("draws the backdrop graticule as neutral dots, not tinted grid lines", () => {
+  it("draws the backdrop graticule in the neutral line colour, not tinted accents", () => {
     const grid = rule(".grid");
-    expect(grid).not.toMatch(/linear-gradient/);
+    expect(grid).toMatch(/var\(--line\)/);
     expect(grid).not.toMatch(/--signal|--brass/);
   });
 });

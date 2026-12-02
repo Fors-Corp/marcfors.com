@@ -98,13 +98,15 @@
   pointer-events: none;
   position: fixed;
   inset: 0;
-  /* Chart graticule: neutral survey dots at each 48px intersection, not tinted
-     two-axis grid lines (an Impeccable "AI tell"). */
-  background-image: radial-gradient(circle, var(--line) 1px, transparent 1.5px);
+  /* Chart graticule in the neutral line colour. Tinted brass/signal lines read
+     as a cyan "AI" gradient; a radial-gradient dot-tile version missed the
+     mobile Perf 100 gate in CI (PR #166). */
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 48px 48px;
-  background-position: -24px -24px;
   mask-image: radial-gradient(ellipse at 60% 40%, black 22%, transparent 72%);
-  opacity: 0.55;
+  opacity: 0.22;
   z-index: 0;
 }
 
