@@ -195,3 +195,15 @@ export function nodeAt(
   }
   return best;
 }
+
+/**
+ * Indices of the best-connected nodes — the only ones labelled on a narrow
+ * (compact) stage, so hubs stay named and leaves stay dots. Ties break by index.
+ */
+export function atlasHubs(adj: readonly (readonly Neighbor[])[]): Set<number> {
+  const order = adj
+    .map((n, i) => ({ d: n.length, i }))
+    .sort((a, b) => b.d - a.d || a.i - b.i)
+    .map((row) => row.i);
+  return new Set(order.slice(0, Math.min(14, Math.ceil(adj.length * 0.28))));
+}

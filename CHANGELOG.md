@@ -6,6 +6,7 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ### Changed
 
+- The Wordkeep Atlas on the case study shows up with the page instead of after it. The settled layout is computed at build time and the server renders a script-free SVG snapshot of it (same positions, colours, dashes and label rules), with the legend and links as real text. The canvas still loads after `load` + idle, starts from the build-time layout instead of running 260 settle ticks on the visitor's main thread, and replaces the snapshot without a jump. The homepage hero is unchanged.
 - The Ask widget keeps the conversation in the panel: sample questions collapse to one control after the first question, the thread scrolls on its own (and stays put if you have scrolled up to read), and the sheet clears the home indicator. A typed follow-up keeps the caret on a pointer device and dismisses the keyboard on a touch screen. A failed question can be tried again without retyping, and the send button keeps its label while a request is in flight.
 
 ### Fixed
