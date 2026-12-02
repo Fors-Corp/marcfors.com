@@ -2486,3 +2486,87 @@ footer a {
     min-height: 44px;
   }
 }
+
+/* Server-rendered atlas snapshot (AtlasSnapshot): the settled graph, drawn
+   without JS from the first paint until the canvas takes over. Mirrors the
+   canvas idle frame — same alpha, widths, dashes and label rules. */
+.atlas-stage--snapshot {
+  /* Width-based like the canvas's compact switch (W < 560), not viewport-based.
+     No `content-visibility: auto` here: measured, it added ~140ms of main-thread
+     task time on load (Chromium, mobile emulation) for nothing visible. */
+  container-type: inline-size;
+}
+.atlas-snapshot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.atlas-snapshot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.atlas-snapshot path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-opacity: 0.55;
+}
+.atlas-snapshot path[data-rel="syn"] { stroke: var(--signal); }
+.atlas-snapshot path[data-rel="ant"] { stroke: var(--danger); stroke-dasharray: 5 4; }
+.atlas-snapshot path[data-rel="tr"] { stroke: var(--brass); }
+.atlas-snapshot path[data-rel="rel"] { stroke: var(--muted); stroke-dasharray: 1.5 4; }
+/* Each node is a zero-size <i> anchor at its layout point: ::before is the dot,
+   ::after the label (from data-label, so it adds no text node). */
+.atlas-snapshot > i {
+  --r: 3.2px;
+  --gap: 8px;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+.atlas-snapshot > i::before,
+.atlas-snapshot > i::after {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.atlas-snapshot > i::before {
+  content: "";
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border-radius: 50%;
+  background: var(--paper-dim);
+  transform: translate(-50%, -50%);
+}
+.atlas-snapshot > i::after {
+  content: attr(data-label);
+  font: 500 11px/1 var(--serif);
+  color: var(--paper-dim);
+  opacity: 0.75;
+  white-space: nowrap;
+  transform: translate(-50%, calc(-50% - var(--r) - var(--gap)));
+}
+@container (max-width: 559px) {
+  .atlas-snapshot {
+    inset: 9% 7%;
+  }
+  .atlas-snapshot path {
+    stroke-width: 0.9;
+    stroke-opacity: 0.42;
+  }
+  .atlas-snapshot > i {
+    --r: 2.6px;
+    --gap: 6px;
+  }
+  .atlas-snapshot > i::after {
+    font-size: 9.5px;
+    opacity: 0.7;
+  }
+  .atlas-snapshot > i:not(.hub)::after {
+    content: none;
+  }
+}

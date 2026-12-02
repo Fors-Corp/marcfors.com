@@ -2,7 +2,10 @@
 
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Locale } from "@/lib/locale";
+import { AtlasFrame } from "@/components/AtlasFrame";
+import type { AtlasPoint } from "@/lib/atlasLayout";
 import {
+  atlasHubs,
   atlasReadingOrder,
   buildAdjacency,
   nextAtlasFocus,
@@ -12,44 +15,35 @@ import {
   stepForces,
   type SimPoint,
 } from "@/lib/atlasSim";
-import {
-  ATLAS_COPY,
-  WORD_ATLAS,
-  WORDKEEP_GRAPH_URL,
-  WORDKEEP_URL,
-  type AtlasRelation,
-} from "@/data/wordAtlas";
-
-const RELATIONS: AtlasRelation[] = ["syn", "ant", "tr", "rel"];
-const LANGS: Array<{ code: string; count: number }> = [
-  { code: "EN", count: 30 },
-  { code: "ES", count: 9 },
-  { code: "FR", count: 9 },
-  { code: "DE", count: 8 },
-];
+import { ATLAS_COPY, WORD_ATLAS, type AtlasRelation } from "@/data/wordAtlas";
 
 /**
  * A frozen snapshot of the Wordkeep Atlas, drawn to a canvas with a tiny
  * self-contained force layout — no graph library. Themed from the atlas CSS
  * variables; links out to the live 3D version.
+ *
+ * Pass `layout` (the build-time {@link settledAtlasLayout}) to start from the
+ * settled positions and skip the 260-tick `settle` on the visitor's main thread.
  */
 export function WordAtlas({
   locale,
   variant = "embed",
   overlay,
+  layout,
 }: {
   locale: Locale;
   /** `hero` = full-bleed first-viewport atlas; `embed` = case-study figure. */
   variant?: "embed" | "hero";
   /** Drawn over the canvas only (not the legend) — e.g. hero identity block. */
   overlay?: ReactNode;
+  /** Pre-settled node positions; without it the layout settles on mount. */
+  layout?: readonly AtlasPoint[];
 }) {
   const t = ATLAS_COPY[locale];
   const helpId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const readoutRef = useRef<HTMLDivElement>(null);
-  const isHero = variant === "hero";
 
   useLayoutEffect(() => {
     const wrapNode = wrapRef.current;
@@ -74,7 +68,10 @@ export function WordAtlas({
 
     // The physics + hit-testing live in src/lib/atlasSim.ts (pure, unit-tested).
     const adj = buildAdjacency(N, edges);
-    const pts: SimPoint[] = seedRing(N);
+    const preset = layout && layout.length === N ? layout : null;
+    const pts: SimPoint[] = preset
+      ? preset.map((p) => ({ x: p.x, y: p.y, vx: 0, vy: 0 }))
+      : seedRing(N);
 
     let W = 1;
     let H = 1;
@@ -119,12 +116,7 @@ export function WordAtlas({
     const px = (p: SimPoint) => mapX(p.x);
     const py = (p: SimPoint) => mapY(p.y);
     // Degree rank for sparse mobile labels — hubs stay named, leaves stay dots.
-    const degree = adj.map((n) => n.length);
-    const degreeOrder = degree
-      .map((d, i) => ({ d, i }))
-      .sort((a, b) => b.d - a.d || a.i - b.i)
-      .map((row) => row.i);
-    const hubSet = new Set(degreeOrder.slice(0, Math.min(14, Math.ceil(N * 0.28))));
+    const hubSet = atlasHubs(adj);
 
     function draw() {
       const f = focus();
@@ -218,11 +210,12 @@ export function WordAtlas({
       return true;
     }
 
-    // Settle once up front for every visitor. The old 260-frame entrance rAF
+    // Settle once up front for every visitor — unless the page already handed
+    // us the build-time layout, in which case there is nothing to compute. The old 260-frame entrance rAF
     // loop kept stepping forces after FCP and showed up in mobile Total
     // Blocking Time. Drag still restarts `loop` below when the pointer grabs a
     // node; resize only redraws the settled layout.
-    settle(pts, edges);
+    if (!preset) settle(pts, edges);
     // Observe first so the initial layout callback cannot be missed, then retry
     // a few animation frames — not a 2s setInterval poll, which stacked short
     // main-thread work into mobile Total Blocking Time on CI.
@@ -392,8 +385,12 @@ export function WordAtlas({
   }, []);
 
   return (
-    <figure className={isHero ? "atlas atlas--hero" : "atlas"}>
-      <div className="atlas-plot">
+    <AtlasFrame
+      locale={locale}
+      variant={variant}
+      overlay={overlay}
+      helpId={helpId}
+      stage={
         <div className="atlas-stage" ref={wrapRef}>
           <canvas
             ref={canvasRef}
@@ -405,38 +402,7 @@ export function WordAtlas({
           />
           <div className="atlas-readout" ref={readoutRef} aria-live="polite" />
         </div>
-        {overlay}
-      </div>
-      <figcaption className="atlas-legend">
-        <span className="atlas-count">{t.hint}</span>
-        <span id={helpId} className="atlas-keys-hint">
-          {t.keys}
-        </span>
-        <span className="atlas-keys">
-          {RELATIONS.map((r) => (
-            <span className="atlas-key" key={r} data-rel={r}>
-              <i aria-hidden="true" />
-              {t.rel[r]}
-            </span>
-          ))}
-          {LANGS.map((l) => (
-            <span className="atlas-key atlas-lang" key={l.code}>
-              {l.code}
-              <em>{l.count}</em>
-            </span>
-          ))}
-        </span>
-      </figcaption>
-      {!isHero ? (
-        <div className="links atlas-links">
-          <a href={WORDKEEP_GRAPH_URL} target="_blank" rel="noopener noreferrer">
-            {t.open}
-          </a>
-          <a href={WORDKEEP_URL} target="_blank" rel="noopener noreferrer">
-            {t.visit}
-          </a>
-        </div>
-      ) : null}
-    </figure>
+      }
+    />
   );
 }

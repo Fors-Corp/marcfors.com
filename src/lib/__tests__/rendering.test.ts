@@ -92,6 +92,19 @@ describe("static rendering invariants", () => {
     expect(boot).toContain('import("@/components/WordAtlasLazy")');
   });
 
+  it("paints the Wordkeep atlas from the server before its canvas chunk loads", () => {
+    const page = read("app/[locale]/work/[slug]/page.tsx");
+    const lazy = read("components/WordAtlasLazy.tsx");
+    // Layout settles at build time; the snapshot is the placeholder and the
+    // canvas gets the same positions, so nothing re-settles on the client.
+    expect(page).toContain("settledAtlasLayout()");
+    expect(page).toMatch(/placeholder=\{<AtlasSnapshot /);
+    expect(page).toMatch(/layout=\{atlasLayout\}/);
+    // `next/dynamic`'s loading slot would blank the snapshot while the chunk downloads.
+    expect(lazy).not.toContain('from "next/dynamic"');
+    expect(lazy).toContain('import("@/components/WordAtlas")');
+  });
+
   it("keeps the signal board off the first homepage JS", () => {
     const desk = read("components/Desk.tsx");
     const boot = read("components/DeskBootstrap.tsx");
