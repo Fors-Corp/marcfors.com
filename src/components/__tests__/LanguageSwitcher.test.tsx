@@ -46,12 +46,6 @@ describe("LanguageSwitcher", () => {
     const { container } = render(
       <LanguageSwitcher locale="en" langLabel={copy.en.lang} pathRest="/print" />,
     );
-    // jsdom does not run inline <script>; evaluate the persist snippet ourselves.
-    const script = container.querySelector("script");
-    expect(script?.textContent).toContain(LOCALE_KEY);
-    // eslint-disable-next-line no-eval -- test harness for the inline persist script
-    (0, eval)(script!.textContent!);
-
     await userEvent.click(container.querySelector("summary.chrome-menu-trigger")!);
     await userEvent.click(screen.getByRole("link", { name: "CA · Català" }));
 

@@ -17,6 +17,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeSwitcherFallback } from "@/components/ThemeSwitcherFallback";
 import { TechnologyChips } from "@/components/TechnologyChips";
 import { linkLabel } from "@/lib/labels";
+import { githubStats } from "@/lib/githubStats";
 import { CV_FILENAME, CV_PATH, SITE_HOST, SITE_NAME, SITE_REPO } from "@/lib/site";
 import { SUPPORT_PATH } from "@/lib/support";
 import { DeskShell } from "@/components/DeskShell";
@@ -189,6 +190,7 @@ export function Desk({
         activity={t.activity}
         signal={signalStrings}
         audit={audit}
+        contributionsFallback={githubStats.contributions}
       />
       <a className="skip" href="#main">
         {t.skipToContent}

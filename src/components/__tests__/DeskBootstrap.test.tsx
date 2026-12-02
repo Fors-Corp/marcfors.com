@@ -21,6 +21,9 @@ vi.mock("@/components/GitHubActivity", () => ({
 vi.mock("@/components/SignalBoard", () => ({
   SignalBoard: () => <div data-testid="signal" />,
 }));
+vi.mock("@/components/ContributionCount", () => ({
+  ContributionCount: () => <span data-testid="contributions">live</span>,
+}));
 
 afterEach(() => {
   vi.useRealTimers();
@@ -80,6 +83,7 @@ describe("DeskBootstrap", () => {
           total: 0,
           ok: true,
         }}
+        contributionsFallback={10}
       />,
     );
 
@@ -100,5 +104,6 @@ describe("DeskBootstrap", () => {
     expect(document.querySelector("[data-testid=effects]")).not.toBeNull();
     expect(document.querySelector("[data-testid=github]")).not.toBeNull();
     expect(document.querySelector("[data-testid=signal]")).not.toBeNull();
+    expect(document.querySelector("[data-testid=contributions]")).not.toBeNull();
   });
 });

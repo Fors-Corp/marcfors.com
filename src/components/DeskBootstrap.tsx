@@ -12,9 +12,9 @@ import type { Locale } from "@/lib/locale";
 
 /**
  * Single homepage client island. After the shared defer gate, mounts theme,
- * hero atlas, desk effects, GitHub activity, and the signal board into their
- * server-rendered placeholder nodes — so the first client graph is not five
- * DeferredMount roots (mobile TBT on `/` and `/ca`).
+ * hero atlas, desk effects, GitHub activity, signal board, and the live
+ * contribution count into their server-rendered placeholder nodes — so the
+ * first client graph is not five DeferredMount roots (mobile TBT on `/` / `/ca`).
  */
 export function DeskBootstrap({
   locale,
@@ -23,6 +23,7 @@ export function DeskBootstrap({
   activity,
   signal,
   audit,
+  contributionsFallback,
 }: {
   locale: Locale;
   themeLabel: string;
@@ -30,6 +31,7 @@ export function DeskBootstrap({
   activity: ActivityStrings;
   signal: SignalStrings;
   audit: AuditSnapshot;
+  contributionsFallback: number;
 }) {
   useEffect(() => {
     let cancelled = false;
@@ -50,13 +52,15 @@ export function DeskBootstrap({
         import("@/components/DeskEffects"),
         import("@/components/GitHubActivity"),
         import("@/components/SignalBoard"),
-      ]).then(([themeMod, atlasMod, effectsMod, githubMod, signalMod]) => {
+        import("@/components/ContributionCount"),
+      ]).then(([themeMod, atlasMod, effectsMod, githubMod, signalMod, countMod]) => {
         if (cancelled) return;
         const ThemeSwitcher = themeMod.ThemeSwitcher;
         const WordAtlasLazy = atlasMod.WordAtlasLazy;
         const DeskEffects = effectsMod.DeskEffects;
         const GitHubActivity = githubMod.GitHubActivity;
         const SignalBoard = signalMod.SignalBoard;
+        const ContributionCount = countMod.ContributionCount;
 
         mountAt(DESK_DEFER.theme, <ThemeSwitcher label={themeLabel} names={themeNames} />);
         mountAt(DESK_DEFER.atlas, <WordAtlasLazy locale={locale} variant="hero" />);
@@ -65,6 +69,12 @@ export function DeskBootstrap({
         mountAt(DESK_DEFER.signal, (
           <SignalBoard audit={audit} strings={signal} showHeading={false} />
         ));
+        // createRoot replaces the placeholder’s children; render the count text
+        // node directly so we do not nest a second .contribution-count span.
+        mountAt(
+          DESK_DEFER.contributions,
+          <ContributionCount locale={locale} fallback={contributionsFallback} />,
+        );
       });
     };
 
@@ -74,7 +84,7 @@ export function DeskBootstrap({
       unsub();
       for (const root of roots) root.unmount();
     };
-  }, [locale, themeLabel, themeNames, activity, signal, audit]);
+  }, [locale, themeLabel, themeNames, activity, signal, audit, contributionsFallback]);
 
   return null;
 }

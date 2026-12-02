@@ -102,6 +102,8 @@ describe("static rendering invariants", () => {
     expect(desk).not.toContain("DeferredMount");
     expect(boot).toContain('import("@/components/SignalBoard")');
     expect(boot).toContain('import("@/components/GitHubActivity")');
+    expect(boot).toContain('import("@/components/ContributionCount")');
+    expect(desk).toContain("contributionsFallback");
   });
 
   it("keeps theme switcher and hero atlas off the first homepage client graph", () => {
@@ -121,14 +123,13 @@ describe("static rendering invariants", () => {
   it("keeps the language panel a direct child of details for open-state CSS", () => {
     const switcher = read("components/LanguageSwitcher.tsx");
     const persist = read("components/LocalePersist.tsx");
-    // Summary stays server-rendered (not behind DeferredMount); LocalePersist
-    // is a server panel + inline persist script (no React island).
+    // Summary stays server-rendered; LocalePersist *is* the .chrome-menu-panel
+    // so `.chrome-menu[open] > .chrome-menu-panel` works (client onClick persist).
     expect(switcher).not.toContain("DeferredMount");
     expect(switcher).toContain("<LocalePersist langLabel={langLabel}>");
-    expect(persist).not.toMatch(/^["']use client["']/m);
+    expect(persist).toMatch(/^["']use client["']/m);
     expect(persist).toContain('className="chrome-menu-panel langs"');
-    expect(persist).toContain("localePersistScript");
-    expect(persist).toContain("dangerouslySetInnerHTML");
+    expect(persist).toContain("writeLocale");
   });
 
   it("does not preload hero fonts; body starts on system stacks", () => {
