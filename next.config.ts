@@ -5,7 +5,7 @@ import {
   EMBEDDABLE_ASSET_HEADERS,
   SECURITY_HEADERS,
 } from "./src/lib/securityHeaders";
-import { CV_PATH } from "./src/lib/site";
+import { CV_PATH, SITE_HOST, SITE_URL } from "./src/lib/site";
 
 // In development, swap the CSP for the eval-tolerant variant so React's dev-only
 // stack reconstruction stops tripping the policy. Every other header, and the
@@ -72,6 +72,20 @@ const nextConfig: NextConfig = {
   // Chromium reports ERR_INVALID_HTTP_RESPONSE, and client components never
   // hydrate (WordAtlas canvas stuck at the default 300×150 buffer).
   allowedDevOrigins: ["127.0.0.1"],
+  // www and the apex both answered 200 with the same indexable HTML. Canonicals
+  // already name the apex; a permanent redirect is the signal crawlers treat as
+  // definitive. HTTP is upgraded to HTTPS by the host before this runs, so
+  // http://www still takes that hop and then this one.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: `www.${SITE_HOST}` }],
+        destination: `${SITE_URL}/:path*`,
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
