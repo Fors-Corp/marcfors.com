@@ -20,6 +20,13 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 - Language menu panel is the `LocalePersist` root again (direct child of
   `<details>`) so `.chrome-menu[open] > .chrome-menu-panel` reveals the links;
   e2e language switch was timing out with the panel stuck at `display: none`.
+- Mobile Perf on CI (run 46786564778): `/`, `/ca`, and
+  `/de/work/iterm-studio` missed minScore 1 (best-of-3 as low as 0.91–0.99) —
+  shared layout **TBT** (Ask + FontEnhancer + per-island defer listeners), not
+  LCP/SI alone. `LayoutEnhancers` + shared `deferUntilReady` + one
+  `DeskBootstrap` island (createRoot into placeholders) keep FontEnhancer, Ask,
+  and homepage chrome off the first client graph; language persistence is an
+  inline script; contribution count stays on the CV snapshot.
 
 ## 0.32.0 — 2026-12-02
 

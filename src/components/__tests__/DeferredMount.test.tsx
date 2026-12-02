@@ -5,12 +5,14 @@ import {
   DEFER_POST_LOAD_DELAY_MS,
   DeferredMount,
 } from "@/components/DeferredMount";
+import { resetDeferUntilReadyForTests } from "@/components/deferUntilReady";
 
 type IdleCallback = (deadline: { didTimeout: boolean; timeRemaining: () => number }) => void;
 
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  resetDeferUntilReadyForTests();
 });
 
 describe("DeferredMount", () => {
