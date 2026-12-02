@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { configure, render, screen } from "@testing-library/react";
+import { configure, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import { AskChatWidget } from "@/components/AskChatWidget";
@@ -211,6 +211,14 @@ describe("AskChatWidget", () => {
     await user.click(launcher);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: copy.en.askPlaceholder })).toHaveFocus();
+  });
+
+  it("opens and focuses the field when mounted from the static launcher", async () => {
+    render(<AskChatWidget strings={strings} openOnMount />);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole("textbox", { name: copy.en.askPlaceholder })).toHaveFocus();
+    });
   });
 
   it("lifts the fab with visualViewport insets while the panel is open", async () => {

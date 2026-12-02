@@ -95,9 +95,12 @@ function focusField(panel: HTMLElement) {
 export function AskChatWidget({
   strings,
   locale = "en",
+  openOnMount = false,
 }: {
   strings: AskChatWidgetStrings;
   locale?: Locale;
+  /** The visitor already pressed the static launcher: open and focus the panel. */
+  openOnMount?: boolean;
 }) {
   const panelId = useId();
   const titleId = useId();
@@ -120,6 +123,10 @@ export function AskChatWidget({
     focusIntent.current = "launcher";
     writeOpen(false);
   }, []);
+
+  useEffect(() => {
+    if (openOnMount) openPanel();
+  }, [openOnMount, openPanel]);
 
   // Source links navigate away (or to a hash). Do not return focus to the
   // launcher — that stole focus from targets like /cv#cv-download.

@@ -11,7 +11,11 @@ import { fallbackSurface } from "@/lib/fallbackSurface";
 const SRC = path.resolve(__dirname, "../..");
 const read = (rel: string) => readFileSync(path.join(SRC, rel), "utf8");
 const scales = read("app/styles/scales.css");
-const components = read("app/globals.css") + "\n" + read("components/ask-widget.css");
+const components = [
+  read("app/globals.css"),
+  read("components/ask-launcher.css"),
+  read("components/ask-widget.css"),
+].join("\n");
 
 /** Every value of a declaration, e.g. values("z-index"). */
 function values(prop: string, css = components): string[] {

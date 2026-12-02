@@ -1,0 +1,91 @@
+/* Ask corner container + launcher. Ships in the first document so the
+   launcher is on screen from the first paint (LayoutEnhancers renders a
+   static one until the widget chunk mounts); the panel's own CSS stays in
+   ask-widget.css, loaded with that chunk. */
+.ask-fab {
+  --ask-fab-pad: 1rem;
+  --ask-edge: max(1.25rem, env(safe-area-inset-right, 0px));
+  --ask-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  /* --ask-vv-* set from visualViewport so the sheet clears the soft keyboard. */
+  --ask-vv-bottom: 0px;
+  --ask-vv-height: 100dvh;
+  position: fixed;
+  inset-inline-end: var(--ask-edge);
+  inset-block-end: calc(var(--ask-bottom) + var(--ask-vv-bottom));
+  z-index: var(--z-fab);
+  width: min(28rem, calc(100vw - (var(--ask-edge) * 2)));
+  pointer-events: none;
+}
+.ask-fab > * {
+  pointer-events: auto;
+}
+.ask-fab-close,
+.ask-fab-launcher {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--brass) 45%, var(--line));
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--brass) 18%, var(--panel));
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.ask-fab-close {
+  min-height: 36px;
+  padding: 0 0.75rem;
+  font-size: 0.85rem;
+}
+.ask-fab-launcher {
+  min-height: 48px;
+  padding: 0 1.1rem;
+  margin-inline-start: auto;
+  display: block;
+}
+.ask-fab-close:hover,
+.ask-fab-launcher:hover {
+  background: color-mix(in srgb, var(--brass) 30%, var(--panel));
+}
+.ask-fab-close:focus-visible,
+.ask-fab-launcher:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* Before the widget chunk loads the launcher is a link to /ask. */
+a.ask-fab-launcher {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  text-decoration: none;
+}
+
+/* Tablet: narrower card, still a corner panel. */
+@media (max-width: 1024px) {
+  .ask-fab {
+    --ask-edge: max(0.75rem, env(safe-area-inset-right, 0px));
+    width: min(24rem, calc(100vw - (var(--ask-edge) * 2)));
+  }
+}
+
+/* Phone: full-width sheet above the home indicator / soft keyboard. */
+@media (max-width: 640px) {
+  .ask-fab {
+    --ask-edge: max(0.5rem, env(safe-area-inset-right, 0px));
+    --ask-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    --ask-fab-pad: 0.7rem;
+    inset-inline-start: var(--ask-edge);
+    width: auto;
+  }
+  .ask-fab-close,
+  .ask-fab-launcher {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media print {
+  .ask-fab {
+    display: none !important;
+  }
+}
