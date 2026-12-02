@@ -50,9 +50,29 @@ const ASK_TRANSCRIPT_NOT_STORED: Record<Locale, string> = {
   fr: "Ce site ne conserve pas la transcription.",
 };
 
+/** Active EU-US DPF participants named in the notice, checked 2 Dec 2026. */
+const DPF_CERTIFIED: Record<Locale, string> = {
+  en: "Vercel Inc. and Stripe, LLC are certified under the EU-US Data Privacy Framework.",
+  es: "Vercel Inc. y Stripe, LLC están certificados en el Marco de Privacidad de Datos UE-EE. UU.",
+  ca: "Vercel Inc. i Stripe, LLC estan certificats d'acord amb l'EU-US Data Privacy Framework.",
+  it: "Vercel Inc. e Stripe, LLC sono certificati nell'ambito dell'EU-US Data Privacy Framework.",
+  pt: "A Vercel Inc. e a Stripe, LLC estão certificadas ao abrigo do Quadro de Privacidade de Dados UE-EUA.",
+  de: "Vercel Inc. und Stripe, LLC sind nach dem EU-US Data Privacy Framework zertifiziert.",
+  fr: "Vercel Inc. et Stripe, LLC sont certifiés au titre du cadre de protection des données UE-États-Unis (EU-US Data Privacy Framework).",
+};
+
 describe("privacy and legal notice", () => {
   it("dates the Ask and GitHub activity disclosures", () => {
-    expect(PRIVACY_UPDATED).toBe("2026-12-01");
+    expect(PRIVACY_UPDATED).toBe("2026-12-02");
+  });
+
+  it.each(LOCALES)("%s names the active DPF participants and the US Stripe entity", (locale) => {
+    const body = read(locale);
+    expect(body).toContain(DPF_CERTIFIED[locale]);
+    expect(body).toContain("Stripe, LLC");
+    expect(body).not.toContain("Stripe Inc");
+    expect(body).not.toMatch(/Anthropic[^.]{0,120}certif/i);
+    expect(body).not.toMatch(/certif[^.]{0,120}Anthropic/i);
   });
 
   it.each(LOCALES)("%s discloses the first-party GitHub activity endpoint", (locale) => {
