@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { fallbackSurface } from "@/lib/fallbackSurface";
 import { SITE_NAME } from "@/lib/site";
 
 /**
@@ -18,39 +19,17 @@ export default function NotFound() {
         <meta name="robots" content="noindex" />
         <title>{`Page not found — ${SITE_NAME}`}</title>
       </head>
-      <body
-        style={{
-          margin: 0,
-          minHeight: "100vh",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "1rem",
-          background: "#070b14",
-          color: "#efe6d2",
-          fontFamily: "Georgia, 'Times New Roman', serif",
-          textAlign: "center",
-          padding: "2rem",
-        }}
-      >
-        <p style={{ letterSpacing: "0.3em", textTransform: "uppercase", color: "#d4b07a", fontSize: "0.8rem" }}>
+      <body style={fallbackSurface.body}>
+        <p style={fallbackSurface.label}>
           {SITE_NAME}
         </p>
-        <h1 style={{ fontSize: "1.6rem", fontWeight: 500, margin: 0 }}>Page not found</h1>
-        <p style={{ color: "#c9bba0", maxWidth: "44ch", margin: 0 }}>
+        <h1 style={fallbackSurface.heading}>Page not found</h1>
+        <p style={{ ...fallbackSurface.lede, maxWidth: "44ch" }}>
           That address is not part of this atlas.
         </p>
         <Link
           href="/"
-          style={{
-            marginTop: "0.5rem",
-            padding: "0.6rem 1.4rem",
-            border: "1px solid #d4b07a",
-            borderRadius: "999px",
-            color: "#efe6d2",
-            textDecoration: "none",
-          }}
+          style={fallbackSurface.action}
         >
           Go to homepage
         </Link>

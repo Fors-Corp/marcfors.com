@@ -42,10 +42,33 @@
     /* Layout */
     --container: 1100px;
 
-    /* Stacking order — keep every explicit z-index on this ladder. */
+    /* Stacking order — every z-index in the stylesheets names a rung here.
+       Backdrop washes sit at 0, page content at 1, the hero card above the
+       atlas canvas, then tooltips, sticky chrome, the reading rail, the skip
+       link, open menus and finally the floating Ask widget. */
+    --z-backdrop: 0;
     --z-base: 1;
-    --z-heading: 6;
+    --z-raised: 2;
     --z-tip: 8;
+    --z-header: 11;
+    --z-rail: 12;
     --z-skip: 20;
+    --z-menu: 40;
+    --z-fab: 60;
+
+    /* Motion. Durations for UI feedback; decorative loops keep their own
+       timing and only run inside the reduced-motion opt-in block. */
+    --dur-instant: 120ms;
+    --dur-fast: 160ms;
+    --dur-base: 200ms;
+    --dur-slow: 250ms;
+    --ease-standard: ease;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Elevation. Depth comes from tonal panels and 1px lines first; shadows
+       are reserved for things that float over content. */
+    --elev-menu: 0 16px 36px -18px color-mix(in srgb, var(--ink) 80%, transparent);
+    --elev-popover: 0 12px 40px rgba(0, 0, 0, 0.35);
+    --elev-float: 0 18px 40px color-mix(in srgb, #000 28%, transparent);
   }
 }
