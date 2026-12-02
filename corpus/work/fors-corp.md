@@ -2,15 +2,15 @@
 
 ## Problem
 
-Fors Corp needed a public face that sold websites and AI assistants to Barcelona clinics and advisory firms without cookies, analytics or a heavy CMS.
+Online shops need a public check of accessibility and speed that says what was measured, and a separate step before anyone changes the shop.
 
 ## Approach
 
-forscorp.es is statically prerendered in Spanish, Catalan and English on the Fors design system. The copy explains the offer; the stack stays deliberately thin so the storefront matches the privacy posture of the products it sells.
+forscorp.es scores a public online shop in about a minute on accessibility (WCAG 2.2 AA) and speed, and shows a few findings. A plain-language report is a later step. Fixes cover an agreed set of findings, with the scope confirmed before the work starts. The site states that the automatic check is not a legal-compliance opinion.
 
 ## Result
 
-A live company site that demonstrates the same constraints the consultancy ships to clients, with the implementation kept private.
+The company site is live at forscorp.es. The implementation stays private.
 
 ## Links
 

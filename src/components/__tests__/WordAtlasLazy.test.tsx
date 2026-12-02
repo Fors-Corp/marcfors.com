@@ -52,7 +52,7 @@ describe("WordAtlasLazy", () => {
     });
     vi.stubGlobal("cancelIdleCallback", vi.fn());
 
-    render(<WordAtlasLazy locale="en" variant="hero" />);
+    render(<WordAtlasLazy locale="en" />);
     expect(screen.queryByTestId("atlas")).not.toBeInTheDocument();
     expect(pending).toBeNull();
 
@@ -65,5 +65,19 @@ describe("WordAtlasLazy", () => {
       pending?.({ didTimeout: false, timeRemaining: () => 50 });
     });
     expect(await screen.findByTestId("atlas")).toHaveTextContent("en");
+  });
+
+  it("mounts immediately on pointerdown", async () => {
+    vi.stubGlobal("requestIdleCallback", () => 14);
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+
+    render(<WordAtlasLazy locale="ca" variant="hero" />);
+    expect(screen.queryByTestId("atlas")).not.toBeInTheDocument();
+
+    await act(async () => {
+      window.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    });
+
+    expect(await screen.findByTestId("atlas")).toHaveTextContent("ca");
   });
 });

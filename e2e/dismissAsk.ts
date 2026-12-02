@@ -1,9 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 
 /**
- * The Ask panel is not in the first paint. It mounts on the first pointer/key,
- * or shortly after `load` via requestIdleCallback (≤1.5s timeout), then shows
- * the launcher (closed by default). An open panel is non-modal.
+ * The Ask panel is not in the first paint. LayoutEnhancers mounts it on the
+ * first pointer/key, or after load via requestIdleCallback (≤8s timeout), then
+ * shows the launcher (closed by default). An open panel is non-modal.
  *
  * A single synthetic event can race the DeferredAskWidget effect (listeners
  * not attached yet). Keep nudging until the FAB is visible.

@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { AskAnswer } from "@/components/AskAnswer";
 import type { Locale } from "@/lib/locale";
+import { repairUtf8Mojibake } from "@/lib/rag/mojibake";
 import { sourceHref } from "@/lib/rag/sourceHref";
 import { readUtf8Json } from "@/lib/utf8Json";
 
@@ -152,9 +153,11 @@ export function PortfolioAsk({
         setError(response.status === 503 ? strings.unavailable : strings.error);
         return;
       }
+      const answer =
+        typeof payload.answer === "string" ? repairUtf8Mojibake(payload.answer) : payload.answer;
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", text: payload.answer, meta: payload },
+        { role: "assistant", text: answer, meta: { ...payload, answer } },
       ]);
     } catch {
       setError(strings.error);

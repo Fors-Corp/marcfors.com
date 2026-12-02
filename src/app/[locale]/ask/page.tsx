@@ -49,7 +49,7 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
           <Link href={withLocale(locale, "/ask")} aria-current="page">
             {t.askNav}
           </Link>
-          <LanguageSwitcher locale={locale} langLabel={t.lang} />
+          <LanguageSwitcher locale={locale} langLabel={t.lang} pathRest="/ask" />
           <ThemeSwitcher label={t.theme} names={t.themeNames} />
         </nav>
       </header>

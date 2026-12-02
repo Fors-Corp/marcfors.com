@@ -1,7 +1,7 @@
 # Selected work
 
 ## Fors Corp
-We build smart, accessible and secure technology. From AI and digital assets to cyber defence, Fors Corp builds for ever. forscorp.es is the company site: it audits online shops for accessibility (WCAG 2.2 AA), speed and basic compliance in about a minute, sends a plain-language report, and fixes what fails.
+We build smart, accessible and secure technology. From AI and digital assets to cyber defence, Fors Corp builds for ever. forscorp.es is the company site: a one-minute check scores a public online shop on accessibility (WCAG 2.2 AA) and speed. A plain-language report, and fixes for an agreed set of findings, are separate steps.
 Stack: Next.js 16, React 19, TypeScript.
 Live: https://forscorp.es
 Private source.
@@ -109,7 +109,6 @@ Case study: /work/lmaas
 ## forsight
 Observability platform, two versioned artifacts from one tree: a Go agent that collects metrics, serves an HTTP API and embeds its own dashboard, with ML anomaly scoring and forecasts; and the React component library it renders through.
 Stack: Go, TypeScript, React.
-Live: https://fors-corp.github.io/forsight/
 Private source.
 Case study: /work/forsight
 

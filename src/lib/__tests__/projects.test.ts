@@ -125,7 +125,11 @@ describe("featured work", () => {
     for (const blurb of Object.values(fors!.blurb)) {
       expect(blurb).toContain("forscorp.es");
       expect(blurb).toContain("WCAG 2.2 AA");
+      expect(blurb).not.toMatch(
+        /fixes what fails|corrige lo que falla|corregeix el que falla|corregge ciò che non va|corrige o que falha|behebt, was fehlschlägt|corrige ce qui échoue/i,
+      );
     }
+    expect(fors?.blurb.en).toMatch(/separate steps/);
   });
 
   it("features the FranCesc & Cescju redesign as a prototype with a case study, never its private source", () => {
@@ -222,16 +226,19 @@ describe("featured work", () => {
     expect(lmaas?.blurb.en).toMatch(/OpenAI-compatible API/);
   });
 
-  it("lists forsight as a private spotlight with a live Pages site and no source link", () => {
+  it("lists forsight as a private spotlight with no public demo URL and no source link", () => {
     const forsight = featured.find((item) => item.name === "forsight");
     expect(forsight).toMatchObject({
-      live: "https://fors-corp.github.io/forsight/",
       caseStudy: "forsight",
       private: true,
       spotlight: true,
     });
+    expect(forsight?.live).toBeUndefined();
     expect(forsight?.repo).toBeUndefined();
     expect(forsight?.blurb.en).toMatch(/observability platform/i);
+    for (const blurb of Object.values(forsight!.blurb)) {
+      expect(blurb).not.toMatch(/github\.io\/forsight/);
+    }
   });
 
   it("points Fors Design System at the org repo and Pages site", () => {
