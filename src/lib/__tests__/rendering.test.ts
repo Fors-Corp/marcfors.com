@@ -112,6 +112,16 @@ describe("static rendering invariants", () => {
     expect(defer).toContain("pointerdown");
   });
 
+  it("keeps the language panel a direct child of details for open-state CSS", () => {
+    const switcher = read("components/LanguageSwitcher.tsx");
+    const persist = read("components/LocalePersist.tsx");
+    // Summary stays server-rendered (not behind DeferredMount); LocalePersist
+    // *is* the .chrome-menu-panel so `.chrome-menu[open] > .chrome-menu-panel` works.
+    expect(switcher).not.toContain("DeferredMount");
+    expect(switcher).toContain("<LocalePersist langLabel={langLabel}>");
+    expect(persist).toContain('className="chrome-menu-panel langs"');
+  });
+
   it("does not preload hero fonts; body starts on system stacks", () => {
     const localeLayout = read("app/[locale]/layout.tsx");
     expect(localeLayout).toMatch(/Spectral\(\{[\s\S]*?preload: false/);

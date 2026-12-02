@@ -5,14 +5,23 @@ import { isLocale } from "@/lib/locale";
 import { writeLocale } from "@/lib/prefs";
 
 /**
- * One client island for the language menu: persist the chosen locale on click
- * via event delegation. Links themselves stay server-rendered `<a>` tags so the
- * homepage does not hydrate seven next/link islands into the mobile TBT window.
+ * The language-menu panel itself (must be a direct child of `<details.chrome-menu>`
+ * so `.chrome-menu[open] > .chrome-menu-panel` reveals it). Also persists the
+ * chosen locale on click via event delegation — one island, not seven next/link
+ * hydrations.
  */
-export function LocalePersist({ children }: { children: ReactNode }) {
+export function LocalePersist({
+  langLabel,
+  children,
+}: {
+  langLabel: string;
+  children: ReactNode;
+}) {
   return (
     <div
-      role="presentation"
+      className="chrome-menu-panel langs"
+      role="group"
+      aria-label={langLabel}
       onClick={(event) => {
         const target = (event.target as HTMLElement | null)?.closest("a[data-locale]");
         if (!(target instanceof HTMLAnchorElement)) return;

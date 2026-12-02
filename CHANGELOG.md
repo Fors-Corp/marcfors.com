@@ -17,6 +17,9 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
   keep the language menu as a server tree with one `LocalePersist` island; load
   `ThemeSwitcher` and `WordAtlasLazy` through `dynamic()`. Wordkeep embed stays
   load + idle for e2e.
+- Language menu panel is the `LocalePersist` root again (direct child of
+  `<details>`) so `.chrome-menu[open] > .chrome-menu-panel` reveals the links;
+  e2e language switch was timing out with the panel stuck at `display: none`.
 
 ## 0.32.0 — 2026-12-02
 

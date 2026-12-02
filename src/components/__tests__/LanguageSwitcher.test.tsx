@@ -14,6 +14,11 @@ describe("LanguageSwitcher", () => {
     const { container } = render(
       <LanguageSwitcher locale="de" langLabel={copy.de.lang} pathRest="/work/iterm-studio" />,
     );
+    const details = container.querySelector("details.langs-menu");
+    const panel = container.querySelector(".chrome-menu-panel.langs");
+    // Panel must be a direct child of <details> for `.chrome-menu[open] > .chrome-menu-panel`.
+    expect(details?.contains(panel)).toBe(true);
+    expect(panel?.parentElement).toBe(details);
     expect(screen.getByRole("group", { name: copy.de.lang })).toBeInTheDocument();
     const trigger = container.querySelector("summary.chrome-menu-trigger");
     expect(trigger).toHaveAttribute("aria-label", `${copy.de.lang}: DE`);
