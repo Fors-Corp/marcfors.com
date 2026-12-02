@@ -113,6 +113,48 @@ export function foldAccents(text: string): string {
 }
 
 /**
+ * Latin letters whose NFD fold is a single ASCII character.
+ * The lexical ILIKE `translate()` uses the same pair, in this order.
+ */
+const ACCENT_CHARS = "àáâãäåèéêëìíîïòóôõöùúûüýÿñç";
+
+function accentTranslateMaps(): { from: string; to: string } {
+  let from = "";
+  let to = "";
+  for (const ch of ACCENT_CHARS) {
+    const folded = foldAccents(ch);
+    if (folded.length === 1 && folded !== ch) {
+      from += ch;
+      to += folded;
+    }
+  }
+  return { from, to };
+}
+
+const accentMaps = accentTranslateMaps();
+export const ILIKE_ACCENT_FROM = accentMaps.from;
+export const ILIKE_ACCENT_TO = accentMaps.to;
+
+/** Accent-folded, wildcard-escaped needle for lexical ILIKE. */
+export function ilikePattern(token: string): string {
+  return `%${escapeIlike(foldAccents(token.toLowerCase()))}%`;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Whole-word match on already-folded text. `AI` does not match `email`. */
+export function containsToken(haystackFolded: string, tokenFolded: string): boolean {
+  if (!tokenFolded) return false;
+  const re = new RegExp(
+    `(?:^|[^\\p{L}\\p{N}])${escapeRegExp(tokenFolded)}(?:$|[^\\p{L}\\p{N}])`,
+    "u",
+  );
+  return re.test(haystackFolded);
+}
+
+/**
  * Significant tokens for phrase-miss lexical fallback.
  * Keeps short all-letter tokens like "CV" (length 2) when not stopwords.
  * Uses Unicode letters so Spanish/Catalan questions tokenize.
@@ -144,7 +186,7 @@ export function contextCoversQuestion(blob: string, question: string): boolean {
   if (tokens.length === 0) return blob.trim().length > 0;
   const haystack = foldAccents(blob.toLowerCase());
   const hits = tokens.filter((token) =>
-    haystack.includes(foldAccents(token.toLowerCase())),
+    containsToken(haystack, foldAccents(token.toLowerCase())),
   );
   return hits.length >= Math.min(2, tokens.length);
 }
@@ -175,13 +217,15 @@ export function namedSourcePaths(question: string): string[] {
 }
 
 /**
- * True when the ask is about the CV / résumé rather than a case study.
- * Forces a CV path retrieve so project markdown does not crowd out bio facts.
+ * True when the ask is about the CV / résumé / Lebenslauf rather than a case study.
+ * `pdf` and `documento` are not enough: they also show up in project questions.
+ * Unicode boundaries so a trailing accented letter (résumé) still counts as a word.
  */
+const CV_ASK =
+  /(?:^|[^\p{L}\p{N}])(?:cv|r[eé]sum[eé]|curriculum|vitae|curr[ií]culum|curr[ií]culo|lebenslauf)(?=$|[^\p{L}\p{N}])/iu;
+
 export function prefersCvSource(question: string): boolean {
-  return /\b(cv|resume|résumé|curriculum|vitae|currículum|documento|pdf)\b/i.test(
-    question,
-  );
+  return CV_ASK.test(question);
 }
 
 export type LexicalHit = {
@@ -200,13 +244,10 @@ export function rankLexicalHits(
   const foldedTokens = tokens.map((t) => foldAccents(t.toLowerCase()));
   const scored = hits.map((hit) => {
     const hay = foldAccents(`${hit.source_path}\n${hit.content}`.toLowerCase());
-    const tokenHits = foldedTokens.filter((t) => hay.includes(t)).length;
+    const tokenHits = foldedTokens.filter((t) => containsToken(hay, t)).length;
     const cvBoost = hit.source_path.startsWith("cv/") ? 2 : 0;
-    const pathBoost = foldedTokens.some((t) =>
-      foldAccents(hit.source_path.toLowerCase()).includes(t),
-    )
-      ? 1
-      : 0;
+    const path = foldAccents(hit.source_path.toLowerCase());
+    const pathBoost = foldedTokens.some((t) => containsToken(path, t)) ? 1 : 0;
     return { hit: { ...hit, tokenHits }, score: tokenHits * 10 + cvBoost + pathBoost };
   });
   scored.sort((a, b) => b.score - a.score || a.hit.chunk_index - b.hit.chunk_index);
@@ -235,13 +276,25 @@ export function reciprocalRankFusion(
       const prev = scores.get(entry.key);
       if (prev) {
         prev.score += add;
+        const hits = entry.row.tokenHits ?? 0;
+        if (hits > (prev.row.tokenHits ?? 0)) {
+          prev.row = { ...prev.row, tokenHits: hits };
+        }
       } else {
         scores.set(entry.key, { score: add, row: entry.row });
       }
     });
   }
   return [...scores.entries()]
-    .sort((a, b) => b[1].score - a[1].score)
+    .sort((a, b) => {
+      const byScore = b[1].score - a[1].score;
+      if (byScore !== 0) return byScore;
+      const byHits = (b[1].row.tokenHits ?? 0) - (a[1].row.tokenHits ?? 0);
+      if (byHits !== 0) return byHits;
+      const aDistance = Number.isFinite(a[1].row.distance) ? Number(a[1].row.distance) : 0;
+      const bDistance = Number.isFinite(b[1].row.distance) ? Number(b[1].row.distance) : 0;
+      return aDistance - bDistance;
+    })
     .slice(0, limit)
     .map(([, value]) => ({
       content: value.row.content,

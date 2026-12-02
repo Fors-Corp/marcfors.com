@@ -7,19 +7,25 @@ import { getSql } from "./db";
 import { embedText, vectorLiteral } from "./embed";
 import {
   CV_SOURCE_PATH,
+  ILIKE_ACCENT_FROM,
+  ILIKE_ACCENT_TO,
   contextCoversQuestion,
-  escapeIlike,
+  ilikePattern,
   namedSourcePaths,
   prefersCvSource,
   rankLexicalHits,
-  reciprocalRankFusion,
   significantTokens,
   type LexicalHit,
 } from "./lexical";
-import { preferCvChunks } from "./rank";
+import { fuseHybridCandidates, preferCvChunks, rankChunksByQuestion } from "./rank";
 import type { ChunkRow } from "./types";
 
 export { preferCvChunks } from "./rank";
+
+/** Enough of one source to rank a later chunk, not only the opening of the file. */
+const SOURCE_CHUNK_LIMIT = 48;
+/** Candidate pool for lexical ranking. Path order must not truncate the match. */
+const LEXICAL_CANDIDATE_LIMIT = 32;
 
 function toChunkRow(row: Record<string, unknown>, distance = 0): ChunkRow {
   return {
@@ -41,54 +47,58 @@ export async function retrieveBySourcePaths(
     WHERE embedding_model = ${EMBEDDING_MODEL_ID}
       AND source_path = ANY(${sourcePaths})
     ORDER BY source_path, chunk_index
-    LIMIT ${Math.max(TOP_K, 6)}
+    LIMIT ${SOURCE_CHUNK_LIMIT}
   `;
   return rows.map((row) => toChunkRow(row, 0));
+}
+
+function pushRows(matched: LexicalHit[], rows: Record<string, unknown>[]) {
+  for (const row of rows) {
+    matched.push({
+      content: String(row.content),
+      source_path: String(row.source_path),
+      chunk_index: Number(row.chunk_index),
+      tokenHits: 0,
+    });
+  }
 }
 
 export async function lexicalFallback(question: string): Promise<ChunkRow[]> {
   const sql = getSql();
   const phrase = question.trim().replace(/[?!.]+$/g, "").trim();
   const tokens = significantTokens(question);
+  const matched: LexicalHit[] = [];
 
   if (phrase.length >= 8) {
-    const pattern = `%${escapeIlike(phrase)}%`;
+    const pattern = ilikePattern(phrase);
     const phraseRows = await sql`
       SELECT content, source_path, chunk_index
       FROM rag_chunks
       WHERE embedding_model = ${EMBEDDING_MODEL_ID}
-        AND content ILIKE ${pattern} ESCAPE '\\'
+        AND translate(lower(content), ${ILIKE_ACCENT_FROM}, ${ILIKE_ACCENT_TO})
+          ILIKE ${pattern} ESCAPE '\\'
       ORDER BY source_path, chunk_index
-      LIMIT ${TOP_K}
+      LIMIT ${LEXICAL_CANDIDATE_LIMIT}
     `;
-    if (phraseRows.length > 0) {
-      return phraseRows.map((row) => toChunkRow(row, 0));
-    }
+    pushRows(matched, phraseRows);
   }
 
-  if (tokens.length === 0) return [];
-  const matched: LexicalHit[] = [];
   for (const token of tokens) {
-    const pattern = `%${escapeIlike(token)}%`;
+    const pattern = ilikePattern(token);
     const rows = await sql`
       SELECT content, source_path, chunk_index
       FROM rag_chunks
       WHERE embedding_model = ${EMBEDDING_MODEL_ID}
         AND (
-          content ILIKE ${pattern} ESCAPE '\\'
-          OR source_path ILIKE ${pattern} ESCAPE '\\'
+          translate(lower(content), ${ILIKE_ACCENT_FROM}, ${ILIKE_ACCENT_TO})
+            ILIKE ${pattern} ESCAPE '\\'
+          OR translate(lower(source_path), ${ILIKE_ACCENT_FROM}, ${ILIKE_ACCENT_TO})
+            ILIKE ${pattern} ESCAPE '\\'
         )
       ORDER BY source_path, chunk_index
-      LIMIT ${TOP_K * 2}
+      LIMIT ${LEXICAL_CANDIDATE_LIMIT}
     `;
-    for (const row of rows) {
-      matched.push({
-        content: String(row.content),
-        source_path: String(row.source_path),
-        chunk_index: Number(row.chunk_index),
-        tokenHits: 0,
-      });
-    }
+    pushRows(matched, rows);
   }
 
   return rankLexicalHits(matched, tokens, TOP_K).map((hit) => ({
@@ -121,65 +131,38 @@ export async function retrieve(question: string): Promise<ChunkRow[]> {
   const named = namedSourcePaths(question);
   if (named.length > 0) {
     const byName = await retrieveBySourcePaths(named);
-    if (byName.length > 0) return byName.slice(0, TOP_K);
+    if (byName.length > 0) return rankChunksByQuestion(byName, question, TOP_K);
   }
 
   if (prefersCvSource(question)) {
     const cvRows = await retrieveBySourcePaths([CV_SOURCE_PATH]);
     if (cvRows.length > 0) {
-      // Still blend a little vector context so project asks that say "CV" get range.
+      const rankedCv = rankChunksByQuestion(cvRows, question, cvRows.length);
+      // Still blend in-gate vector context so a project ask that says "CV" keeps range.
       try {
         const vector = await vectorCandidates(question, TOP_K);
-        const fused = reciprocalRankFusion(
-          [
-            cvRows.map((row, i) => ({
-              key: `${row.source_path}::${row.chunk_index}`,
-              row: { ...row, tokenHits: cvRows.length - i },
-            })),
-            vector.map((row) => ({
-              key: `${row.source_path}::${row.chunk_index}`,
-              row: { ...row, tokenHits: 0 },
-            })),
-          ],
-          TOP_K,
-        );
-        return fused;
+        return fuseHybridCandidates(vector, rankedCv, TOP_K, MAX_DISTANCE);
       } catch {
-        return cvRows.slice(0, TOP_K);
+        return rankedCv.slice(0, TOP_K);
       }
     }
   }
 
   const candidateK = Math.max(2 * TOP_K, 8);
   const mapped = await vectorCandidates(question, candidateK);
-  const hard = preferCvChunks(
-    mapped.filter(
-      (row) => Number.isFinite(row.distance) && row.distance <= MAX_DISTANCE,
-    ),
-  ).slice(0, TOP_K);
+  const gated = mapped.filter(
+    (row) => Number.isFinite(row.distance) && row.distance <= MAX_DISTANCE,
+  );
+  const hard = preferCvChunks(gated).slice(0, TOP_K);
 
-  const covered = contextCoversQuestion(
-    hard.map((row) => `${row.source_path}\n${row.content}`).join("\n"),
-    question,
+  const covered = hard.some((row) =>
+    contextCoversQuestion(`${row.source_path}\n${row.content}`, question),
   );
   if (hard.length > 0 && covered) return hard;
 
   const lexical = await lexicalFallback(question);
   if (lexical.length === 0) return hard;
 
-  // Hybrid RRF when vector passed distance but missed exact terms (or uncovered).
-  const fused = reciprocalRankFusion(
-    [
-      mapped.map((row) => ({
-        key: `${row.source_path}::${row.chunk_index}`,
-        row: { ...row, tokenHits: 0 },
-      })),
-      lexical.map((row, index) => ({
-        key: `${row.source_path}::${row.chunk_index}`,
-        row: { ...row, tokenHits: lexical.length - index },
-      })),
-    ],
-    TOP_K,
-  );
-  return fused.length > 0 ? fused : lexical;
+  // Hybrid RRF with in-gate vector hits only. Over-gate neighbors stay out.
+  return fuseHybridCandidates(gated, lexical, TOP_K, MAX_DISTANCE);
 }
