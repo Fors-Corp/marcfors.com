@@ -1,0 +1,57 @@
+name: Design system (GitHub Pages)
+
+# Publishes the style guide built from docs/design-system.md and the site's
+# own CSS (scripts/build-design-system-site.mjs) to GitHub Pages. Runs on main
+# only when something the page reads changes. Pages source must be set to
+# "GitHub Actions" in the repository settings.
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/design-system.md
+      - src/app/globals.css
+      - src/app/styles/**
+      - scripts/build-design-system-site.mjs
+      - .github/workflows/design-system-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run ds:site -- ds-site
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ds-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

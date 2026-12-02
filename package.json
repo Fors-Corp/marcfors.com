@@ -28,7 +28,8 @@
     "lighthouse": "npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.cjs",
     "lighthouse:mobile": "npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.mobile.cjs",
     "lighthouse:gate": "node scripts/lighthouse-gate.mjs",
-    "hooks:install": "node scripts/install-git-hooks.mjs"
+    "hooks:install": "node scripts/install-git-hooks.mjs",
+    "ds:site": "node scripts/build-design-system-site.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
@@ -63,6 +64,8 @@
     "eslint": "^10",
     "eslint-config-next": "^16.4.6",
     "jsdom": "^31.0.1",
+    "micromark": "^4.0.3",
+    "micromark-extension-gfm": "^3.0.0",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",
     "remark-mdx-frontmatter": "^6.0.0",

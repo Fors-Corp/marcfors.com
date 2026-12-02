@@ -56,17 +56,40 @@ spacing:
   12: "48px"
   16: "64px"
   20: "80px"
+motion:
+  instant: "120ms"
+  fast: "160ms"
+  base: "200ms"
+  slow: "250ms"
+  ease-standard: "ease"
+  ease-out-expo: "cubic-bezier(0.16, 1, 0.3, 1)"
+elevation:
+  menu: "0 16px 36px -18px color-mix(in srgb, var(--ink) 80%, transparent)"
+  popover: "0 12px 40px rgba(0, 0, 0, 0.35)"
+  float: "0 18px 40px color-mix(in srgb, #000 28%, transparent)"
+z:
+  backdrop: 0
+  base: 1
+  raised: 2
+  tip: 8
+  header: 11
+  rail: 12
+  skip: 20
+  menu: 40
+  fab: 60
 components:
   button-primary:
     backgroundColor: "{colors.chart}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
-    padding: "12px 18px"
+    rounded: "{rounded.pill}"
+    padding: "10px 18px"
+    height: "44px"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.chart}"
-    rounded: "{rounded.sm}"
-    padding: "12px 18px"
+    rounded: "{rounded.pill}"
+    padding: "10px 18px"
+    height: "44px"
   nav-hire:
     backgroundColor: "transparent"
     textColor: "{colors.chart}"
@@ -84,7 +107,9 @@ components:
 
 Public portfolio for Marc Fors in the **Semantic Atlas** world: night cartography, phosphor edges, force-graph nodes, and a legend HUD. Wordkeep’s living language graph owns the first viewport; Hire stays pinned in chrome. The retired signal-desk (ink/brass/paper grid) is an anti-reference — do not restore it.
 
-Tokens live in `src/lib/themePalettes.ts` → generated `src/app/styles/tokens.css`. Scales in `src/app/styles/scales.css`. CSS custom properties remap legacy names (`--brass` = chart blue, `--signal` = phosphor).
+Tokens live in `src/lib/themePalettes.ts` → generated `src/app/styles/tokens.css`. Scales (radius, spacing, type, z-index, motion, elevation) in `src/app/styles/scales.css`. CSS custom properties remap legacy names (`--brass` = chart blue, `--signal` = phosphor).
+
+The full reference — every token, component spec, pattern, and the rules `designTokens.test.ts` enforces — is **[docs/design-system.md](docs/design-system.md)**.
 
 ## Colors
 
@@ -100,7 +125,7 @@ Sticky HUD header; full-bleed atlas stage as first viewport; legend strip (Work 
 
 ## Elevation & Depth
 
-Tonal panels (`--panel`) and 1px `--line` borders — not heavy card shadows. Pointer spotlight and atlas field washes add soft chart/phosphor glows. Primary CTA may use a conic border orbit when motion is allowed.
+Tonal panels (`--panel`) and 1px `--line` borders — not heavy card shadows. Only floating layers get a shadow, and only from `--elev-menu` / `--elev-popover` / `--elev-float`. Pointer spotlight and atlas field washes add soft chart/phosphor glows. Primary CTA may use a conic border orbit when motion is allowed.
 
 ## Shapes
 
@@ -127,3 +152,5 @@ Soft radii from `--r-2xs` (4px) through `--r-lg` (18px); pills for nav chips. At
 - Put a kicker/eyebrow above the hero heading.
 - Add third-party trackers or Tailwind/shadcn utility classes.
 - Let motion cause CLS or hide content before paint.
+- Type a px value that already has a token (`--s-*`, `--t-*`, `--z-*`, `--dur-*`); the token test fails.
+- Give a page outside the root layout (404, global error, OG image) its own colours — use `THEME_PALETTES.dark`.

@@ -99,6 +99,17 @@ describe("Desk", () => {
     expect(within(first).queryByRole("link", { name: /source code for fors corp/i })).toBeNull();
   });
 
+  it("marks the Fors Corp card with the decorative Fors monogram, and no other card", () => {
+    renderDesk();
+    const cards = [...document.querySelectorAll("#projects .project-card")];
+    const marked = cards.filter((card) => card.querySelector("h3 svg.project-mark"));
+    expect(marked).toHaveLength(1);
+    const mark = marked[0].querySelector("svg.project-mark") as SVGElement;
+    expect(mark).toHaveAttribute("aria-hidden", "true");
+    expect(mark.querySelector('[fill="var(--brass)"]')).not.toBeNull();
+    expect(within(marked[0] as HTMLElement).getByRole("heading", { name: "Fors Corp" })).toBeInTheDocument();
+  });
+
   it("puts Finance Dashboard second in featured work with case study and private source", () => {
     renderDesk();
     const first = document.querySelectorAll("#projects .project-card")[1] as HTMLElement;

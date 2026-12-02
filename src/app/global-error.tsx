@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { reportClientError } from "@/lib/errors";
+import { fallbackSurface } from "@/lib/fallbackSurface";
 
 /**
  * Last-resort boundary: catches errors thrown by the root layout itself, where
@@ -23,42 +24,18 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body
-        style={{
-          margin: 0,
-          minHeight: "100vh",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "1rem",
-          background: "#070b14",
-          color: "#efe6d2",
-          fontFamily: "Georgia, 'Times New Roman', serif",
-          textAlign: "center",
-          padding: "2rem",
-        }}
-      >
-        <p style={{ letterSpacing: "0.3em", textTransform: "uppercase", color: "#d4b07a", fontSize: "0.8rem" }}>
+      <body style={fallbackSurface.body}>
+        <p style={fallbackSurface.label}>
           Marc Fors
         </p>
-        <h1 style={{ fontSize: "1.6rem", fontWeight: 500, margin: 0 }}>Something went dark.</h1>
-        <p style={{ color: "#c9bba0", maxWidth: "36ch", margin: 0 }}>
+        <h1 style={fallbackSurface.heading}>Something went dark.</h1>
+        <p style={{ ...fallbackSurface.lede, maxWidth: "36ch" }}>
           The atlas hit an unexpected error. Reloading usually clears it.
         </p>
         <button
           type="button"
           onClick={reset}
-          style={{
-            marginTop: "0.5rem",
-            padding: "0.6rem 1.4rem",
-            border: "1px solid #d4b07a",
-            borderRadius: "999px",
-            background: "transparent",
-            color: "#efe6d2",
-            font: "inherit",
-            cursor: "pointer",
-          }}
+          style={fallbackSurface.action}
         >
           Try again
         </button>
