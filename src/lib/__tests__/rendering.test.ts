@@ -51,16 +51,20 @@ describe("static rendering invariants", () => {
     expect(localeLayout).toContain("(prefers-color-scheme: light)");
   });
 
-  it("keeps Ask off the homepage critical path", () => {
+  it("keeps Ask and FontEnhancer off every locale route’s first client graph", () => {
     const localeLayout = read("app/[locale]/layout.tsx");
-    const defer = read("components/DeferredAskWidget.tsx");
+    const enhancers = read("components/LayoutEnhancers.tsx");
+    const defer = read("components/deferUntilReady.ts");
     const desk = read("components/Desk.tsx");
-    expect(localeLayout).toContain("DeferredAskWidget");
-    expect(defer).toContain("ASK_IDLE_TIMEOUT_MS");
-    expect(defer).toMatch(/ASK_IDLE_TIMEOUT_MS\s*=\s*1_500/);
-    // Post-load delay keeps the Ask chunk out of Lighthouse’s TBT window;
-    // pointer/key still mounts immediately for real visitors.
-    expect(defer).toMatch(/ASK_POST_LOAD_DELAY_MS\s*=\s*8_000/);
+    // Thin bootstrap only — FontEnhancer + AskChatWidget load after the shared gate.
+    expect(localeLayout).toContain("LayoutEnhancers");
+    expect(localeLayout).not.toContain("DeferredAskWidget");
+    expect(localeLayout).not.toContain("<FontEnhancer");
+    expect(enhancers).toContain('import("@/components/FontEnhancer")');
+    expect(enhancers).toContain('import("@/components/AskChatWidget")');
+    expect(enhancers).toContain("subscribeDeferReady");
+    expect(defer).toContain("DEFER_POST_LOAD_DELAY_MS");
+    expect(defer).toContain("pointerdown");
     expect(desk).toMatch(/withLocale\(locale,\s*"\/ask"\)[^>]{0,80}prefetch=\{false\}/);
   });
 
@@ -74,33 +78,68 @@ describe("static rendering invariants", () => {
     expect(config).toMatch(/experimental:\s*\{[\s\S]*inlineCss:\s*true/);
   });
 
-  it("defers the Wordkeep atlas until after load idle (no multi-second post-load delay)", () => {
+  it("defers the Wordkeep atlas until after load idle; homepage uses DeskBootstrap", () => {
     const lazy = read("components/WordAtlasLazy.tsx");
-    // Canvas must appear within the e2e 5s budget; heavy below-fold chunks use
-    // DeferredMount's 8s delay instead.
+    const desk = read("components/Desk.tsx");
+    const boot = read("components/DeskBootstrap.tsx");
+    // Embed (Wordkeep e2e) arms on load + idle. Homepage hero mounts via
+    // DeskBootstrap after the shared defer gate.
     expect(lazy).not.toMatch(/ATLAS_POST_LOAD_DELAY_MS/);
     expect(lazy).toMatch(/ATLAS_IDLE_TIMEOUT_MS\s*=\s*1_500/);
     expect(lazy).toContain('window.addEventListener("load"');
+    expect(lazy).toContain("pointerdown");
+    expect(desk).toContain("DESK_DEFER.atlas");
+    expect(boot).toContain('import("@/components/WordAtlasLazy")');
   });
 
   it("keeps the signal board off the first homepage JS", () => {
     const desk = read("components/Desk.tsx");
-    expect(desk).toMatch(/const SignalBoard = dynamic\(/);
+    const boot = read("components/DeskBootstrap.tsx");
     expect(desk).toContain('import type { SignalStrings } from "@/components/SignalBoard"');
     expect(desk).not.toContain('from "@/components/SignalBoard"\n');
     expect(desk).not.toMatch(/import \{[^}]*\bSignalBoard\b/);
-    // dynamic() alone still mounts after hydration; DeferredMount keeps the
-    // web-vitals / activity chunks out of the mobile TBT window.
-    expect(desk).toContain("DeferredMount");
-    expect(desk).toMatch(/<DeferredMount[\s\S]*?<SignalBoard/);
-    expect(desk).toMatch(/<DeferredMount[\s\S]*?<GitHubActivity/);
+    expect(desk).toContain("<DeskBootstrap");
+    expect(desk).not.toContain("DeferredMount");
+    expect(boot).toContain('import("@/components/SignalBoard")');
+    expect(boot).toContain('import("@/components/GitHubActivity")');
+    expect(boot).toContain('import("@/components/ContributionCount")');
+    expect(desk).toContain("contributionsFallback");
+  });
+
+  it("keeps theme switcher and hero atlas off the first homepage client graph", () => {
+    const desk = read("components/Desk.tsx");
+    const boot = read("components/DeskBootstrap.tsx");
+    const gate = read("components/deferUntilReady.ts");
+    expect(desk).not.toMatch(/import \{[^}]*\bThemeSwitcher\b/);
+    expect(desk).not.toContain('from "@/components/WordAtlasLazy"');
+    expect(desk).toContain("ThemeSwitcherFallback");
+    expect(desk).toContain("DESK_DEFER.theme");
+    expect(boot).toContain('import("@/components/ThemeSwitcher")');
+    expect(boot).toContain("subscribeDeferReady");
+    // Pointer/key must still mount deferred islands for real visitors.
+    expect(gate).toContain("pointerdown");
+  });
+
+  it("keeps the language panel a direct child of details for open-state CSS", () => {
+    const switcher = read("components/LanguageSwitcher.tsx");
+    const persist = read("components/LocalePersist.tsx");
+    // Summary stays server-rendered; LocalePersist *is* the .chrome-menu-panel
+    // so `.chrome-menu[open] > .chrome-menu-panel` works (client onClick persist).
+    expect(switcher).not.toContain("DeferredMount");
+    expect(switcher).toContain("<LocalePersist langLabel={langLabel}>");
+    expect(persist).toMatch(/^["']use client["']/m);
+    expect(persist).toContain('className="chrome-menu-panel langs"');
+    expect(persist).toContain("writeLocale");
   });
 
   it("does not preload hero fonts; body starts on system stacks", () => {
     const localeLayout = read("app/[locale]/layout.tsx");
     expect(localeLayout).toMatch(/Spectral\(\{[\s\S]*?preload: false/);
     expect(localeLayout).toMatch(/Manrope\(\{[\s\S]*?preload: false/);
-    expect(localeLayout).toContain("<FontEnhancer");
+    // FontEnhancer + Ask mount only after LayoutEnhancers bootstraps (idle /
+    // interaction / 8s) so they stay off the first client graph.
+    expect(localeLayout).toContain("<LayoutEnhancers");
+    expect(localeLayout).not.toContain("<FontEnhancer");
     expect(localeLayout).toMatch(
       /"--serif":\s*"Georgia, \\"Iowan Old Style\\", Palatino, \\"Times New Roman\\", serif"/,
     );
@@ -111,6 +150,20 @@ describe("static rendering invariants", () => {
     expect(css).toMatch(
       /\.tagline \{[\s\S]*?font-family: Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif/,
     );
+  });
+
+  it("pins compact chrome menus to the header on a phone", () => {
+    const css = read("app/globals.css");
+    const start = css.indexOf("@media (max-width: 720px)");
+    const end = css.indexOf("@media", start + 10);
+    const phone = css.slice(start, end);
+    expect(phone.startsWith("@media (max-width: 720px)")).toBe(true);
+    expect(phone).toMatch(/\.chrome-menu \{ position: static; \}/);
+    expect(phone).toContain(".langs-menu .chrome-menu-panel");
+    expect(phone).toContain(
+      "max-height: calc(100dvh - 100% - 3rem - env(safe-area-inset-bottom, 0px))",
+    );
+    expect(phone).toContain("overflow-y: auto");
   });
 
   it("ships a global-error boundary with its own html/body", () => {

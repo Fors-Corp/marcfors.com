@@ -194,6 +194,25 @@ describe("case studies", () => {
     }
   });
 
+  it("does not claim a public forsight demo", () => {
+    for (const locale of LOCALES) {
+      expect(caseStudyBySlug("forsight", locale)?.live).toBeUndefined();
+      const body = caseStudyBody("forsight", locale)!;
+      expect(body).not.toMatch(/github\.io\/forsight/);
+      expect(body).not.toMatch(/public demo|demo pública|demo publica|öffentliche Demo|démo publique|demo pubblica/i);
+    }
+  });
+
+  it("describes the forscorp.es shop audit without folding fixes into the one-minute check", () => {
+    for (const locale of LOCALES) {
+      const body = caseStudyBody("fors-corp", locale)!;
+      expect(body).toContain("WCAG 2.2 AA");
+      expect(body).toContain("forscorp.es");
+      expect(body).not.toMatch(/clinic|clínic|Kliniken|clinique|gestor/i);
+    }
+    expect(caseStudyBody("fors-corp", "en")).toMatch(/not a legal-compliance opinion/);
+  });
+
   it("keeps private product studies free of repo URLs", () => {
     for (const slug of [
       "embedded-rag",
