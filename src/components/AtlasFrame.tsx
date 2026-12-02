@@ -7,8 +7,8 @@ import {
   type AtlasRelation,
 } from "@/data/wordAtlas";
 
-const RELATIONS: AtlasRelation[] = ["syn", "ant", "tr", "rel"];
-const LANGS: Array<{ code: string; count: number }> = [
+export const ATLAS_RELATIONS: AtlasRelation[] = ["syn", "ant", "tr", "rel"];
+export const ATLAS_LANGS: Array<{ code: string; count: number }> = [
   { code: "EN", count: 30 },
   { code: "ES", count: 9 },
   { code: "FR", count: 9 },
@@ -49,13 +49,13 @@ export function AtlasFrame({
           {t.keys}
         </span>
         <span className="atlas-keys">
-          {RELATIONS.map((r) => (
+          {ATLAS_RELATIONS.map((r) => (
             <span className="atlas-key" key={r} data-rel={r}>
               <i aria-hidden="true" />
               {t.rel[r]}
             </span>
           ))}
-          {LANGS.map((l) => (
+          {ATLAS_LANGS.map((l) => (
             <span className="atlas-key atlas-lang" key={l.code}>
               {l.code}
               <em>{l.count}</em>

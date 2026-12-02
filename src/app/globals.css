@@ -2490,6 +2490,10 @@ footer a {
 /* Server-rendered atlas snapshot (AtlasSnapshot): the settled graph, drawn
    without JS from the first paint until the canvas takes over. Mirrors the
    canvas idle frame — same alpha, widths, dashes and label rules. */
+/* Hydration-free wrapper around the snapshot figure; takes no box of its own. */
+.atlas-snapshot-host {
+  display: contents;
+}
 .atlas-stage--snapshot {
   /* Width-based like the canvas's compact switch (W < 560), not viewport-based.
      No `content-visibility: auto` here: measured, it added ~140ms of main-thread

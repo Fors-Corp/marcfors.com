@@ -40,6 +40,8 @@ export function DeskBootstrap({
   useEffect(() => {
     let cancelled = false;
     const roots: Root[] = [];
+    let atlasIdle = 0;
+    let atlasTimer = 0;
 
     const mountAt = (id: string, node: ReactNode) => {
       const el = document.getElementById(id);
@@ -69,7 +71,6 @@ export function DeskBootstrap({
         const ContributionCount = countMod.ContributionCount;
 
         mountAt(DESK_DEFER.theme, <ThemeSwitcher label={themeLabel} names={themeNames} />);
-        mountAt(DESK_DEFER.atlas, <WordAtlas locale={locale} variant="hero" layout={atlasLayout} />);
         mountAt(DESK_DEFER.effects, <DeskEffects />);
         mountAt(DESK_DEFER.github, <GitHubActivity locale={locale} strings={activity} />);
         mountAt(DESK_DEFER.signal, (
@@ -81,6 +82,18 @@ export function DeskBootstrap({
           DESK_DEFER.contributions,
           <ContributionCount locale={locale} fallback={contributionsFallback} />,
         );
+        // The hero already shows the server snapshot, so the canvas can take
+        // its own idle slot instead of lengthening the task that mounts the
+        // other islands (mobile TBT).
+        const mountAtlas = () => {
+          if (cancelled) return;
+          mountAt(DESK_DEFER.atlas, <WordAtlas locale={locale} variant="hero" layout={atlasLayout} />);
+        };
+        if (typeof window.requestIdleCallback === "function") {
+          atlasIdle = window.requestIdleCallback(mountAtlas, { timeout: 1_000 });
+        } else {
+          atlasTimer = window.setTimeout(mountAtlas, 0);
+        }
       });
     };
 
@@ -88,6 +101,8 @@ export function DeskBootstrap({
     return () => {
       cancelled = true;
       unsub();
+      if (atlasIdle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(atlasIdle);
+      window.clearTimeout(atlasTimer);
       for (const root of roots) root.unmount();
     };
   }, [locale, themeLabel, themeNames, activity, signal, audit, contributionsFallback, atlasLayout]);

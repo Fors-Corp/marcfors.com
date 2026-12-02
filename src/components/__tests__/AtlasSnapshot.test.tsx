@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { axe } from "vitest-axe";
-import { AtlasSnapshot } from "@/components/AtlasSnapshot";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AtlasFrame } from "@/components/AtlasFrame";
+import { AtlasSnapshot, atlasFigureHtml } from "@/components/AtlasSnapshot";
 import { ATLAS_COPY, WORD_ATLAS, WORDKEEP_GRAPH_URL } from "@/data/wordAtlas";
 import { settledAtlasLayout } from "@/lib/atlasLayout";
 
@@ -48,5 +50,27 @@ describe("AtlasSnapshot hero", () => {
     expect(fig).toHaveClass("atlas--hero");
     expect(within(fig).getByText(ATLAS_COPY.en.hint)).toBeInTheDocument();
     expect(within(fig).queryByRole("link")).not.toBeInTheDocument();
+  });
+});
+
+describe("atlasFigureHtml", () => {
+  it.each([
+    ["en", "embed"],
+    ["es", "embed"],
+    ["fr", "hero"],
+    ["de", "hero"],
+  ] as const)("matches AtlasFrame's markup exactly (%s, %s)", (locale, variant) => {
+    const react = renderToStaticMarkup(
+      <AtlasFrame locale={locale} variant={variant} stage={<b>stage</b>} />,
+    );
+    expect(atlasFigureHtml(locale, variant, "<b>stage</b>")).toBe(react);
+  });
+
+  it("hydrates as one host element", () => {
+    const { container } = render(<AtlasSnapshot locale="en" layout={settledAtlasLayout()} />);
+    const host = container.firstElementChild;
+    expect(host).toHaveClass("atlas-snapshot-host");
+    expect(host?.children).toHaveLength(1);
+    expect(host?.firstElementChild?.tagName).toBe("FIGURE");
   });
 });

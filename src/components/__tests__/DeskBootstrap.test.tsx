@@ -106,8 +106,14 @@ describe("DeskBootstrap", () => {
     await waitFor(() => {
       expect(document.querySelector("[data-testid=theme]")).not.toBeNull();
     });
-    // Hero canvas gets the build-time layout (no WordAtlasLazy double gate).
-    expect(document.querySelector("[data-testid=atlas]")).toHaveAttribute("data-layout", "2");
+    // The hero canvas waits for its own idle slot, then gets the build-time layout.
+    expect(document.querySelector("[data-testid=atlas]")).toBeNull();
+    await act(async () => {
+      pending?.({ didTimeout: false, timeRemaining: () => 20 });
+    });
+    await waitFor(() => {
+      expect(document.querySelector("[data-testid=atlas]")).toHaveAttribute("data-layout", "2");
+    });
     expect(document.querySelector("[data-testid=effects]")).not.toBeNull();
     expect(document.querySelector("[data-testid=github]")).not.toBeNull();
     expect(document.querySelector("[data-testid=signal]")).not.toBeNull();
