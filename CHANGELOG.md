@@ -4,6 +4,38 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.32.0 — 2026-12-02
+
+### Changed
+
+- The current work is two roles, not one blended title: CEO & CTO of Fors Corp,
+  then Artificial Intelligence engineer, in every locale, the work list, JSON-LD,
+  `llms.txt` and the Ask corpus. The contribution total is filled from
+  `src/generated/github-stats.json` (refreshed by `npm run cv:update`) and the
+  visible count updates from the public GitHub calendar.
+
+## 0.31.1 — 2026-12-01
+
+### Changed
+
+- The public title, in all seven locales, names Marc as CEO & CTO at Fors Corp and
+  an Artificial Intelligence engineer. Fors Corp stays the current role. Dynatrace
+  stays past tense (ended Nov 2025).
+
+### Fixed
+
+- Lighthouse Perf headroom: stop preloading Spectral and Manrope; start `--serif`
+  / `--mono` on system stacks (including `:root`) and swap next/font in after
+  load idle (`FontEnhancer`) so Lantern does not model webfonts into desktop LCP
+  on `/`; paint the LCP tagline / nameplate / sticky brand with Georgia; drop
+  sticky-header and pending-ribbon `backdrop-filter`; shrink the hero atlas stage
+  shell; defer SignalBoard / GitHubActivity until after an 8s post-load delay +
+  idle (mobile TBT); mount the Wordkeep atlas shell after load idle only (e2e
+  `.atlas-canvas` within 5s); skip atlas-hero entrance motion.
+- Skip `onnxruntime-node`’s CUDA nuget postinstall (`.npmrc` + CI env) so e2e
+  `npm ci` does not fail when api.nuget.org times out; Ask still uses the
+  bundled CPU binding.
+
 ## 0.31.0 — 2026-12-01
 
 ### Changed

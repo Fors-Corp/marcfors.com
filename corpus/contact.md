@@ -2,11 +2,11 @@
 
 Marc Fors reads developer@marcfors.com. That is the only public mailbox. There is no phone number on this site.
 
-Two doors, one mailbox. Recruiters with an AI or frontend role, or someone who needs a custom app. I read it.
+Two doors, one mailbox. Recruiters with an AI or frontend role, or strategic partnerships and custom product work across the EU. He reads it.
 
-Recruiters (Hire me): AI and LLM engineering roles. Barcelona or remote EU. Agents, React, TypeScript, Go. Open to remote roles. Available now.
+Recruiters (Hire me): AI and LLM engineering roles. Barcelona or remote EU. Agents, React, TypeScript, Go.
 
-Custom work (Commission work): Need a product, dashboard or internal tool? Marc takes it from technical design to production.
+Custom work (Commission work): Strategic partnerships and custom product work across the EU, from technical design to production.
 
 LinkedIn: https://www.linkedin.com/in/marc-fors
 GitHub profile: https://github.com/marcfs31

@@ -1,4 +1,6 @@
+import { RoleLine } from "@/components/RoleLine";
 import { careerBreak, contact, copy, education, experience, languages, skills } from "@/data/copy";
+import { fillActivityStats } from "@/lib/githubStats";
 import type { Locale } from "@/lib/locale";
 import { SITE_NAME } from "@/lib/site";
 
@@ -7,18 +9,20 @@ export function PrintDesk({ locale }: { locale: Locale }) {
   return (
     <article className="print-cv">
       <h1>{SITE_NAME}</h1>
-      <p className="role">{t.headline}</p>
+      <RoleLine roles={t.roles} />
       <p className="seeking">{t.seeking}</p>
       <p>
         {contact.email} · {contact.linkedin} · {contact.github}
       </p>
       <h2>{t.workTitle}</h2>
-      <section>
-        <h3>
-          {t.breakTitle} — {careerBreak[locale].title} · {careerBreak[locale].when}
-        </h3>
-        <p>{careerBreak[locale].body}</p>
-      </section>
+      {careerBreak[locale].map((role) => (
+        <section key={role.title}>
+          <h3>
+            {t.breakTitle} — {role.title} · {role.when}
+          </h3>
+          <p>{fillActivityStats(role.body, locale)}</p>
+        </section>
+      ))}
       {experience[locale].map((job) => (
         <section key={job.org + job.when}>
           <h3>

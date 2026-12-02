@@ -8,6 +8,7 @@ import {
   cvPageJsonLd,
   isoDateTime,
   KNOWS_ABOUT,
+  JOB_TITLES,
   OCCUPATIONS,
   pageSocialMetadata,
   PERSON_ID,
@@ -51,7 +52,11 @@ describe("site JSON-LD graph", () => {
     expect(person.name).toBe(SITE_NAME);
     expect(person.givenName).toBe("Marc");
     expect(person.familyName).toBe("Fors");
+    expect(person.jobTitle).toEqual([...JOB_TITLES]);
+    expect(person.jobTitle).toEqual(["CEO & CTO", "Artificial Intelligence Engineer"]);
+    expect((person.worksFor as Node).name).toBe("Fors Corp");
     expect((person.hasOccupation as Node[]).map((o) => o.name)).toEqual([...OCCUPATIONS]);
+    expect(OCCUPATIONS[0]).toBe("Artificial Intelligence Engineer");
     expect(OCCUPATIONS).toContain("AI Software Engineer");
     expect(OCCUPATIONS).toContain("LLM Engineer");
     expect(person.description).toBe(copy.en.metaDescription);

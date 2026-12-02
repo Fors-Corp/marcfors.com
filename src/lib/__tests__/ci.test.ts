@@ -13,6 +13,14 @@ const authorCheck = steps.find(
   (step: { name?: string }) => step.name === "Author uses the developer mailbox",
 );
 
+describe("onnxruntime install skip", () => {
+  it("skips the CUDA nuget download so npm ci does not depend on api.nuget.org", () => {
+    const npmrc = fs.readFileSync(new URL("../../../.npmrc", import.meta.url), "utf8");
+    expect(npmrc).toMatch(/^\s*onnxruntime-node-install\s*=\s*skip\s*$/m);
+    expect(workflow.env.ONNXRUNTIME_NODE_INSTALL).toBe("skip");
+  });
+});
+
 describe("CI author check", () => {
   it("fetches the PR head while keeping the merge checkout for verification", () => {
     expect(steps[0].with["fetch-depth"]).toBe(2);

@@ -26,6 +26,11 @@ beforeEach(() => {
     observe() {}
     disconnect() {}
   });
+  vi.stubGlobal("ResizeObserver", class {
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+  });
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ ok: true, audit }) }));
 });
 afterEach(() => {
@@ -46,10 +51,15 @@ describe("Desk", () => {
     expect(stack.querySelectorAll(".technology-icon")).toHaveLength(Object.values(skills).flat().length);
   });
 
-  it("leads with the name and role", () => {
+  it("leads with the name and both roles, Fors Corp first", () => {
     renderDesk();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Marc Fors");
-    expect(screen.getByText(copy.en.headline)).toBeInTheDocument();
+    const role = document.querySelector(".atlas-hero-title .role") as HTMLElement;
+    expect(role.querySelector(".role-office")).toHaveTextContent(copy.en.roles[0]);
+    expect(role.querySelector(".role-engineer")).toHaveTextContent(copy.en.roles[1]);
+    expect(role.textContent).not.toMatch(/·/);
+    expect(role.querySelector(".role-office")?.textContent).toMatch(/Fors Corp/);
+    expect(role).toHaveTextContent("Artificial Intelligence engineer");
   });
 
   it("links Ask in the primary nav", () => {
@@ -58,13 +68,20 @@ describe("Desk", () => {
     expect(within(nav).getByRole("link", { name: copy.en.askNav })).toHaveAttribute("href", "/ask");
   });
 
-  it("shows CEO & CTO of Fors Corp as the first, current role", () => {
+  it("shows CEO & CTO and Artificial Intelligence engineer as two current roles", () => {
     renderDesk();
-    const now = document.querySelector("#work .job") as HTMLElement;
-    expect(now).toHaveClass("job-now");
-    expect(within(now).getByText(copy.en.breakTitle)).toBeInTheDocument();
-    expect(within(now).getByText("CEO & CTO · AI Software Engineer")).toHaveClass("title");
-    expect(now).toHaveTextContent(/Agents write the code/);
+    const now = [...document.querySelectorAll("#work .job-now")] as HTMLElement[];
+    expect(now).toHaveLength(2);
+    expect(within(now[0]!).getByText(copy.en.breakTitle)).toBeInTheDocument();
+    expect(within(now[0]!).getByText("CEO & CTO")).toHaveClass("title");
+    expect(within(now[1]!).getByText("Artificial Intelligence engineer")).toHaveClass("title");
+    expect(now[0]!.querySelector(".title")?.textContent).not.toMatch(/·/);
+    expect(now[1]!.querySelector(".title")?.textContent).not.toMatch(/·/);
+    expect(now[0]).toHaveTextContent(/founded Fors Corp/i);
+    expect(now[1]).toHaveTextContent(/Claude Code, Codex, Cursor and Grok/);
+    const dynatrace = document.querySelector("#work .job:not(.job-now)") as HTMLElement;
+    expect(within(dynatrace).getByText("Dynatrace")).toBeInTheDocument();
+    expect(dynatrace).toHaveTextContent(/2025/);
   });
 
   it("puts Fors Corp first in featured work, linking forscorp.es but never its private source", () => {

@@ -2,6 +2,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { Emphasize } from "@/components/Emphasize";
+import { RoleLine } from "@/components/RoleLine";
+import { RoleParagraph } from "@/components/RoleParagraph";
 import { careerBreak, contact, copy, education, experience, languages, skills } from "@/data/copy";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
@@ -16,6 +18,7 @@ import { TechnologyChips } from "@/components/TechnologyChips";
 import { linkLabel } from "@/lib/labels";
 import { CV_FILENAME, CV_PATH, SITE_HOST, SITE_NAME, SITE_REPO } from "@/lib/site";
 import { SUPPORT_PATH } from "@/lib/support";
+import { DeferredMount } from "@/components/DeferredMount";
 import { SpotlightLayer } from "@/components/SpotlightLayer";
 import type { SignalStrings } from "@/components/SignalBoard";
 import { WordAtlasLazy } from "@/components/WordAtlasLazy";
@@ -249,7 +252,7 @@ export function Desk({
               <p className="atlas-pending">{t.pendingRibbon}</p>
               <div className="atlas-hero-title">
                 <h1>{SITE_NAME}</h1>
-                <p className="role">{t.headline}</p>
+                <RoleLine roles={t.roles} />
                 <p className="seeking">{t.seeking}</p>
                 <p className="tagline">{t.tagline}</p>
               </div>
@@ -338,16 +341,16 @@ export function Desk({
           <section id="work" className="section reveal">
             <h2>{t.workTitle}</h2>
             <div className="trace">
-              <article className="job job-now">
-                <div>
-                  <div className="org">{t.breakTitle}</div>
-                  <div className="title">{careerBreak[locale].title}</div>
-                  <div className="when">{careerBreak[locale].when}</div>
-                </div>
-                <p>
-                  <Emphasize text={careerBreak[locale].body} phrases={tokens} />
-                </p>
-              </article>
+              {careerBreak[locale].map((role) => (
+                <article className="job job-now" key={role.title}>
+                  <div>
+                    <div className="org">{t.breakTitle}</div>
+                    <div className="title">{role.title}</div>
+                    <div className="when">{role.when}</div>
+                  </div>
+                  <RoleParagraph body={role.body} locale={locale} phrases={tokens} />
+                </article>
+              ))}
               {experience[locale].map((job) => (
                 <article className="job" key={job.org + job.when}>
                   <div>
@@ -435,11 +438,22 @@ export function Desk({
             </div>
           </section>
 
-          <GitHubActivity locale={locale} strings={t.activity} />
+          {/* Post-load + idle: keep activity fetch + web-vitals off the mobile TBT window. */}
+          <DeferredMount
+            fallback={
+              <section id="github" className="section activity-skeleton" aria-busy="true">
+                <div className="skeleton-block" />
+              </section>
+            }
+          >
+            <GitHubActivity locale={locale} strings={t.activity} />
+          </DeferredMount>
 
           <section id="signal" className="section reveal">
             <h2>{t.signalTitle}</h2>
-            <SignalBoard audit={audit} strings={signalStrings} showHeading={false} />
+            <DeferredMount fallback={<div className="signal-board" aria-busy="true" />}>
+              <SignalBoard audit={audit} strings={signalStrings} showHeading={false} />
+            </DeferredMount>
           </section>
 
           <section id="edu" className="section reveal">
