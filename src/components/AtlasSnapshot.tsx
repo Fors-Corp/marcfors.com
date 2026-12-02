@@ -1,6 +1,12 @@
 import type { Locale } from "@/lib/locale";
-import { AtlasFrame } from "@/components/AtlasFrame";
-import { WORD_ATLAS, type AtlasRelation } from "@/data/wordAtlas";
+import { ATLAS_LANGS, ATLAS_RELATIONS } from "@/components/AtlasFrame";
+import {
+  ATLAS_COPY,
+  WORD_ATLAS,
+  WORDKEEP_GRAPH_URL,
+  WORDKEEP_URL,
+  type AtlasRelation,
+} from "@/data/wordAtlas";
 import { atlasHubs, buildAdjacency } from "@/lib/atlasSim";
 import type { AtlasPoint } from "@/lib/atlasLayout";
 
@@ -22,21 +28,67 @@ import type { AtlasPoint } from "@/lib/atlasLayout";
 export function AtlasSnapshot({
   locale,
   layout,
+  variant = "embed",
 }: {
   locale: Locale;
   layout: readonly AtlasPoint[];
+  /** Matches `WordAtlas`'s variant so the canvas replaces it in place. */
+  variant?: "embed" | "hero";
 }) {
-  const hubs = atlasHubs(buildAdjacency(WORD_ATLAS.nodes.length, WORD_ATLAS.edges));
-  const stage = (
+  // The whole figure is one static string under a `display: contents` host:
+  // React hydrates a single element instead of walking the legend and every
+  // dot, which keeps it out of the page's (mobile TBT-critical) hydration task.
+  return (
     <div
-      className="atlas-stage atlas-stage--snapshot"
-      aria-hidden="true"
-      // One static string, not ~150 React elements: React hydrates this div as
-      // a single node instead of walking (and diffing styles on) every dot.
-      dangerouslySetInnerHTML={{ __html: snapshotHtml(layout, hubs) }}
+      className="atlas-snapshot-host"
+      dangerouslySetInnerHTML={{ __html: atlasSnapshotFigureHtml(locale, variant, layout) }}
     />
   );
-  return <AtlasFrame locale={locale} stage={stage} />;
+}
+
+/** Full snapshot figure: {@link atlasFigureHtml} around the aria-hidden drawing. */
+export function atlasSnapshotFigureHtml(
+  locale: Locale,
+  variant: "embed" | "hero",
+  layout: readonly AtlasPoint[],
+): string {
+  const hubs = atlasHubs(buildAdjacency(WORD_ATLAS.nodes.length, WORD_ATLAS.edges));
+  const stage = `<div class="atlas-stage atlas-stage--snapshot" aria-hidden="true">${snapshotHtml(layout, hubs)}</div>`;
+  return atlasFigureHtml(locale, variant, stage);
+}
+
+/**
+ * {@link AtlasFrame}'s markup as a string (minus the canvas-only help id), so
+ * the snapshot can ship without hydration. A test renders `AtlasFrame` and
+ * asserts this matches it exactly, so the two cannot drift.
+ */
+export function atlasFigureHtml(locale: Locale, variant: "embed" | "hero", stageHtml: string): string {
+  const t = ATLAS_COPY[locale];
+  const isHero = variant === "hero";
+  const keys =
+    ATLAS_RELATIONS.map(
+      (r) => `<span class="atlas-key" data-rel="${r}"><i aria-hidden="true"></i>${esc(t.rel[r])}</span>`,
+    ).join("") +
+    ATLAS_LANGS.map((l) => `<span class="atlas-key atlas-lang">${l.code}<em>${l.count}</em></span>`).join("");
+  const links = isHero
+    ? ""
+    : `<div class="links atlas-links">` +
+      `<a href="${esc(WORDKEEP_GRAPH_URL)}" target="_blank" rel="noopener noreferrer">${esc(t.open)}</a>` +
+      `<a href="${esc(WORDKEEP_URL)}" target="_blank" rel="noopener noreferrer">${esc(t.visit)}</a>` +
+      `</div>`;
+  return (
+    `<figure class="${isHero ? "atlas atlas--hero" : "atlas"}">` +
+    `<div class="atlas-plot">${stageHtml}</div>` +
+    `<figcaption class="atlas-legend">` +
+    `<span class="atlas-count">${esc(t.hint)}</span>` +
+    `<span class="atlas-keys-hint">${esc(t.keys)}</span>` +
+    `<span class="atlas-keys">${keys}</span>` +
+    `</figcaption>${links}</figure>`
+  );
+}
+
+function esc(s: string) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 /** Unit coordinate → percent, trimmed so float noise stays out of the HTML. */
@@ -60,12 +112,8 @@ export function snapshotHtml(layout: readonly AtlasPoint[], hubs: ReadonlySet<nu
   const nodes = WORD_ATLAS.nodes
     .map(
       (node, i) =>
-        `<i${hubs.has(i) ? ' class="hub"' : ""} data-label="${escapeAttr(node.label)}" style="--x:${pct(layout[i].x)}%;--y:${pct(layout[i].y)}%"></i>`,
+        `<i${hubs.has(i) ? ' class="hub"' : ""} data-label="${esc(node.label)}" style="--x:${pct(layout[i].x)}%;--y:${pct(layout[i].y)}%"></i>`,
     )
     .join("");
   return `<div class="atlas-snapshot"><svg viewBox="0 0 1 1" preserveAspectRatio="none" focusable="false">${paths}</svg>${nodes}</div>`;
-}
-
-function escapeAttr(s: string) {
-  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }
