@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { Emphasize } from "@/components/Emphasize";
@@ -12,36 +11,17 @@ import type { AuditSnapshot } from "@/lib/audit";
 import { RECRUITER_SKILLS, RECRUITER_TOKENS } from "@/lib/emphasize";
 import { mailTo } from "@/lib/mail";
 import { ButtonArrow } from "@/components/ButtonArrow";
+import { DeskBootstrap } from "@/components/DeskBootstrap";
+import { DESK_DEFER } from "@/components/deskDefer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { ThemeSwitcherFallback } from "@/components/ThemeSwitcherFallback";
 import { TechnologyChips } from "@/components/TechnologyChips";
 import { linkLabel } from "@/lib/labels";
+import { githubStats } from "@/lib/githubStats";
 import { CV_FILENAME, CV_PATH, SITE_HOST, SITE_NAME, SITE_REPO } from "@/lib/site";
 import { SUPPORT_PATH } from "@/lib/support";
-import { DeferredMount } from "@/components/DeferredMount";
-import { SpotlightLayer } from "@/components/SpotlightLayer";
+import { DeskShell } from "@/components/DeskShell";
 import type { SignalStrings } from "@/components/SignalBoard";
-import { WordAtlasLazy } from "@/components/WordAtlasLazy";
-
-const GitHubActivity = dynamic(
-  () => import("@/components/GitHubActivity").then((mod) => mod.GitHubActivity),
-  {
-    loading: () => (
-      <section id="github" className="section activity-skeleton" aria-busy="true">
-        <div className="skeleton-block" />
-      </section>
-    ),
-  },
-);
-
-// Below-the-fold: keep SignalBoard (and its web-vitals import) off the first
-// homepage JS so mobile Total Blocking Time has headroom under the 250ms budget.
-const SignalBoard = dynamic(
-  () => import("@/components/SignalBoard").then((mod) => mod.SignalBoard),
-  {
-    loading: () => <div className="signal-board" aria-busy="true" />,
-  },
-);
 
 
 function projectLinks(project: Project, locale: Locale) {
@@ -202,7 +182,16 @@ export function Desk({
   };
 
   return (
-    <SpotlightLayer>
+    <DeskShell>
+      <DeskBootstrap
+        locale={locale}
+        themeLabel={t.theme}
+        themeNames={t.themeNames}
+        activity={t.activity}
+        signal={signalStrings}
+        audit={audit}
+        contributionsFallback={githubStats.contributions}
+      />
       <a className="skip" href="#main">
         {t.skipToContent}
       </a>
@@ -242,7 +231,9 @@ export function Desk({
               {t.hireCta}
             </a>
             <LanguageSwitcher locale={locale} langLabel={t.lang} />
-            <ThemeSwitcher label={t.theme} names={t.themeNames} />
+            <div id={DESK_DEFER.theme}>
+              <ThemeSwitcherFallback label={t.theme} name={t.themeNames.system} />
+            </div>
           </nav>
         </header>
 
@@ -258,7 +249,11 @@ export function Desk({
               </div>
             </div>
             <div className="atlas-hero-stage">
-              <WordAtlasLazy locale={locale} variant="hero" />
+              {/* DeskBootstrap mounts the atlas into this node after the shared
+                  defer gate; sized loading stage preserves Speed Index. */}
+              <div id={DESK_DEFER.atlas}>
+                <div className="atlas-stage atlas-stage--loading" aria-hidden="true" />
+              </div>
             </div>
             <nav className="atlas-legend-strip" aria-label={t.legendLabel}>
               <a href="#projects">
@@ -438,22 +433,16 @@ export function Desk({
             </div>
           </section>
 
-          {/* Post-load + idle: keep activity fetch + web-vitals off the mobile TBT window. */}
-          <DeferredMount
-            fallback={
-              <section id="github" className="section activity-skeleton" aria-busy="true">
-                <div className="skeleton-block" />
-              </section>
-            }
-          >
-            <GitHubActivity locale={locale} strings={t.activity} />
-          </DeferredMount>
+          {/* DeskBootstrap fills these after the shared defer gate. */}
+          <div id={DESK_DEFER.github}>
+            <section id="github" className="section activity-skeleton" aria-busy="true">
+              <div className="skeleton-block" />
+            </section>
+          </div>
 
           <section id="signal" className="section reveal">
             <h2>{t.signalTitle}</h2>
-            <DeferredMount fallback={<div className="signal-board" aria-busy="true" />}>
-              <SignalBoard audit={audit} strings={signalStrings} showHeading={false} />
-            </DeferredMount>
+            <div id={DESK_DEFER.signal} className="signal-board" aria-busy="true" />
           </section>
 
           <section id="edu" className="section reveal">
@@ -488,6 +477,6 @@ export function Desk({
           </a>
         </footer>
       </div>
-    </SpotlightLayer>
+    </DeskShell>
   );
 }

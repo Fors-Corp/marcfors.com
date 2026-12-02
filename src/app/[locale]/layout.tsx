@@ -4,8 +4,7 @@ import { notFound } from "next/navigation";
 import { Spectral, Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { isLocale, languageAlternates, LOCALES, localeUrl, OG_LOCALES, type Locale } from "@/lib/locale";
-import { DeferredAskWidget } from "@/components/DeferredAskWidget";
-import { FontEnhancer } from "@/components/FontEnhancer";
+import { LayoutEnhancers } from "@/components/LayoutEnhancers";
 import { JsonLd } from "@/components/JsonLd";
 import { copy } from "@/data/copy";
 import { askChatWidgetStrings } from "@/lib/askStrings";
@@ -148,8 +147,9 @@ export default async function LocaleLayout({
           {/* Skip off-Vercel so local / LHCI builds do not 404 `/_vercel/insights`. */}
           {process.env.VERCEL ? <Analytics /> : null}
         </div>
-        <FontEnhancer />
-        <DeferredAskWidget strings={askChatWidgetStrings(t)} locale={locale} />
+        {/* FontEnhancer + Ask stay off the first client graph (mobile TBT on
+            every locale route, including case studies). */}
+        <LayoutEnhancers strings={askChatWidgetStrings(t)} locale={locale} />
       </body>
     </html>
   );

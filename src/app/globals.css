@@ -1456,11 +1456,15 @@ footer a {
   position: relative;
 }
 .atlas-hero .atlas-stage--loading {
-  /* Shorter first-viewport stage — less paint before the LCP tagline settles. */
+  /* Shorter first-viewport stage — less paint before the LCP tagline settles.
+     Match the live stage wash so Speed Index treats the hero as visually
+     complete while the canvas chunk waits out the mobile TBT window. */
   min-height: clamp(160px, min(28vh, 28vw), 260px);
   border: 0;
   border-radius: var(--r-none);
-  background: var(--panel);
+  background:
+    radial-gradient(120% 90% at 82% 0%, var(--glow), transparent 60%),
+    var(--bg2);
 }
 /* Hero stage must win over the later embed `.atlas-stage` rule. */
 .atlas-hero .atlas-stage {
@@ -1698,9 +1702,12 @@ footer a {
   background: var(--panel);
 }
 .atlas-hero .atlas-stage--loading {
-  min-height: clamp(240px, min(42vh, 40vw), 380px);
+  min-height: clamp(160px, min(28vh, 28vw), 260px);
   border: 0;
   border-radius: var(--r-none);
+  background:
+    radial-gradient(120% 90% at 82% 0%, var(--glow), transparent 60%),
+    var(--bg2);
 }
 .atlas-stage {
   position: relative;

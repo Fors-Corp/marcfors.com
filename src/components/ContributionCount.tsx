@@ -6,7 +6,9 @@ import type { Locale } from "@/lib/locale";
 
 /**
  * Renders the CV snapshot immediately, then replaces it with the trailing-year
- * total from the same public calendar the activity chart uses.
+ * total from the same public calendar the activity chart uses (marcfs31).
+ * Homepage mounts this through {@link DeskBootstrap} after the shared defer
+ * gate so the fetch island stays off the first client graph / mobile TBT window.
  */
 export function ContributionCount({ locale, fallback }: { locale: Locale; fallback: number }) {
   const [count, setCount] = useState(fallback);

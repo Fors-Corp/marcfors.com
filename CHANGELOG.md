@@ -12,6 +12,22 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 - The Fors Corp card and case study match the live forscorp.es offer: a one-minute accessibility and speed check, then a separate report and scoped fixes.
 - Ask replies follow the page locale when the question is written in another language. The reply-language rule is repeated after the corpus and after the question. A Spanish answer that arrives as ISO-8859-2 digraphs is repaired before it is shown.
 - The privacy notice in all seven locales now says Ask’s lexical search sends the question text to Neon. The index is still not written with the question. `PRIVACY_UPDATED` is 2026-12-01.
+- Mobile Lighthouse Perf headroom (main itself was failing `/ca` at 0.96–0.99):
+  render desk chrome on the server (`DeskShell`); attach spotlight / signal-rail
+  and the hero atlas only after `DeferredMount` (now also mounts on pointer/key);
+  keep the language menu as a server tree with one `LocalePersist` island; load
+  `ThemeSwitcher` and `WordAtlasLazy` through `dynamic()`. Wordkeep embed stays
+  load + idle for e2e.
+- Language menu panel is the `LocalePersist` root again (direct child of
+  `<details>`) so `.chrome-menu[open] > .chrome-menu-panel` reveals the links;
+  e2e language switch was timing out with the panel stuck at `display: none`.
+- Mobile Perf on CI (run 46786564778): `/`, `/ca`, and
+  `/de/work/iterm-studio` missed minScore 1 (best-of-3 as low as 0.91–0.99) —
+  shared layout **TBT** (Ask + FontEnhancer + per-island defer listeners), not
+  LCP/SI alone. `LayoutEnhancers` + shared `deferUntilReady` + one
+  `DeskBootstrap` island (createRoot into placeholders) keep FontEnhancer, Ask,
+  and homepage chrome off the first client graph. Live contribution count still
+  fetches marcfs31’s public calendar after the defer gate (CV snapshot until then).
 
 ## 0.32.0 — 2026-12-02
 
