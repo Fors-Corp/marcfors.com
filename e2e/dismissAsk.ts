@@ -1,15 +1,17 @@
 import { expect, type Page } from "@playwright/test";
 
 /**
- * The Ask panel is not in the first paint. LayoutEnhancers mounts it on the
- * first pointer/key, or after load via requestIdleCallback (≤8s timeout), then
- * shows the launcher (closed by default). An open panel is non-modal.
+ * The Ask panel is not in the first paint. LayoutEnhancers server-renders a
+ * plain link launcher (`a.ask-fab-launcher`) and mounts the real widget on the
+ * first pointer/key, or after load + idle, which swaps in a button launcher
+ * (closed by default). An open panel is non-modal. Wait for the button, not
+ * the link: the deferred islands (theme menu included) are live by then.
  *
  * A single synthetic event can race the DeferredAskWidget effect (listeners
  * not attached yet). Keep nudging until the FAB is visible.
  */
 export async function dismissAsk(page: Page): Promise<void> {
-  const visible = page.locator(".ask-fab-close:visible, .ask-fab-launcher:visible");
+  const visible = page.locator(".ask-fab-close:visible, button.ask-fab-launcher:visible");
 
   await expect
     .poll(
