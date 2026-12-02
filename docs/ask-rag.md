@@ -35,11 +35,15 @@ Chunking stays **800 / 120**. Embedding stays `local/Xenova/all-MiniLM-L6-v2` (3
 
 Ask defaults to `claude-sonnet-5-5`. That model’s adaptive thinking counts toward `max_tokens`. Portfolio Ask sends `thinking: { type: "between_tools" }`, `output_config.effort: "low"`, and `ASK_MAX_TOKENS` (default 8192) so grounded answers finish; a `stop_reason: "max_tokens"` response is treated as an error rather than shown clipped above the citations rule.
 
+## Reply language
+
+The page locale travels with each `/api/ask` question. The model is told to answer in that language after the corpus context and again after the question, so the English corpus and a question written in another language stay in the page language. Source paths stay as written. The abstain sentence stays the English refusal so a missing answer still returns no citations.
+
 ## Encoding
 
 JSON for Ask is always decoded as UTF-8 bytes (`arrayBuffer` + `TextDecoder("utf-8")`) on both the Anthropic hop and the browser `/api/ask` hop — never via locale-default text decoding. `/api/ask` also responds with `Content-Type: application/json; charset=utf-8`.
 
-If an upstream hop already turned UTF-8 into ISO-8859-2 / Windows-1250 / Windows-1252 digraphs (`estĂĄ`, `estĂˇ`, `estÃ¡`), `repairUtf8Mojibake` round-trips the answer back to proper Spanish/Catalan accents before the client renders them.
+If an upstream hop already turned UTF-8 into ISO-8859-2 / Windows-1250 / Windows-1252 digraphs (`estĂĄ`, `estĂˇ`, `estÃ¡`), `repairUtf8Mojibake` round-trips the answer on the server before JSON and again in the chat before the reply is shown.
 
 ## Ops notes
 

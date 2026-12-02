@@ -19,7 +19,7 @@ const CACHE_CONTROL = { type: "ephemeral" as const };
 const ASK_THINKING = { type: "between_tools" as const };
 const ASK_OUTPUT_CONFIG = { effort: "low" as const };
 
-/** Fixed names only. A request locale is never interpolated into the prompt. */
+/** Fixed names only. A request locale code is never interpolated into the prompt. */
 const ANSWER_LANGUAGE: Record<Locale, string> = {
   en: "English",
   es: "Spanish (informal tú)",
@@ -32,7 +32,7 @@ const ANSWER_LANGUAGE: Record<Locale, string> = {
 
 export function answerLanguageInstruction(locale: Locale = DEFAULT_LOCALE): string {
   const language = ANSWER_LANGUAGE[locale];
-  return `Answer in ${language}. Cite each corpus source path exactly as written in the context (English filenames). If the context does not support an answer, reply with exactly this English sentence and nothing else:\n${REFUSAL}`;
+  return `Answer in ${language}. The language of the question does not change the reply language. Cite each corpus source path exactly as written in the context (English filenames). If the context does not support an answer, reply with exactly this English sentence and nothing else:\n${REFUSAL}`;
 }
 
 /**
@@ -56,6 +56,10 @@ export async function askClaude(
   context: string,
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<string> {
+  // The reply-language rule has to follow the English corpus and the question.
+  // Placing it earlier let a Spanish question on the English page come back
+  // in Spanish. The locale code itself stays out of the prompt.
+  const language = answerLanguageInstruction(locale);
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -77,14 +81,22 @@ export async function askClaude(
         },
         {
           type: "text",
-          text: answerLanguageInstruction(locale),
+          text: `Context:\n${context}`,
         },
         {
           type: "text",
-          text: `Context:\n${context}`,
+          text: language,
         },
       ],
-      messages: [{ role: "user", content: question }],
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: question },
+            { type: "text", text: language },
+          ],
+        },
+      ],
     }),
   });
 

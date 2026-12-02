@@ -58,11 +58,16 @@ describe("runAsk", () => {
     expect(result.citations[0]?.source_path).toBe("about.md");
     const body = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body));
     expect(body.system[0].text).toBe(ASK_INSTRUCTIONS);
-    expect(body.system[1].text).toBe(answerLanguageInstruction("es"));
-    expect(body.system[1].text).toContain("Answer in Spanish");
-    expect(body.system[1].text).toContain("English filenames");
-    expect(body.system[1].text).toContain(REFUSAL);
-    expect(body.system[2].text).toContain("[source_path: about.md]");
+    expect(body.system[1].text).toContain("[source_path: about.md]");
+    expect(body.system[2].text).toBe(answerLanguageInstruction("es"));
+    expect(body.system[2].text).toContain("Answer in Spanish");
+    expect(body.system[2].text).toContain("does not change the reply language");
+    expect(body.system[2].text).toContain("English filenames");
+    expect(body.system[2].text).toContain(REFUSAL);
+    expect(body.messages[0].content).toEqual([
+      { type: "text", text: "Where is Marc based?" },
+      { type: "text", text: answerLanguageInstruction("es") },
+    ]);
   });
 
   it("keeps the English abstain sentence when the page locale is not English", async () => {
@@ -101,13 +106,18 @@ describe("askClaude", () => {
     vi.stubGlobal("fetch", fetchMock);
     await askClaude("key", "Où est basé Marc ?", "ctx", "fr");
     const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
-    expect(body.system[1].text).toBe(answerLanguageInstruction("fr"));
-    expect(body.system[1].text).toContain("Answer in French");
-    expect(body.messages[0].content).toBe("Où est basé Marc ?");
+    expect(body.system.at(-1).text).toBe(answerLanguageInstruction("fr"));
+    expect(body.system.at(-1).text).toContain("Answer in French");
+    expect(body.system[1].text).toContain("Context:");
+    expect(body.messages[0].content).toEqual([
+      { type: "text", text: "Où est basé Marc ?" },
+      { type: "text", text: answerLanguageInstruction("fr") },
+    ]);
 
     await askClaude("key", "q", "ctx");
     const fallback = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body));
-    expect(fallback.system[1].text).toBe(answerLanguageInstruction("en"));
+    expect(fallback.system.at(-1).text).toBe(answerLanguageInstruction("en"));
+    expect(fallback.messages[0].content.at(-1).text).toContain("Answer in English");
   });
 
   it("reserves output budget and skips up-front thinking so answers are not cut mid-sentence", async () => {
@@ -198,13 +208,34 @@ describe("askClaude", () => {
     await expect(askClaude("key", "q", "ctx", "es")).resolves.toBe(answer);
   });
 
+  it("keeps the page language when the question is written in another language", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        content: [{ type: "text", text: "Marc lives in Barcelona (about.md)." }],
+        stop_reason: "end_turn",
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await askClaude("key", "¿Dónde vive Marc?", "Marc lives in Barcelona.", "en");
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    const language = answerLanguageInstruction("en");
+    expect(body.system.at(-1).text).toBe(language);
+    expect(language).toContain("Answer in English");
+    expect(language).toContain("does not change the reply language");
+    expect(body.messages[0].content[0].text).toBe("¿Dónde vive Marc?");
+    expect(body.messages[0].content.at(-1).text).toBe(language);
+    expect(JSON.stringify(body)).not.toContain("locale=en");
+  });
+
   it("names every shipped locale without copying the locale token into the prompt", () => {
     for (const locale of LOCALES) {
       const text = answerLanguageInstruction(locale);
       expect(text.startsWith("Answer in ")).toBe(true);
+      expect(text).toContain("does not change the reply language");
       expect(text).toContain("English filenames");
       expect(text).toContain(REFUSAL);
       expect(text).not.toContain(`locale=${locale}`);
+      expect(text).not.toContain(` ${locale}.`);
     }
     expect(answerLanguageInstruction("de")).not.toBe(answerLanguageInstruction("en"));
     expect(answerLanguageInstruction()).toBe(answerLanguageInstruction("en"));
