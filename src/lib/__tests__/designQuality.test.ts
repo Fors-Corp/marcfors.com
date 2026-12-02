@@ -18,7 +18,7 @@ function rule(selector: string): string {
 describe("design quality", () => {
   it("never sets functional text below the 11px floor", () => {
     expect(css).not.toMatch(/font-size:\s*(?:[0-9]|10)px/);
-    expect(rule(".badge")).toMatch(/font-size:\s*11px/);
+    expect(rule(".badge")).toMatch(/font-size:\s*var\(--t-xs\)/);
   });
 
   it("keeps sentence-length lines out of uppercase", () => {

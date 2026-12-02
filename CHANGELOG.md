@@ -4,8 +4,19 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+### Added
+
+- A documented design system: `docs/design-system.md` covers colour roles across the five themes, type, spacing, radius, elevation, motion and layering tokens, specs for every shared component (states, variants, accessibility), page patterns, and an audit with next steps. `DESIGN.md` links to it and its front matter now lists motion, elevation and z-index tokens; its button spec matches the code (pill, `10px 18px`).
+- Motion (`--dur-*`, `--ease-*`), elevation (`--elev-*`) and a complete z-index ladder (`--z-backdrop` … `--z-fab`) in `scales.css`.
+- A public style guide on GitHub Pages (fors-corp.github.io/marcfors.com): live colour, type, radius, spacing and motion specimens and the real buttons, card, badges and chips, drawn with the site's own CSS for every theme, plus the design-system doc. `npm run ds:site` builds it; `design-system-pages.yml` deploys it from `main`.
+- The Fors Corp card shows the Fors monogram before its name, redrawn from the Fors Design System brand asset with its blue tick in the theme accent. The doc maps portfolio tokens to the Fors Design System.
+- Type steps `--t-ui` (13), `--t-body-sm` (14), `--t-read` (17), `--t-title` (20), `--t-heading` (24) and `--t-4xl` (40), so every fixed font size outside the atlas is on the scale. `designSystem.test.ts` keeps it that way and checks every scale token is documented.
+- `designTokens.test.ts` fails when a stylesheet re-types a spacing, type or z-index step as a literal, uses a literal transition duration or shadow colour, grows the off-scale backlog, or reintroduces a retired desk colour.
+
 ### Changed
 
+- Stylesheets consume the token scales they already defined: every `z-index`, 39 font sizes, 120 spacing values, every transition and the floating shadows now name a token. No visual change, except one 180ms hover transition that now runs at 160ms.
+- The 404 page, the global error page and the Open Graph / Twitter share card use the Semantic Atlas palette (chart blue and phosphor on night ink). They still carried the retired desk's cream and brass.
 - Quieter, more legible atlas chrome after an Impeccable design audit. Status badges are 11px (were 10px). The open-to-work line, hero meta row, proof line, Wordkeep ribbon, atlas hint and footer are sentence case instead of all caps. The tagline line height is 1.3. Buttons, the support pill, highlighted chips and the reading rail lose their coloured glow shadows; the open-to-work dot no longer pulses; the pointer-following spotlight blob is gone (the card hover light stays, at half strength); the backdrop graticule uses the neutral line colour at lower opacity instead of brass and cyan tinted lines. Before/after screenshots are in `docs/design-audit/`.
 - The Wordkeep Atlas on the case study shows up with the page instead of after it. The settled layout is computed at build time and the server renders a script-free SVG snapshot of it (same positions, colours, dashes and label rules), with the legend and links as real text. The canvas still loads after `load` + idle, starts from the build-time layout instead of running 260 settle ticks on the visitor's main thread, and replaces the snapshot without a jump. The homepage hero is unchanged.
 - The Ask widget keeps the conversation in the panel: sample questions collapse to one control after the first question, the thread scrolls on its own (and stays put if you have scrolled up to read), and the sheet clears the home indicator. A typed follow-up keeps the caret on a pointer device and dismisses the keyboard on a touch screen. A failed question can be tried again without retyping, and the send button keeps its label while a request is in flight.
