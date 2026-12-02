@@ -26,8 +26,9 @@ function scale(prefix: string): Map<string, string> {
 }
 
 const OFF_SCALE_BASELINE = {
-  // Literal px font sizes that are not a --t-* step (10px badges, 13px tips…).
-  fontSize: 17,
+  // Literal px font sizes that are not a --t-* step: atlas legend/readout/
+  // snapshot labels (owned by the atlas work) and the print CV heading.
+  fontSize: 4,
   // Literal px lengths in padding / margin / gap that are not a --s-* step
   // (1px hairlines, 10/14/18/28px legacy rhythm).
   spacing: 93,
@@ -36,7 +37,9 @@ const OFF_SCALE_BASELINE = {
 describe("design tokens", () => {
   it("defines every scale the docs describe", () => {
     expect([...scale("s").keys()]).toEqual(["1", "2", "3", "4", "5", "6", "8", "10", "12", "16", "20"]);
-    expect([...scale("t").keys()]).toEqual(["xs", "sm", "base", "md", "lg", "xl", "2xl", "3xl"]);
+    expect([...scale("t").keys()]).toEqual([
+      "xs", "sm", "ui", "body-sm", "base", "md", "read", "lg", "title", "xl", "heading", "2xl", "3xl", "4xl",
+    ]);
     expect([...scale("z").keys()]).toEqual([
       "backdrop", "base", "raised", "tip", "header", "rail", "skip", "menu", "fab",
     ]);

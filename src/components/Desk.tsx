@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
+import { ForsMonogram } from "@/components/ForsMonogram";
 import { Emphasize } from "@/components/Emphasize";
 import { RoleLine } from "@/components/RoleLine";
 import { RoleParagraph } from "@/components/RoleParagraph";
@@ -310,7 +311,10 @@ export function Desk({
                     </span>
                     {project.live && project.private ? <span className="badge private">{t.private}</span> : null}
                   </div>
-                  <h3>{project.name}</h3>
+                  <h3>
+                    {project.mark === "fors" ? <ForsMonogram /> : null}
+                    {project.name}
+                  </h3>
                   <p>{project.blurb[locale]}</p>
                   <TechnologyChips items={project.stack} />
                   {projectLinks(project, locale)}

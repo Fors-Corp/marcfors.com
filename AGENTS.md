@@ -26,7 +26,7 @@ Public personal portfolio for Marc Fors, hosted at **https://marcfors.com**. Sem
 ## Stack & UI
 
 - Next.js 16 App Router, React 19, CSS custom properties in `src/app/globals.css` (tokens from `src/lib/themePalettes.ts`).
-- Design system reference: `docs/design-system.md` (brief + token front matter in `DESIGN.md`). Use the `--s-*` / `--t-*` / `--z-*` / `--dur-*` / `--elev-*` / `--r-*` tokens from `src/app/styles/scales.css`; `designTokens.test.ts` fails on re-typed scale values.
+- Design system reference: `docs/design-system.md` (brief + token front matter in `DESIGN.md`). Use the `--s-*` / `--t-*` / `--z-*` / `--dur-*` / `--elev-*` / `--r-*` tokens from `src/app/styles/scales.css`; `designTokens.test.ts` fails on re-typed scale values. Fixed font sizes outside the atlas always use a `--t-*` step (`designSystem.test.ts`). Fors Corp branding is limited to the Fors monogram where Fors Corp appears; the atlas palette stays. The style guide is published to GitHub Pages by `.github/workflows/design-system-pages.yml` (`npm run ds:site`).
 - No Tailwind, no shadcn, no hardcoded `bg-emerald-*`.
 - Locale is in the URL (`/` English, `/es`, `/de`, …) with `hreflang`. Cookie still remembers the last pick.
 - `prefers-reduced-motion` freezes the atlas to a settled layout and hides decorative motion.

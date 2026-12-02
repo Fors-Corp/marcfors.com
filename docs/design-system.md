@@ -5,6 +5,11 @@ brief (world, do's and don'ts, machine-readable token front matter). This file i
 the reference: every token, every component, the patterns they combine into, and
 the rules the test suite enforces.
 
+**Live style guide:** <https://fors-corp.github.io/marcfors.com/>. Built by
+`npm run ds:site` from this file and the site's own CSS (every specimen is the
+real class, in all five themes) and deployed to GitHub Pages by
+`.github/workflows/design-system-pages.yml` when either changes on `main`.
+
 **World:** night cartography. A dark chart surface, chart-blue routes and
 actions, phosphor-green live signal, thin 1px survey lines, tonal panels instead
 of heavy cards. Spectral for display, Manrope for everything else. The retired
@@ -76,7 +81,18 @@ component CSS never has to change when a palette does. Read them by **role**.
 
 Themes: `dark` (default), `light`, `green`, `blue`, `red`. They share every role;
 only values change. `contrast.test.ts` checks text roles against the canvas for
-every theme.
+every theme. Current ratios on `--ink` (AA is 4.5):
+
+| Theme | paper | paper-dim | muted | brass | signal | danger | brass-ink on brass |
+|---|---|---|---|---|---|---|---|
+| dark | 15.1 | 8.9 | 5.0 | 5.3 | 15.8 | 7.9 | 5.3 |
+| light | 16.9 | 10.2 | 8.0 | 5.0 | 5.9 | 7.1 | 5.2 |
+| green | 16.3 | 10.5 | 6.0 | 15.1 | 16.0 | 8.4 | 15.2 |
+| blue | 15.2 | 9.8 | 5.0 | 5.3 | 15.8 | 7.9 | 5.3 |
+| red | 16.7 | 10.8 | 6.5 | 7.9 | 15.7 | 7.0 | 7.9 |
+
+`--muted` and `--brass` sit closest to the line in dark, blue and light: don't
+darken them, and don't put `--muted` text on a lighter panel.
 
 **Tints:** derive them, don't add hex. `color-mix(in srgb, var(--brass) 12%, transparent)`
 is the hover wash for outline buttons; 35–55% is the range for borders and rings.
@@ -94,20 +110,44 @@ is the hover wash for outline buttons; 35–55% is the range for borders and rin
 | UI label | `--mono` | `--t-sm` 12px | 500 | `--lh-snug` | 0.12–0.14em, UPPERCASE | Nav, CTA, back link |
 | Micro label | `--mono` | `--t-xs` 11px | 500 | `--lh-snug` | 0.08–0.1em, UPPERCASE | Chips, HUD pill, lang code |
 
-Scale: `--t-xs 11` · `--t-sm 12` · `--t-base 15` · `--t-md 16` · `--t-lg 19` ·
-`--t-xl 22` · `--t-2xl 26` · `--t-3xl 36` (px). Line heights: `--lh-tight 1.15`,
-`--lh-snug 1.35`, `--lh-normal 1.55`, `--lh-relaxed 1.7`.
+| Token | px | Role |
+|---|---|---|
+| `--t-xs` | 11 | Badges, chips, legend, skill labels. **Floor for functional text.** |
+| `--t-sm` | 12 | Nav, kickers, path labels, CTA labels, meta |
+| `--t-ui` | 13 | Tooltips, footer, meta row, proof line, button arrows |
+| `--t-body-sm` | 14 | Open-to-work line, control lists |
+| `--t-base` | 15 | Body, `h2` |
+| `--t-md` | 16 | Proof metric |
+| `--t-read` | 17 | Long-form reading: job blurbs, case-study lists |
+| `--t-lg` | 19 | Lede |
+| `--t-title` | 20 | Lab list titles |
+| `--t-xl` | 22 | Org names, hero email |
+| `--t-heading` | 24 | Activity heading |
+| `--t-2xl` | 26 | Card titles |
+| `--t-3xl` | 36 | Headline |
+| `--t-4xl` | 40 | `h1` on narrow screens |
+
+Line heights: `--lh-tight` 1.15, `--lh-snug` 1.35, `--lh-normal` 1.55,
+`--lh-relaxed` 1.7. Taglines are at least 1.3.
+
+Every fixed `font-size` outside the atlas uses a step (`designSystem.test.ts`).
+The only px literals left are atlas legend/readout/snapshot labels (owned by the
+atlas work) and the print CV heading.
 
 Rules:
 - `--mono` is Manrope (the name is historical). There is no monospace face.
 - Root `font-size` is 15px, so `1rem` = 15px. Prefer `--t-*` over rem.
 - Fields go to 16px on coarse pointers to stop iOS zoom.
 - Fluid display sizes stay inline with `clamp()`; they are not on the scale.
+- **Uppercase is for short labels only** (nav, kickers, buttons, chips, badges,
+  tooltip titles). Anything that reads as a sentence stays in sentence case:
+  `.seeking`, `.meta-row`, `.proof-line`, `.atlas-pending`, `.atlas-count`,
+  `footer` (Impeccable audit, enforced by `designQuality.test.ts` with #166).
 
 ### 3.3 Spacing
 
-4px base: `--s-1 4` · `--s-2 8` · `--s-3 12` · `--s-4 16` · `--s-5 20` · `--s-6 24` ·
-`--s-8 32` · `--s-10 40` · `--s-12 48` · `--s-16 64` · `--s-20 80`.
+4px base: `--s-1` 4 · `--s-2` 8 · `--s-3` 12 · `--s-4` 16 · `--s-5` 20 ·
+`--s-6` 24 · `--s-8` 32 · `--s-10` 40 · `--s-12` 48 · `--s-16` 64 · `--s-20` 80.
 
 | Context | Token |
 |---|---|
@@ -123,10 +163,10 @@ counted, and the count may only go down (see §7).
 
 ### 3.4 Radius
 
-`--r-2xs 4` (tiny badges) · `--r-xs 6` (skip link, HUD pill) · `--r-sm 10`
-(tooltips, inputs) · `--r-md 14` (cards, header, menus) · `--r-lg 18` (legend
-tiles, embedded atlas) · `--r-pill 999` (buttons, chips, nav triggers). `50%` is
-allowed for dots only. The full-bleed atlas stage is square.
+`--r-none` 0 (full-bleed atlas stage) · `--r-2xs` 4 (tiny badges) · `--r-xs` 6
+(skip link, HUD pill) · `--r-sm` 10 (tooltips, inputs) · `--r-md` 14 (cards,
+header, menus) · `--r-lg` 18 (legend tiles, embedded atlas) · `--r-pill` 999
+(buttons, chips, nav triggers). `50%` is allowed for dots only.
 
 ### 3.5 Elevation
 
@@ -137,8 +177,13 @@ allowed for dots only. The full-bleed atlas stage is square.
 | `--elev-popover` | Vital tooltips |
 | `--elev-float` | The floating Ask widget |
 
-Coloured glows (`0 0 16px color-mix(--signal …)`) are signal effects, not
-elevation, and are allowed inline as long as they use colour tokens.
+**No coloured glows** (Impeccable audit). Emphasis comes from fill and border,
+not light: no blurred `--brass` / `--signal` / `--danger` box-shadows on
+buttons, the support pill, highlighted chips, live dots or the reading rail.
+The card hover light is a 6% `--brass` radial at the pointer, nothing stronger;
+there is no pointer-following page spotlight, and the backdrop is a neutral
+`--line` graticule. Enforced by `designQuality.test.ts`, which lands with the
+Impeccable PR (#166); until that merges the live site still has the old glows.
 
 ### 3.6 Motion
 
@@ -151,8 +196,7 @@ elevation, and are allowed inline as long as they use colour tokens.
 | `--ease-standard` | `ease` | Everything interactive |
 | `--ease-out-expo` | `cubic-bezier(0.16,1,0.3,1)` | Entrances |
 
-Entrances and loops (hero `focus-in`, Ask `ask-rise`, CTA border orbit, live pip
-pulse) only run inside the reduced-motion opt-in block and never animate
+Entrances and loops (hero `focus-in`, Ask `ask-rise`, CTA border orbit) only run inside the reduced-motion opt-in block and never animate
 `opacity` (contrast checks must see final colours, and LCP must paint on frame 1).
 
 ### 3.7 Layering
@@ -249,8 +293,9 @@ Technology tag. Pill, 32px min height, micro label, `--paper-dim`. Optional
 
 ### Badge — `.badge`
 
-10px tracked label, no box. `--signal` by default; `.badge.live` adds a
-pulsing phosphor pip; `.badge.private` is `--danger`.
+`--t-xs` (11px floor) tracked uppercase label, no box. `--signal` by default;
+`.badge.live` adds a static 7px phosphor dot (no pulse); `.badge.private` is
+`--danger`. Badges are not buttons.
 
 ### Tooltip — `.vital-tip` + `.tip`
 
@@ -295,7 +340,12 @@ jump.
 
 ### BrandMark
 
-Three linked nodes (a constellation) in phosphor + chart blue.
+Three linked nodes (a constellation) in phosphor + chart blue. Marc's personal
+mark; never replace it with the Fors monogram.
+
+### Fors monogram — `ForsMonogram`, `.project-mark`
+
+The Fors Corp mark before the Fors Corp project title. See §9.
 
 ---
 
@@ -338,11 +388,16 @@ Three linked nodes (a constellation) in phosphor + chart blue.
 - a scale in §3 loses or renames a step, or the z-index ladder stops increasing;
 - a `z-index` is not a `--z-*` token;
 - a `font-size` or a padding / margin / gap re-types a scale step as a px literal;
-- the count of off-scale px literals goes **up** (baseline: 17 font sizes, 93
+- the count of off-scale px literals goes **up** (baseline: 4 font sizes, 93
   spacing lengths — lower the baseline when you remove some);
 - a `transition` uses a literal duration;
 - a `box-shadow` carries a raw hex / rgba colour (put it in an `--elev-*` token);
 - a retired desk colour (`#efe6d2`, `#d4b07a`, `#c9bba0`, `#7dcf9a`) appears in source.
+
+`designSystem.test.ts` fails when a fixed `font-size` outside the atlas skips
+the type scale, the scale drops below 11px or stops ascending, or a scale token
+is missing from this file. `designSystemSite.test.ts` checks the GitHub Pages
+build (real stylesheets, one `h1`, first-party links only).
 
 Also: `radius.test.ts` (radius tokens), `motion.test.ts` (motion opt-in, no
 opacity fades), `tokens.test.ts` (generated tokens.css is current),
@@ -350,7 +405,7 @@ opacity fades), `tokens.test.ts` (generated tokens.css is current),
 
 ---
 
-## 8. Audit — 2026-12-02
+## 8. Audit — 2026-12-02 (token migration)
 
 | Category | Before | After |
 |---|---|---|
@@ -374,15 +429,61 @@ the migration: zero differences.
 
 ### Next priorities
 
-1. **Fold the legacy 10 / 14 / 18 / 28px rhythm onto the scale.** 93 off-scale
+1. **Move the atlas styles onto tokens** once the atlas load work settles
+   (legend, readout and snapshot label sizes; the 9.5px snapshot labels are
+   below the floor).
+2. **Fold the legacy 10 / 14 / 18 / 28px rhythm onto the scale.** 93 off-scale
    spacing lengths remain. Each snap is a small visual change, so do it a
    component at a time with screenshots, and lower the test baseline as you go.
-2. **Give the warm accent its own role.** `.nav-support` uses `--danger` as "the
+3. **Give the warm accent its own role.** `.nav-support` uses `--danger` as "the
    warm colour". Add a `--warm` (or `--support`) role to `ThemePalette` so the
    error colour can change without moving the tip button.
-3. **Derive the theme swatches.** `.theme-dot-*` hard-codes five hex values; red
+4. **Derive the theme swatches.** `.theme-dot-*` hard-codes five hex values; red
    (`#be123c`) matches no palette value. Generate them into `tokens.css`.
-4. **Put rem font sizes on the scale.** About 20 `font-size` values use rem/em
+5. **Put rem font sizes on the scale.** About 20 `font-size` values use rem/em
    (0.78rem, 0.92rem…) — tokenize or document them.
-5. **Rename the historical properties** (`--brass` → `--accent`, `--signal`
+6. **Rename the historical properties** (`--brass` → `--accent`, `--signal`
    stays, `--mono` → `--sans`) behind aliases, in one breaking-free PR.
+
+---
+
+## 9. Fors Corp brand
+
+Fors Corp, Marc's company, has its own system:
+[Fors Design System](https://github.com/Fors-Corp/fors-design-system) (Rapids
+Teal `#16c7b0`, Spark Amber `#ff8a3d`, Inter + Space Grotesk, Radix
+components). The portfolio is a sibling, not a consumer. It keeps the Semantic
+Atlas palette and system font stacks, and does not install the package
+(Tailwind utilities, Google Fonts and client components would cost the
+Lighthouse gate and break the no-Tailwind rule).
+
+What the portfolio takes from Fors:
+
+- **The monogram.** `src/components/ForsMonogram.tsx` redraws
+  `assets/brand/svg/fors_monogram.svg` with the same geometry and without its
+  embedded metadata. The ink strokes use `currentColor` (`--paper` on a card)
+  and the brand-blue tick (`#2D5BFF`) maps to `--brass`, so it follows every
+  theme. It is decorative (`aria-hidden`); the heading beside it names the
+  company. Projects opt in with `mark: "fors"` in `src/data/projects.ts`.
+- **Usage.** Only where Fors Corp itself is represented, at heading size
+  (about 1em), before the name, with at least 0.3em clear space. Never recolour
+  the tick to teal or amber, never stretch it, never use it as Marc's personal
+  mark.
+- **Teal and amber stay out** of the portfolio. They belong to Fors product UI.
+
+Token mapping, for moving a component between the two systems:
+
+| Portfolio | Fors Design System | Note |
+|---|---|---|
+| `--ink` | `--fors-ink-bg` | Both near-black, dark-first |
+| `--panel` | `--fors-ink-surface` | Portfolio panels are translucent |
+| `--line` | `--fors-ink-border` | |
+| `--paper` / `--paper-dim` / `--muted` | `--fors-fg` / `--fors-fg-secondary` / `--fors-fg-muted` | Same three-step text ramp |
+| `--brass` / `--brass-ink` | `--fors-accent` / `--fors-accent-fg` | Chart blue vs Rapids Teal: the main difference |
+| `--signal` | `--fors-success` | Live / good status |
+| `--danger` | `--fors-danger` | |
+| `--serif` / `--mono` | `--fors-font-heading` / `--fors-font-sans` | |
+| `--r-xs` · `--r-sm` · `--r-md` | `--fors-radius-md` · `--fors-radius-lg` · `--fors-radius-xl` | Portfolio radii run a step rounder |
+
+Both systems hold the same floor: WCAG AA contrast for every text token, tested
+in code.
