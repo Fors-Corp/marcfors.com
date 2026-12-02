@@ -114,6 +114,7 @@ export const ui: UiCopy = {
   askBusy: "A recuperar…",
   askEmpty: "Experimenta uma pergunta de exemplo, ou escreve a tua.",
   askError: "O pedido falhou",
+  askRetry: "Tentar outra vez",
   askUnavailable: "A função Perguntar ainda não está configurada neste ambiente (precisa de Neon e Anthropic). A interface funciona localmente quando esses segredos estão definidos.",
   askCitations: "Citações",
   askSamplesLabel: "Perguntas de exemplo",

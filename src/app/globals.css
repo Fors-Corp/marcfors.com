@@ -2255,6 +2255,29 @@ footer a {
     margin: 0;
     color: var(--danger);
   }
+  .ask-failure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+  }
+  .ask-retry {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--brass);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .ask-retry:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
   .ask-turn {
     margin: 0;
     padding: 0.85rem 1rem;
@@ -2407,8 +2430,7 @@ footer a {
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
-  .ask-composer textarea::placeholder,
-  .ask-shell.ask-shell-widget .ask-composer input[type="text"]::placeholder {
+  .ask-composer textarea::placeholder {
     color: var(--paper-dim);
     opacity: 1;
   }
@@ -2441,291 +2463,7 @@ footer a {
     .ask-submit { width: 100%; }
   }
 
-  /* Floating Ask chatbot — bottom-right. Mounts after idle (closed by
-     default; open is intentional). Desktop card, tablet card, phone sheet. */
-  .ask-fab {
-    --ask-fab-pad: 1rem;
-    --ask-edge: max(1.25rem, env(safe-area-inset-right, 0px));
-    --ask-bottom: 0.75rem;
-    /* --ask-vv-* set from visualViewport so the sheet clears the soft keyboard. */
-    --ask-vv-bottom: 0px;
-    --ask-vv-height: 100dvh;
-    position: fixed;
-    inset-inline-end: var(--ask-edge);
-    inset-block-end: calc(var(--ask-bottom) + var(--ask-vv-bottom));
-    z-index: 60;
-    width: min(28rem, calc(100vw - (var(--ask-edge) * 2)));
-    pointer-events: none;
-  }
-  .ask-fab > * {
-    pointer-events: auto;
-  }
-  .ask-fab-panel {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    height: auto;
-    max-height: min(
-      70dvh,
-      34rem,
-      calc(var(--ask-vv-height) - var(--ask-bottom) - 0.75rem)
-    );
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    background: color-mix(in srgb, var(--panel) 97%, transparent);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 18px 40px color-mix(in srgb, #000 28%, transparent);
-  }
-  .ask-fab-panel[hidden] {
-    display: none;
-  }
-  .ask-fab-panel :focus-visible {
-    outline: 2px solid var(--brass);
-    outline-offset: 2px;
-  }
-  .ask-fab-chrome {
-    flex: 0 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.65rem var(--ask-fab-pad);
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
-  }
-  .ask-fab-label {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--paper);
-  }
-  .ask-fab-close,
-  .ask-fab-launcher {
-    appearance: none;
-    border: 1px solid color-mix(in srgb, var(--brass) 45%, var(--line));
-    border-radius: var(--r-md);
-    background: color-mix(in srgb, var(--brass) 18%, var(--panel));
-    color: var(--paper);
-    font: inherit;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-  }
-  .ask-fab-close {
-    min-height: 36px;
-    padding: 0 0.75rem;
-    font-size: 0.85rem;
-  }
-  .ask-fab-launcher {
-    min-height: 48px;
-    padding: 0 1.1rem;
-    margin-inline-start: auto;
-    display: block;
-  }
-  .ask-fab-close:hover,
-  .ask-fab-launcher:hover {
-    background: color-mix(in srgb, var(--brass) 30%, var(--panel));
-  }
-  .ask-fab-close:focus-visible,
-  .ask-fab-launcher:focus-visible {
-    outline: 2px solid var(--brass);
-    outline-offset: 2px;
-  }
-
-  /*
-   * Compact chat column: samples (always visible) → scrollable thread →
-   * composer flush to the panel bottom with equal padding on all sides.
-   */
-  .ask-shell.ask-shell-widget {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-height: 0;
-    box-sizing: border-box;
-    gap: 0.5rem;
-    padding-block: var(--ask-fab-pad);
-    padding-inline: var(--ask-fab-pad);
-    margin: 0;
-    overflow: hidden;
-    grid-template-columns: none;
-    grid-template-areas: none;
-    align-items: stretch;
-  }
-  .ask-shell.ask-shell-widget .ask-samples,
-  .ask-shell.ask-shell-widget .ask-thread,
-  .ask-shell.ask-shell-widget .ask-composer {
-    grid-area: auto;
-    width: 100%;
-  }
-  .ask-shell.ask-shell-widget .ask-samples {
-    flex: 0 0 auto;
-    order: 0;
-  }
-  .ask-shell.ask-shell-widget .ask-samples ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-  .ask-shell.ask-shell-widget .ask-sample,
-  .ask-shell.ask-shell-widget .ask-turn,
-  .ask-shell.ask-shell-widget .ask-answer,
-  .ask-shell.ask-shell-widget .ask-turn p,
-  .ask-shell.ask-shell-widget .ask-answer li {
-    font-size: 0.78rem;
-    line-height: 1.35;
-  }
-  .ask-shell.ask-shell-widget .ask-sample {
-    padding: 0.35rem 0.6rem;
-    line-height: 1.25;
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-  }
-  .ask-shell.ask-shell-widget .ask-thread {
-    flex: 1 1 auto;
-    order: 1;
-    min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    gap: 0.5rem;
-  }
-  .ask-shell.ask-shell-widget .ask-empty {
-    font-size: 0.88rem;
-  }
-  .ask-shell.ask-shell-widget .ask-composer {
-    flex: 0 0 auto;
-    order: 2;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    padding-block-start: var(--ask-fab-pad);
-    padding-inline: 0;
-    padding-block-end: 0;
-    border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  }
-  .ask-shell.ask-shell-widget .ask-composer input[type="text"] {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 2.75rem;
-    height: 2.75rem;
-    margin: 0;
-    padding: 0 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    background: var(--panel);
-    color: var(--paper);
-    font: inherit;
-    font-size: 0.9rem;
-    line-height: 1.3;
-  }
-  .ask-shell.ask-shell-widget .ask-composer input[type="text"]:focus-visible {
-    outline: 2px solid var(--brass);
-    outline-offset: 2px;
-  }
-  .ask-shell.ask-shell-widget .ask-submit {
-    box-sizing: border-box;
-    min-height: 2.75rem;
-    height: 2.75rem;
-    margin: 0;
-    padding: 0 0.9rem;
-    font-size: 0.78rem;
-  }
-  .ask-shell.ask-shell-widget .ask-turn {
-    padding: 0.55rem 0.7rem;
-  }
-
-  @media (min-width: 900px) {
-    .ask-shell.ask-shell-widget {
-      display: flex;
-      grid-template-columns: none;
-      grid-template-areas: none;
-    }
-  }
-
-  /* Tablet: narrower card, still a corner panel. */
-  @media (max-width: 1024px) {
-    .ask-fab {
-      --ask-edge: max(0.75rem, env(safe-area-inset-right, 0px));
-      width: min(24rem, calc(100vw - (var(--ask-edge) * 2)));
-    }
-    .ask-fab-panel {
-      height: auto;
-      max-height: min(
-        64dvh,
-        30rem,
-        calc(var(--ask-vv-height) - var(--ask-bottom) - 0.75rem)
-      );
-    }
-  }
-
-  /* Phone: full-width sheet above the home indicator / soft keyboard. */
-  @media (max-width: 640px) {
-    .ask-fab {
-      --ask-edge: max(0.5rem, env(safe-area-inset-right, 0px));
-      --ask-bottom: 0.5rem;
-      --ask-fab-pad: 0.7rem;
-      inset-inline-start: var(--ask-edge);
-      width: auto;
-    }
-    .ask-fab-panel {
-      /* Cap to the visible viewport — a fixed 75dvh sheet sits under the keys. */
-      height: min(75dvh, calc(var(--ask-vv-height) - var(--ask-bottom) - 0.5rem));
-      max-height: calc(var(--ask-vv-height) - var(--ask-bottom) - 0.5rem);
-    }
-    .ask-shell.ask-shell-widget .ask-sample {
-      min-width: 44px;
-      min-height: 44px;
-      max-width: 100%;
-    }
-    .ask-shell.ask-shell-widget .ask-composer {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .ask-shell.ask-shell-widget .ask-composer input[type="text"],
-    .ask-shell.ask-shell-widget .ask-submit {
-      min-height: 44px;
-      height: 44px;
-    }
-    .ask-shell.ask-shell-widget .ask-composer input[type="text"] {
-      font-size: 16px;
-      line-height: 44px;
-    }
-    .ask-shell.ask-shell-widget .ask-submit {
-      width: auto;
-      min-width: 44px;
-    }
-    .ask-fab-close,
-    .ask-fab-launcher {
-      min-width: 44px;
-      min-height: 44px;
-    }
-  }
-
-  @media (max-width: 340px) {
-    .ask-shell.ask-shell-widget .ask-composer {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .ask-shell.ask-shell-widget .ask-submit {
-      width: 100%;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ask-fab-panel,
-    .ask-fab-launcher {
-      transition: none;
-    }
-  }
-
-  @media print {
-    .ask-fab {
-      display: none !important;
-    }
-  }
+  /* Floating Ask styles load with the deferred widget (ask-widget.css). */
 }
 
 /* Touch screens. Unlayered, like the print and reduced-motion blocks, so it wins

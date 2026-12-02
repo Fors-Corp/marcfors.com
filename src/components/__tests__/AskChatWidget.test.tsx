@@ -1,12 +1,15 @@
 import { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { configure, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import { AskChatWidget } from "@/components/AskChatWidget";
 import { askChatWidgetStrings } from "@/lib/askStrings";
 import { copy } from "@/data/copy";
+
+configure({ defaultIgnore: "script, style, .vh" });
+afterAll(() => configure({ defaultIgnore: "script, style" }));
 
 const strings = askChatWidgetStrings(copy.en);
 
@@ -140,7 +143,10 @@ describe("AskChatWidget", () => {
     const input = screen.getByRole("textbox", { name: copy.en.askPlaceholder });
     expect(input).toHaveAccessibleName(copy.en.askPlaceholder);
     expect(document.querySelector(`label[for="${input.id}"]`)).toHaveTextContent(copy.en.askPlaceholder);
-    expect(dialog.querySelector(".ask-thread")).toHaveAttribute("aria-live", "polite");
+    const live = dialog.querySelector("[aria-live='polite']");
+    expect(live).toHaveClass("vh");
+    expect(live).toHaveAttribute("aria-atomic", "true");
+    expect(dialog.querySelector(".ask-thread")).not.toHaveAttribute("aria-live");
 
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -295,7 +301,10 @@ describe("AskChatWidget", () => {
     rememberOpen();
     render(<AskChatWidget strings={strings} />);
     const thread = document.querySelector(".ask-thread");
-    expect(thread).toHaveAttribute("aria-live", "polite");
+    const live = document.querySelector("[aria-live='polite']");
+    expect(live).toHaveClass("vh");
+    expect(live).toHaveAttribute("aria-atomic", "true");
+    expect(thread).not.toHaveAttribute("aria-live");
     const focus = vi.spyOn(HTMLElement.prototype, "focus");
     await user.click(screen.getByRole("button", { name: copy.en.askSamples[0] }));
     await screen.findByText("Embedded RAG retrieves portfolio pages.");

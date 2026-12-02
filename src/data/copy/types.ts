@@ -123,6 +123,8 @@ export type UiCopy = {
   askBusy: string;
   askEmpty: string;
   askError: string;
+  /** Resend the question that just failed. */
+  askRetry: string;
   askUnavailable: string;
   askCitations: string;
   askSamplesLabel: string;

@@ -20,6 +20,7 @@ describe("ask copy drift", () => {
         "askBusy",
         "askEmpty",
         "askError",
+        "askRetry",
         "askUnavailable",
         "askCitations",
         "askSamplesLabel",
@@ -70,6 +71,7 @@ describe("ask copy drift", () => {
       expect(page.busy).toBe(copy[locale].askBusy);
       expect(page.empty).toBe(copy[locale].askEmpty);
       expect(page.error).toBe(copy[locale].askError);
+      expect(page.retry).toBe(copy[locale].askRetry);
       expect(page.unavailable).toBe(copy[locale].askUnavailable);
       expect(page.citations).toBe(copy[locale].askCitations);
       expect(page.samplesLabel).toBe(copy[locale].askSamplesLabel);

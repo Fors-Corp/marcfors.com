@@ -1,5 +1,6 @@
 "use client";
 
+import "./ask-widget.css";
 import {
   useCallback,
   useEffect,
