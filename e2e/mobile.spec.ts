@@ -82,6 +82,23 @@ test("stand-alone links are 44px tall to tap; a link inside a sentence is left a
   expect(inline?.height).toBeLessThan(44);
 });
 
+test("theme and language menus stay inside the phone", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/");
+    await dismissAsk(page);
+    for (const menu of [".themes-menu", ".langs-menu"]) {
+      await page.locator(`${menu} > summary`).click();
+      const box = await page.locator(`${menu} .chrome-menu-panel`).boundingBox();
+      expect(box, `${menu} @ ${width}`).not.toBeNull();
+      expect(box!.x, `${menu} left @ ${width}`).toBeGreaterThanOrEqual(-1);
+      expect(box!.x + box!.width, `${menu} right @ ${width}`).toBeLessThanOrEqual(width + 1);
+      expect(box!.y + box!.height, `${menu} bottom @ ${width}`).toBeLessThanOrEqual(700 + 1);
+      await page.locator(`${menu} > summary`).click();
+    }
+  }
+});
+
 test("no page scrolls sideways on the narrowest phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   for (const path of ["/", "/de", "/ask", "/cv", "/privacy", "/lab/trace", "/work/embedded-rag", "/de/work/wordkeep"]) {

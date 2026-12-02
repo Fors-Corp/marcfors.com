@@ -113,6 +113,20 @@ describe("static rendering invariants", () => {
     );
   });
 
+  it("pins compact chrome menus to the header on a phone", () => {
+    const css = read("app/globals.css");
+    const start = css.indexOf("@media (max-width: 720px)");
+    const end = css.indexOf("@media", start + 10);
+    const phone = css.slice(start, end);
+    expect(phone.startsWith("@media (max-width: 720px)")).toBe(true);
+    expect(phone).toMatch(/\.chrome-menu \{ position: static; \}/);
+    expect(phone).toContain(".langs-menu .chrome-menu-panel");
+    expect(phone).toContain(
+      "max-height: calc(100dvh - 100% - 3rem - env(safe-area-inset-bottom, 0px))",
+    );
+    expect(phone).toContain("overflow-y: auto");
+  });
+
   it("ships a global-error boundary with its own html/body", () => {
     const globalError = read("app/global-error.tsx");
     expect(globalError).toMatch(/["'`]use client["'`]/);

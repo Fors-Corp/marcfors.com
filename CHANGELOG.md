@@ -6,6 +6,7 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ### Fixed
 
+- On a phone, the theme and language menus stay inside the screen. The panels were anchored to a narrow trigger, so the theme list ran off the left edge (swatches and the start of each name clipped) and the language list ran off the right edge on a 320px screen.
 - The privacy notice names Vercel Inc. and Stripe, LLC as the EU-US Data Privacy Framework participants, and names Stripe, LLC as the US Stripe entity. `PRIVACY_UPDATED` is 2026-12-02.
 - forsight no longer links a public Pages demo. `https://fors-corp.github.io/forsight/` returns 404.
 - The Fors Corp card and case study match the live forscorp.es offer: a one-minute accessibility and speed check, then a separate report and scoped fixes.

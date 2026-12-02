@@ -1282,8 +1282,23 @@ footer a {
   .atlas-hero-intro {
     padding: 14px 14px 16px;
   }
+  /* The trigger is often the left item on its row, and the panel is 14rem.
+     Anchoring it to the trigger (`right: 0`, or `left: 0` for languages)
+     hangs the theme list off the left edge and the language list off the
+     right edge. `.desk { overflow-x: hidden }` then clips the swatches and
+     the start of each name, with no way to scroll them back. Pin the panel
+     to the header instead, and cap its height so a short phone can scroll
+     the options inside the visible viewport. */
+  .chrome-menu { position: static; }
+  .langs-menu .chrome-menu-panel,
   .chrome-menu-panel {
-    min-width: min(14rem, calc(100vw - 32px));
+    left: 0;
+    right: 0;
+    width: auto;
+    min-width: 0;
+    max-height: calc(100dvh - 100% - 3rem - env(safe-area-inset-bottom, 0px));
+    overflow-x: hidden;
+    overflow-y: auto;
   }
   .wrap { padding: 22px max(16px, env(safe-area-inset-right)) 72px max(16px, env(safe-area-inset-left)); }
   h1 { font-size: 40px; }
