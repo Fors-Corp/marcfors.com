@@ -11,6 +11,14 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 - The Fors Corp card and case study match the live forscorp.es offer: a one-minute accessibility and speed check, then a separate report and scoped fixes.
 - Ask replies follow the page locale when the question is written in another language. The reply-language rule is repeated after the corpus and after the question. A Spanish answer that arrives as ISO-8859-2 digraphs is repaired before it is shown.
 - The privacy notice in all seven locales now says Ask’s lexical search sends the question text to Neon. The index is still not written with the question. `PRIVACY_UPDATED` is 2026-12-01.
+- Mobile Lighthouse Perf headroom: defer the homepage hero atlas until after the
+  same 8s post-load delay + idle as SignalBoard / Ask (pointer or key still
+  mounts immediately; embed stays load + idle for Wordkeep e2e). Render desk
+  chrome on the server (`DeskShell`) and attach spotlight / signal-rail after
+  that delay (`DeskEffects`). Keep the language menu as a server tree with one
+  `LocalePersist` island (plain `<a>` links). Load `ThemeSwitcher` and
+  `WordAtlasLazy` through `dynamic()` and keep the theme control behind
+  `DeferredMount`.
 
 ## 0.32.0 — 2026-12-02
 

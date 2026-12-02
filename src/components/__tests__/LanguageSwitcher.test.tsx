@@ -1,27 +1,19 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { copy } from "@/data/copy";
 import { LOCALE_CODES, LOCALE_KEY, LOCALE_LABELS, LOCALES } from "@/lib/locale";
 
-const { pathname } = vi.hoisted(() => ({ pathname: { value: "/" } }));
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
-  usePathname: () => pathname.value,
-}));
-
 beforeEach(() => {
-  pathname.value = "/";
   window.localStorage.clear();
 });
 
-afterEach(() => vi.restoreAllMocks());
-
 describe("LanguageSwitcher", () => {
   it("opens as a dropdown with every locale linked and the current one marked", async () => {
-    pathname.value = "/de/work/iterm-studio";
-    const { container } = render(<LanguageSwitcher locale="de" langLabel={copy.de.lang} />);
+    const { container } = render(
+      <LanguageSwitcher locale="de" langLabel={copy.de.lang} pathRest="/work/iterm-studio" />,
+    );
     expect(screen.getByRole("group", { name: copy.de.lang })).toBeInTheDocument();
     const trigger = container.querySelector("summary.chrome-menu-trigger");
     expect(trigger).toHaveAttribute("aria-label", `${copy.de.lang}: DE`);
@@ -46,8 +38,9 @@ describe("LanguageSwitcher", () => {
   });
 
   it("remembers the locale when a language link is chosen", async () => {
-    pathname.value = "/print";
-    const { container } = render(<LanguageSwitcher locale="en" langLabel={copy.en.lang} />);
+    const { container } = render(
+      <LanguageSwitcher locale="en" langLabel={copy.en.lang} pathRest="/print" />,
+    );
     await userEvent.click(container.querySelector("summary.chrome-menu-trigger")!);
     await userEvent.click(screen.getByRole("link", { name: "CA · Català" }));
 

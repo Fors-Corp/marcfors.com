@@ -13,15 +13,14 @@ import { RECRUITER_SKILLS, RECRUITER_TOKENS } from "@/lib/emphasize";
 import { mailTo } from "@/lib/mail";
 import { ButtonArrow } from "@/components/ButtonArrow";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { ThemeSwitcherFallback } from "@/components/ThemeSwitcherFallback";
 import { TechnologyChips } from "@/components/TechnologyChips";
 import { linkLabel } from "@/lib/labels";
 import { CV_FILENAME, CV_PATH, SITE_HOST, SITE_NAME, SITE_REPO } from "@/lib/site";
 import { SUPPORT_PATH } from "@/lib/support";
 import { DeferredMount } from "@/components/DeferredMount";
-import { SpotlightLayer } from "@/components/SpotlightLayer";
+import { DeskShell } from "@/components/DeskShell";
 import type { SignalStrings } from "@/components/SignalBoard";
-import { WordAtlasLazy } from "@/components/WordAtlasLazy";
 
 const GitHubActivity = dynamic(
   () => import("@/components/GitHubActivity").then((mod) => mod.GitHubActivity),
@@ -40,6 +39,20 @@ const SignalBoard = dynamic(
   () => import("@/components/SignalBoard").then((mod) => mod.SignalBoard),
   {
     loading: () => <div className="signal-board" aria-busy="true" />,
+  },
+);
+
+// Theme + hero atlas stay out of the first client graph; DeferredMount / the
+// atlas's own post-load delay keep their chunks out of the mobile TBT window.
+const ThemeSwitcher = dynamic(
+  () => import("@/components/ThemeSwitcher").then((mod) => mod.ThemeSwitcher),
+  { loading: () => null },
+);
+
+const WordAtlasLazy = dynamic(
+  () => import("@/components/WordAtlasLazy").then((mod) => mod.WordAtlasLazy),
+  {
+    loading: () => <div className="atlas-stage atlas-stage--loading" aria-hidden="true" />,
   },
 );
 
@@ -202,7 +215,7 @@ export function Desk({
   };
 
   return (
-    <SpotlightLayer>
+    <DeskShell>
       <a className="skip" href="#main">
         {t.skipToContent}
       </a>
@@ -242,7 +255,13 @@ export function Desk({
               {t.hireCta}
             </a>
             <LanguageSwitcher locale={locale} langLabel={t.lang} />
-            <ThemeSwitcher label={t.theme} names={t.themeNames} />
+            <DeferredMount
+              fallback={
+                <ThemeSwitcherFallback label={t.theme} name={t.themeNames.system} />
+              }
+            >
+              <ThemeSwitcher label={t.theme} names={t.themeNames} />
+            </DeferredMount>
           </nav>
         </header>
 
@@ -488,6 +507,6 @@ export function Desk({
           </a>
         </footer>
       </div>
-    </SpotlightLayer>
+    </DeskShell>
   );
 }
