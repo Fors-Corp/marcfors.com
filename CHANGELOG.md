@@ -7,6 +7,7 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 ### Fixed
 
 - Ask replies follow the page locale when the question is written in another language. The reply-language rule is repeated after the corpus and after the question. A Spanish answer that arrives as ISO-8859-2 digraphs is repaired before it is shown.
+- The privacy notice in all seven locales now says Ask’s lexical search sends the question text to Neon. The index is still not written with the question. `PRIVACY_UPDATED` is 2026-12-01.
 
 ## 0.32.0 — 2026-12-02
 

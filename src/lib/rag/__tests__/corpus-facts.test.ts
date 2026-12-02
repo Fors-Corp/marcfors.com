@@ -111,6 +111,9 @@ describe("public portfolio facts in the Ask corpus", () => {
     expect(privacy).toMatch(/no phone number/i);
     expect(privacy).toMatch(/marcfors-locale/);
     expect(privacy).toContain("https://marcfors.com/privacy");
+    expect(privacy).toContain(
+      "When the lexical search runs, the server sends the question text to Neon as the search phrase.",
+    );
 
     const trace = readCorpus("trace-theater.md");
     expect(trace).toContain("Trace Theater");
