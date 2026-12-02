@@ -114,6 +114,16 @@ describe("public portfolio facts in the Ask corpus", () => {
     expect(privacy).toContain(
       "When the lexical search runs, the server sends the question text to Neon as the search phrase.",
     );
+    expect(privacy).toContain("Vercel Inc. and Stripe, LLC are certified under the EU-US Data Privacy Framework.");
+    expect(privacy).not.toContain("Stripe Inc");
+    expect(privacy).not.toMatch(/Anthropic are certified/);
+
+    const forsight = readCorpus("work/forsight.md");
+    expect(forsight).not.toContain("github.io/forsight");
+    expect(forsight).not.toMatch(/public demo/i);
+    expect(readCorpus("projects.md")).not.toContain("github.io/forsight");
+    expect(readCorpus("work/fors-corp.md")).toMatch(/not a legal-compliance opinion/);
+    expect(readCorpus("projects.md")).toMatch(/separate steps/);
 
     const trace = readCorpus("trace-theater.md");
     expect(trace).toContain("Trace Theater");

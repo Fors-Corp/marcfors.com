@@ -7,3 +7,5 @@ The site does not use advertising or cross-site tracking. There is no Google Ana
 Ask, at https://marcfors.com/ask, posts the question to this site. The server retrieves chunks from a Neon Postgres index of this portfolio corpus and sends the retrieved context plus the question to Anthropic's Claude API. Neon keeps the pre-seeded corpus and does not write the visitor's question into that index. When the lexical search runs, the server sends the question text to Neon as the search phrase. Do not paste secrets into Ask.
 
 The public privacy notice is at https://marcfors.com/privacy. Requests to access, correct or erase personal data go to developer@marcfors.com.
+
+Vercel Inc. and Stripe, LLC are certified under the EU-US Data Privacy Framework. The tip page is operated by Stripe Payments Europe Ltd. (Ireland) and Stripe, LLC (USA). Transfers of personal data to the United States also rely on the European Commission's Standard Contractual Clauses.
