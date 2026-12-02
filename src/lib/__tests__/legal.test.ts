@@ -40,6 +40,17 @@ const ASK_NEON_DOES_NOT_WRITE: Record<Locale, string> = {
   fr: "n’écrit pas votre question dans cet index",
 };
 
+/** Participants the notice may name. Anthropic is not on the public DPF list. */
+const DPF_CERTIFIED: Record<Locale, string> = {
+  en: "Vercel Inc. and Stripe are certified under the EU-US Data Privacy Framework",
+  es: "Vercel Inc. y Stripe cuentan con la certificación del Marco de Privacidad de Datos UE-EE. UU.",
+  ca: "Vercel Inc. i Stripe compten amb la certificació de l'EU-US Data Privacy Framework",
+  it: "Vercel Inc. e Stripe sono certificati nell'ambito dell'EU-US Data Privacy Framework",
+  pt: "A Vercel Inc. e a Stripe estão certificadas ao abrigo do Quadro de Privacidade de Dados UE-EUA",
+  de: "Vercel Inc. und Stripe sind nach dem EU-US Data Privacy Framework zertifiziert",
+  fr: "Vercel Inc. et Stripe sont certifiés au titre du cadre de protection des données UE-États-Unis (EU-US Data Privacy Framework)",
+};
+
 const ASK_TRANSCRIPT_NOT_STORED: Record<Locale, string> = {
   en: "This site does not store the transcript.",
   es: "Este sitio no guarda la transcripción.",
@@ -58,6 +69,16 @@ describe("privacy and legal notice", () => {
   it.each(LOCALES)("%s discloses the first-party GitHub activity endpoint", (locale) => {
     expect(read(locale)).toContain("/api/github-activity");
     expect(read(locale)).toContain("GitHub");
+  });
+
+  it.each(LOCALES)("%s names Vercel and Stripe, not Anthropic, on the Data Privacy Framework", (locale) => {
+    const body = read(locale);
+    expect(body).toContain(DPF_CERTIFIED[locale]);
+    expect(body).not.toContain("Anthropic are certified");
+    expect(body).not.toContain("and Anthropic are certified");
+    expect(body).not.toMatch(
+      /Anthropic[^.]{0,80}(certified|certificad|zertifiziert|certifiés|certificati|certificadas|certificats)/i,
+    );
   });
 
   it.each(LOCALES)("%s discloses portfolio Ask (Neon + Anthropic)", (locale) => {

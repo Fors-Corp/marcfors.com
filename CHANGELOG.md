@@ -6,6 +6,7 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ### Fixed
 
+- The privacy notice, in all seven locales, names Vercel Inc. and Stripe as the EU-US Data Privacy Framework participants. It no longer says Anthropic is certified. US transfers still cite the Commission's Standard Contractual Clauses. What the site stores and sends is unchanged, so `PRIVACY_UPDATED` stays 2026-12-01.
 - Ask replies follow the page locale when the question is written in another language. The reply-language rule is repeated after the corpus and after the question. A Spanish answer that arrives as ISO-8859-2 digraphs is repaired before it is shown.
 - The privacy notice in all seven locales now says Ask’s lexical search sends the question text to Neon. The index is still not written with the question. `PRIVACY_UPDATED` is 2026-12-01.
 
