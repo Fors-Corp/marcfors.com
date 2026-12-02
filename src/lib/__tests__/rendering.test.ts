@@ -74,16 +74,16 @@ describe("static rendering invariants", () => {
     expect(config).toMatch(/experimental:\s*\{[\s\S]*inlineCss:\s*true/);
   });
 
-  it("defers the homepage hero atlas past the mobile TBT window; embed stays load-idle", () => {
+  it("defers the Wordkeep atlas until after load idle; homepage wraps it in DeferredMount", () => {
     const lazy = read("components/WordAtlasLazy.tsx");
-    // Hero shares DeferredMount's 8s post-load delay so chunk eval / settle stay
-    // out of Lighthouse TTI on `/` and `/ca`. Case-study embed (Wordkeep e2e)
-    // still arms on load + idle only. Sized loading stage keeps SI stable.
-    expect(lazy).toMatch(/ATLAS_POST_LOAD_DELAY_MS\s*=\s*8_000/);
+    const desk = read("components/Desk.tsx");
+    // Embed (Wordkeep e2e) arms on load + idle. Homepage hero sits behind
+    // DeferredMount so the chunk is off the first client graph / TBT window.
+    expect(lazy).not.toMatch(/ATLAS_POST_LOAD_DELAY_MS/);
     expect(lazy).toMatch(/ATLAS_IDLE_TIMEOUT_MS\s*=\s*1_500/);
-    expect(lazy).toContain('variant === "hero"');
     expect(lazy).toContain('window.addEventListener("load"');
     expect(lazy).toContain("pointerdown");
+    expect(desk).toMatch(/<DeferredMount[\s\S]*?<WordAtlasLazy/);
   });
 
   it("keeps the signal board off the first homepage JS", () => {
@@ -101,12 +101,15 @@ describe("static rendering invariants", () => {
 
   it("keeps theme switcher and hero atlas off the first homepage client graph", () => {
     const desk = read("components/Desk.tsx");
+    const defer = read("components/DeferredMount.tsx");
     expect(desk).toMatch(/const ThemeSwitcher = dynamic\(/);
     expect(desk).toMatch(/const WordAtlasLazy = dynamic\(/);
     expect(desk).not.toMatch(/import \{[^}]*\bThemeSwitcher\b/);
     expect(desk).not.toContain('from "@/components/WordAtlasLazy"');
     expect(desk).toMatch(/<DeferredMount[\s\S]*?<ThemeSwitcher/);
     expect(desk).toContain("ThemeSwitcherFallback");
+    // Pointer/key must still mount deferred islands for real visitors.
+    expect(defer).toContain("pointerdown");
   });
 
   it("does not preload hero fonts; body starts on system stacks", () => {

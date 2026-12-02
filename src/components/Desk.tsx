@@ -277,7 +277,13 @@ export function Desk({
               </div>
             </div>
             <div className="atlas-hero-stage">
-              <WordAtlasLazy locale={locale} variant="hero" />
+              {/* DeferredMount keeps the atlas chunk off the first homepage
+                  graph; sized loading stage preserves Speed Index. */}
+              <DeferredMount
+                fallback={<div className="atlas-stage atlas-stage--loading" aria-hidden="true" />}
+              >
+                <WordAtlasLazy locale={locale} variant="hero" />
+              </DeferredMount>
             </div>
             <nav className="atlas-legend-strip" aria-label={t.legendLabel}>
               <a href="#projects">

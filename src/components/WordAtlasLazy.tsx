@@ -5,17 +5,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Locale } from "@/lib/locale";
 
 /**
- * Code-split the canvas atlas off the first homepage JS. A sized stage keeps
- * layout stable while the chunk loads (see `.atlas-stage--loading` in CSS).
+ * Code-split the canvas atlas off the first JS for the page that mounts it.
+ * A sized stage keeps layout stable while the chunk loads.
  *
- * Homepage hero: wait for `load` + {@link ATLAS_POST_LOAD_DELAY_MS} + idle so
- * chunk eval / settle() stay out of Lighthouse’s mobile TBT window (TTI was
- * stretching to ~3.2s when the atlas armed on load-idle alone). Pointer or key
- * still mounts immediately for real visitors. The loading stage is sized so
- * Speed Index does not need the live canvas.
- *
- * Case-study embed: load + idle only — e2e asserts `.atlas-canvas` promptly on
- * Wordkeep, and that route is not in the LHCI URL set.
+ * Homepage hero wraps this in {@link DeferredMount} so the chunk stays out of
+ * the mobile TBT window; embed (Wordkeep) mounts after load + idle only.
+ * Pointer/key still mounts immediately when this island is already in the tree.
  */
 const WordAtlasDynamic = dynamic(
   () => import("@/components/WordAtlas").then((mod) => mod.WordAtlas),
@@ -24,10 +19,7 @@ const WordAtlasDynamic = dynamic(
   },
 );
 
-/** Hero only: same post-load delay as DeferredMount / DeferredAskWidget. */
-export const ATLAS_POST_LOAD_DELAY_MS = 8_000;
-
-/** Cap how long we wait for an idle slot after load (embed) or post-load delay (hero). */
+/** Cap how long we wait for an idle slot after `load` before pulling the atlas. */
 export const ATLAS_IDLE_TIMEOUT_MS = 1_500;
 
 const INTERACTION: Array<"pointerdown" | "keydown"> = ["pointerdown", "keydown"];
@@ -53,7 +45,6 @@ export function WordAtlasLazy({
     let started = false;
     let idleId = 0;
     let timeoutId = 0;
-    let delayId = 0;
 
     const start = () => {
       if (started || cancelled) return;
@@ -64,7 +55,6 @@ export function WordAtlasLazy({
       window.removeEventListener("load", onLoad);
       if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
       window.clearTimeout(timeoutId);
-      window.clearTimeout(delayId);
       setReady(true);
     };
 
@@ -79,13 +69,7 @@ export function WordAtlasLazy({
       }
     };
 
-    const onLoad = () => {
-      if (variant === "hero") {
-        delayId = window.setTimeout(armIdle, ATLAS_POST_LOAD_DELAY_MS);
-      } else {
-        armIdle();
-      }
-    };
+    const onLoad = () => armIdle();
 
     for (const type of INTERACTION) {
       window.addEventListener(type, onInteract, listen);
@@ -105,9 +89,8 @@ export function WordAtlasLazy({
       window.removeEventListener("load", onLoad);
       if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
       window.clearTimeout(timeoutId);
-      window.clearTimeout(delayId);
     };
-  }, [variant]);
+  }, []);
 
   if (!ready) return <LoadingStage />;
   return <WordAtlasDynamic locale={locale} variant={variant} overlay={overlay} />;

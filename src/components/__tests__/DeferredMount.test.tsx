@@ -46,4 +46,21 @@ describe("DeferredMount", () => {
     expect(screen.getByTestId("child")).toHaveTextContent("ready");
     expect(screen.queryByTestId("fallback")).not.toBeInTheDocument();
   });
+
+  it("mounts immediately on pointerdown", async () => {
+    vi.stubGlobal("requestIdleCallback", () => 8);
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+
+    render(
+      <DeferredMount fallback={<div data-testid="fallback">wait</div>}>
+        <div data-testid="child">ready</div>
+      </DeferredMount>,
+    );
+    expect(screen.getByTestId("fallback")).toBeInTheDocument();
+
+    await act(async () => {
+      window.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    });
+    expect(screen.getByTestId("child")).toHaveTextContent("ready");
+  });
 });
