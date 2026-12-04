@@ -70,6 +70,52 @@ describe("runAsk", () => {
     ]);
   });
 
+  it("abstains when the model names no retrieved source", async () => {
+    vi.mocked(retrieve).mockResolvedValue([
+      {
+        content: "Marc lives in Barcelona.",
+        source_path: "about.md",
+        chunk_index: 0,
+        distance: 0.2,
+      },
+    ]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        jsonResponse({
+          content: [{ type: "text", text: "Marc builds language apps." }],
+          stop_reason: "end_turn",
+        }),
+      ),
+    );
+    const result = await runAsk("What does Marc build?", "key", "es");
+    expect(result.answer).toBe(REFUSAL);
+    expect(result.citations).toEqual([]);
+  });
+
+  it("abstains when the model names a path that was not retrieved", async () => {
+    vi.mocked(retrieve).mockResolvedValue([
+      {
+        content: "Marc lives in Barcelona.",
+        source_path: "about.md",
+        chunk_index: 0,
+        distance: 0.2,
+      },
+    ]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        jsonResponse({
+          content: [{ type: "text", text: "See secret.md." }],
+          stop_reason: "end_turn",
+        }),
+      ),
+    );
+    const result = await runAsk("Where is the secret?", "key");
+    expect(result.answer).toBe(REFUSAL);
+    expect(result.citations).toEqual([]);
+  });
+
   it("keeps the English abstain sentence when the page locale is not English", async () => {
     vi.mocked(retrieve).mockResolvedValue([]);
     const fetchMock = vi.fn();
