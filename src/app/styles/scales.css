@@ -24,15 +24,23 @@
     --s-16: 64px;
     --s-20: 80px;
 
-    /* Type scale (rem-ish px). Fluid display sizes stay inline with clamp(). */
-    --t-xs: 11px;
-    --t-sm: 12px;
-    --t-base: 15px;
-    --t-md: 16px;
-    --t-lg: 19px;
-    --t-xl: 22px;
-    --t-2xl: 26px;
-    --t-3xl: 36px;
+    /* Type scale. Every fixed font-size outside the atlas uses a step here;
+       fluid display sizes stay inline with clamp(). 11px is the floor for
+       functional text (Impeccable audit, Dec 2026). Roles: docs/design-system.md. */
+    --t-xs: 11px;      /* badges, chips, legend, skill labels */
+    --t-sm: 12px;      /* nav, kickers, buttons, meta */
+    --t-ui: 13px;      /* tooltips, footer, meta row, proof line */
+    --t-body-sm: 14px; /* open-to-work line, control lists */
+    --t-base: 15px;    /* body copy, h2 */
+    --t-md: 16px;      /* proof metric */
+    --t-read: 17px;    /* long-form reading: job blurbs, case-study lists */
+    --t-lg: 19px;      /* hero lede */
+    --t-title: 20px;   /* lab list titles */
+    --t-xl: 22px;      /* org names, hero email */
+    --t-heading: 24px; /* activity heading */
+    --t-2xl: 26px;     /* project card titles */
+    --t-3xl: 36px;     /* headline */
+    --t-4xl: 40px;     /* h1 on narrow screens */
 
     --lh-tight: 1.15;
     --lh-snug: 1.35;
@@ -42,10 +50,33 @@
     /* Layout */
     --container: 1100px;
 
-    /* Stacking order — keep every explicit z-index on this ladder. */
+    /* Stacking order — every z-index in the stylesheets names a rung here.
+       Backdrop washes sit at 0, page content at 1, the hero card above the
+       atlas canvas, then tooltips, sticky chrome, the reading rail, the skip
+       link, open menus and finally the floating Ask widget. */
+    --z-backdrop: 0;
     --z-base: 1;
-    --z-heading: 6;
+    --z-raised: 2;
     --z-tip: 8;
+    --z-header: 11;
+    --z-rail: 12;
     --z-skip: 20;
+    --z-menu: 40;
+    --z-fab: 60;
+
+    /* Motion. Durations for UI feedback; decorative loops keep their own
+       timing and only run inside the reduced-motion opt-in block. */
+    --dur-instant: 120ms;
+    --dur-fast: 160ms;
+    --dur-base: 200ms;
+    --dur-slow: 250ms;
+    --ease-standard: ease;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Elevation. Depth comes from tonal panels and 1px lines first; shadows
+       are reserved for things that float over content. */
+    --elev-menu: 0 16px 36px -18px color-mix(in srgb, var(--ink) 80%, transparent);
+    --elev-popover: 0 12px 40px rgba(0, 0, 0, 0.35);
+    --elev-float: 0 18px 40px color-mix(in srgb, #000 28%, transparent);
   }
 }

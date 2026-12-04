@@ -114,6 +114,7 @@ export const ui: UiCopy = {
   askBusy: "Recherche…",
   askEmpty: "Essayez une question d’exemple, ou écrivez la vôtre.",
   askError: "La requête a échoué",
+  askRetry: "Réessayer",
   askUnavailable: "La fonction Demander n’est pas encore configurée sur ce déploiement (il faut Neon et Anthropic). L’interface fonctionne en local une fois ces secrets définis.",
   askCitations: "Citations",
   askSamplesLabel: "Questions d’exemple",

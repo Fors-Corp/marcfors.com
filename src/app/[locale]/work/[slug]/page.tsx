@@ -7,6 +7,8 @@ import { ButtonArrow } from "@/components/ButtonArrow";
 import { JsonLd } from "@/components/JsonLd";
 import { TechnologyChips } from "@/components/TechnologyChips";
 import { WordAtlasLazy } from "@/components/WordAtlasLazy";
+import { AtlasSnapshot } from "@/components/AtlasSnapshot";
+import { settledAtlasLayout } from "@/lib/atlasLayout";
 import { caseStudyBySlug, listCaseStudySlugs } from "@/data/caseStudies";
 import { copy } from "@/data/copy";
 import { ATLAS_COPY } from "@/data/wordAtlas";
@@ -66,6 +68,8 @@ export default async function CaseStudyPage({
   // `generateStaticParams` just enumerated from the same content directory,
   // never request-controlled, so this dynamic specifier is safe.
   const { default: Content } = await import(`@content/work/${slug}/${locale}.mdx`);
+  // Settled at build time (SSG): the snapshot draws it and the canvas reuses it.
+  const atlasLayout = slug === "wordkeep" ? settledAtlasLayout() : [];
 
   return (
     <div className="wrap">
@@ -122,7 +126,11 @@ export default async function CaseStudyPage({
         <section className="atlas-block" aria-label={ATLAS_COPY[locale].heading}>
           <h2>{ATLAS_COPY[locale].heading}</h2>
           <p className="lede">{ATLAS_COPY[locale].lede}</p>
-          <WordAtlasLazy locale={locale} />
+          <WordAtlasLazy
+            locale={locale}
+            layout={atlasLayout}
+            placeholder={<AtlasSnapshot locale={locale} layout={atlasLayout} />}
+          />
         </section>
       ) : null}
       <footer className="case-footer">

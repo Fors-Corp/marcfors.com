@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../../next.config";
 import { CONTENT_SECURITY_POLICY } from "@/lib/securityHeaders";
-import { CV_PATH } from "@/lib/site";
+import { CV_PATH, SITE_HOST, SITE_URL } from "@/lib/site";
 
 async function headerRules() {
   const rules = await nextConfig.headers!();
@@ -9,6 +9,18 @@ async function headerRules() {
 }
 
 describe("next.config headers()", () => {
+  it("permanently redirects the www host to the apex, preserving the path", async () => {
+    const rules = await nextConfig.redirects!();
+    expect(rules).toEqual([
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: `www.${SITE_HOST}` }],
+        destination: `${SITE_URL}/:path*`,
+        permanent: true,
+      },
+    ]);
+  });
+
   it("allows 127.0.0.1 as a Turbopack HMR origin in local preview", () => {
     expect(nextConfig.allowedDevOrigins).toEqual(expect.arrayContaining(["127.0.0.1"]));
   });

@@ -49,10 +49,9 @@ test("the keyboard skip link moves focus to main content", async ({ page }) => {
   }
 });
 
-test("reduced motion hides the decorative pointer spotlight", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("the desk draws no decorative pointer spotlight blob", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".spot")).toBeHidden();
+  await expect(page.locator(".spot")).toHaveCount(0);
 });
 
 test("the shared technology sprite loads locally and every brand icon has visible geometry", async ({ page, request }) => {

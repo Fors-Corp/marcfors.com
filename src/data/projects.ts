@@ -10,6 +10,8 @@ export type Project = {
   caseStudy?: string;
   private?: boolean;
   spotlight?: boolean;
+  /** Brand mark drawn before the name on its card (see docs/design-system.md). */
+  mark?: "fors";
 };
 
 export const featured: Project[] = [
@@ -29,6 +31,7 @@ export const featured: Project[] = [
     caseStudy: "fors-corp",
     private: true,
     spotlight: true,
+    mark: "fors",
   },
   {
     name: "Finance Dashboard",

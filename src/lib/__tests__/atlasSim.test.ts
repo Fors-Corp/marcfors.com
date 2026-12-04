@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   IDLE_FRAME_BUDGET,
+  atlasHubs,
   atlasReadingOrder,
   buildAdjacency,
   nextAtlasFocus,
@@ -184,5 +185,26 @@ describe("nodeAt", () => {
     ];
     expect(nodeAt(52, 50, close, 100, 100)).toBe(0);
     expect(nodeAt(54, 50, close, 100, 100)).toBe(1);
+  });
+});
+
+describe("atlasHubs", () => {
+  it("keeps the best-connected nodes, capped at 14, ties broken by index", () => {
+    const adj = buildAdjacency(WORD_ATLAS.nodes.length, WORD_ATLAS.edges);
+    const hubs = atlasHubs(adj);
+    expect(hubs.size).toBe(14);
+    const minHub = Math.min(...[...hubs].map((i) => adj[i].length));
+    adj.forEach((n, i) => {
+      if (!hubs.has(i)) expect(n.length).toBeLessThanOrEqual(minHub);
+    });
+  });
+
+  it("labels ~28% of a small graph", () => {
+    const adj = buildAdjacency(4, [
+      [0, 1, "syn"],
+      [0, 2, "syn"],
+      [3, 1, "ant"],
+    ]);
+    expect([...atlasHubs(adj)]).toEqual([0, 1]);
   });
 });

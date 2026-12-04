@@ -5,7 +5,11 @@ import { ATLAS_IDLE_TIMEOUT_MS, WordAtlasLazy } from "@/components/WordAtlasLazy
 type IdleCallback = (deadline: { didTimeout: boolean; timeRemaining: () => number }) => void;
 
 vi.mock("@/components/WordAtlas", () => ({
-  WordAtlas: ({ locale }: { locale: string }) => <div data-testid="atlas">{locale}</div>,
+  WordAtlas: ({ locale, layout }: { locale: string; layout?: unknown[] }) => (
+    <div data-testid="atlas" data-layout={layout?.length ?? "none"}>
+      {locale}
+    </div>
+  ),
 }));
 
 afterEach(() => {
@@ -79,5 +83,35 @@ describe("WordAtlasLazy", () => {
     });
 
     expect(await screen.findByTestId("atlas")).toHaveTextContent("ca");
+  });
+
+  it("keeps the server snapshot up until the canvas chunk resolves, then hands it the layout", async () => {
+    let pending: IdleCallback | null = null;
+    vi.stubGlobal("requestIdleCallback", (cb: IdleCallback) => {
+      pending = cb;
+      return 15;
+    });
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    const layout = [
+      { x: 0.1, y: 0.2 },
+      { x: 0.3, y: 0.4 },
+    ];
+
+    render(
+      <WordAtlasLazy
+        locale="es"
+        layout={layout}
+        placeholder={<div data-testid="snapshot" />}
+      />,
+    );
+    expect(screen.getByTestId("snapshot")).toBeInTheDocument();
+    expect(document.querySelector(".atlas-stage--loading")).not.toBeInTheDocument();
+
+    await act(async () => {
+      pending?.({ didTimeout: false, timeRemaining: () => 50 });
+    });
+    const atlas = await screen.findByTestId("atlas");
+    expect(atlas).toHaveAttribute("data-layout", "2");
+    expect(screen.queryByTestId("snapshot")).not.toBeInTheDocument();
   });
 });

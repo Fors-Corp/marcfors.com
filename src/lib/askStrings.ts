@@ -11,6 +11,7 @@ export function portfolioAskStrings(t: UiCopy): PortfolioAskStrings {
     busy: t.askBusy,
     empty: t.askEmpty,
     error: t.askError,
+    retry: t.askRetry,
     unavailable: t.askUnavailable,
     citations: t.askCitations,
     samplesLabel: t.askSamplesLabel,

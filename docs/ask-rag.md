@@ -26,10 +26,11 @@ Chunking stays **800 / 120**. Embedding stays `local/Xenova/all-MiniLM-L6-v2` (3
 
 ## Retrieval
 
-1. Named path (`marc-fors-cv.pdf` / `cv/…`) → fetch that source, skip distance gate.
-2. CV / résumé wording → prefer `cv/marc-fors-cv.pdf`, fuse with vector via RRF.
-3. Vector top candidates → `MAX_DISTANCE` → CV boost when distances are close.
-4. If uncovered → accent-aware lexical ILIKE, then RRF hybrid with vector candidates.
+1. Named path (`marc-fors-cv.pdf` / `cv/…`) → fetch that source (later chunks included) and rank its chunks by the question. Skip the distance gate.
+2. CV / résumé / Lebenslauf wording → prefer `cv/marc-fors-cv.pdf`, rank those chunks the same way, fuse with in-gate vector hits via RRF. A generic “pdf” or “documento” does not force the CV.
+3. Vector candidates inside `MAX_DISTANCE` → boost a CV chunk only when it is within 0.08 of the nearest hit.
+4. One chunk has to cover the question on its own. Short tokens match whole words (`AI` does not match `email`).
+5. If uncovered → accent-folded lexical ILIKE (`dónde` and `donde` meet), ranked by token overlap, then RRF with the in-gate vector hits. Hits outside `MAX_DISTANCE` stay out.
 
 ## Citations and abstain
 
