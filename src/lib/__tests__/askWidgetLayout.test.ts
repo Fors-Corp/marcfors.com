@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync(path.resolve(__dirname, "../../components/ask-widget.css"), "utf8");
 const globals = readFileSync(path.resolve(__dirname, "../../app/globals.css"), "utf8");
+const launcher = readFileSync(path.resolve(__dirname, "../../components/ask-launcher.css"), "utf8");
+const layoutEnhancers = readFileSync(path.resolve(__dirname, "../../components/LayoutEnhancers.tsx"), "utf8");
 
 function blockAfter(source: string, from: number): string {
   const start = source.indexOf("{", from);
@@ -22,14 +24,19 @@ describe("ask widget layout", () => {
     const samples = blockAfter(css, css.search(/\.ask-shell\.ask-shell-widget \.ask-samples ul \{/));
     expect(samples).toMatch(/flex-wrap:\s*nowrap/);
     expect(samples).toMatch(/overflow-x:\s*auto/);
-    expect(css).toMatch(/--ask-bottom:\s*max\(0\.75rem,\s*env\(safe-area-inset-bottom/);
-    expect(css).toMatch(/--ask-bottom:\s*max\(0\.5rem,\s*env\(safe-area-inset-bottom/);
-    expect(css).not.toMatch(/--ask-bottom:\s*0\.75rem\s*;/);
-    expect(css).not.toMatch(/--ask-bottom:\s*0\.5rem\s*;/);
+    const corner = launcher + css;
+    expect(corner).toMatch(/--ask-bottom:\s*max\(0\.75rem,\s*env\(safe-area-inset-bottom/);
+    expect(corner).toMatch(/--ask-bottom:\s*max\(0\.5rem,\s*env\(safe-area-inset-bottom/);
+    expect(corner).not.toMatch(/--ask-bottom:\s*0\.75rem\s*;/);
+    expect(corner).not.toMatch(/--ask-bottom:\s*0\.5rem\s*;/);
   });
 
-  it("keeps the floating widget stylesheet out of the first document", () => {
+  it("keeps the panel stylesheet out of the first document; only the launcher ships early", () => {
     expect(globals).not.toMatch(/\.ask-fab\s*\{/);
+    // The first document gets the corner + launcher only (static launcher from first paint).
+    expect(layoutEnhancers).toContain('import "./ask-launcher.css"');
+    expect(launcher).not.toMatch(/\.ask-fab-panel|\.ask-shell/);
+    expect(css).not.toMatch(/\.ask-fab\s*\{/);
   });
 
   it("does not animate the floating panel with a blur filter", () => {

@@ -89,7 +89,10 @@ describe("static rendering invariants", () => {
     expect(lazy).toContain('window.addEventListener("load"');
     expect(lazy).toContain("pointerdown");
     expect(desk).toContain("DESK_DEFER.atlas");
-    expect(boot).toContain('import("@/components/WordAtlasLazy")');
+    // Hero: server snapshot in the placeholder, canvas straight after the gate.
+    expect(boot).toContain('import("@/components/WordAtlas")');
+    expect(desk).toMatch(/<AtlasSnapshot locale=\{locale\} variant="hero" layout=\{atlasLayout\} \/>/);
+    expect(boot).toMatch(/<WordAtlas locale=\{locale\} variant="hero" layout=\{atlasLayout\} \/>/);
   });
 
   it("paints the Wordkeep atlas from the server before its canvas chunk loads", () => {

@@ -12,7 +12,9 @@ import type { AuditSnapshot } from "@/lib/audit";
 import { RECRUITER_SKILLS, RECRUITER_TOKENS } from "@/lib/emphasize";
 import { mailTo } from "@/lib/mail";
 import { ButtonArrow } from "@/components/ButtonArrow";
+import { AtlasSnapshot } from "@/components/AtlasSnapshot";
 import { DeskBootstrap } from "@/components/DeskBootstrap";
+import { settledAtlasLayout } from "@/lib/atlasLayout";
 import { DESK_DEFER } from "@/components/deskDefer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeSwitcherFallback } from "@/components/ThemeSwitcherFallback";
@@ -165,6 +167,8 @@ export function Desk({
   const tokens = [...hits, ...RECRUITER_TOKENS];
   const spotlight = featured.filter((item) => item.spotlight);
   const restWork = featured.filter((item) => !item.spotlight);
+  // Settled at build time: the hero snapshot draws it, the canvas reuses it.
+  const atlasLayout = settledAtlasLayout();
 
   const signalStrings: SignalStrings = {
     signalTitle: t.signalTitle,
@@ -192,6 +196,7 @@ export function Desk({
         signal={signalStrings}
         audit={audit}
         contributionsFallback={githubStats.contributions}
+        atlasLayout={atlasLayout}
       />
       <a className="skip" href="#main">
         {t.skipToContent}
@@ -250,10 +255,11 @@ export function Desk({
               </div>
             </div>
             <div className="atlas-hero-stage">
-              {/* DeskBootstrap mounts the atlas into this node after the shared
-                  defer gate; sized loading stage preserves Speed Index. */}
+              {/* The graph is on screen from the first paint as a static
+                  snapshot (with its legend, so nothing shifts later);
+                  DeskBootstrap swaps in the canvas after the shared defer gate. */}
               <div id={DESK_DEFER.atlas}>
-                <div className="atlas-stage atlas-stage--loading" aria-hidden="true" />
+                <AtlasSnapshot locale={locale} variant="hero" layout={atlasLayout} />
               </div>
             </div>
             <nav className="atlas-legend-strip" aria-label={t.legendLabel}>

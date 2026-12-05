@@ -11,10 +11,16 @@ vi.mock("@/components/FontEnhancer", () => ({
 }));
 
 vi.mock("@/components/AskChatWidget", () => ({
-  AskChatWidget: () => <div data-testid="ask-widget" />,
+  AskChatWidget: ({ openOnMount }: { openOnMount?: boolean }) => (
+    <div data-testid="ask-widget" data-open-on-mount={String(Boolean(openOnMount))} />
+  ),
 }));
 
+const pathname = vi.hoisted(() => ({ current: "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => pathname.current }));
+
 afterEach(() => {
+  pathname.current = "/";
   vi.useRealTimers();
   vi.unstubAllGlobals();
   resetDeferUntilReadyForTests();
@@ -61,5 +67,52 @@ describe("LayoutEnhancers", () => {
 
     expect(await screen.findByTestId("font-enhancer")).toBeInTheDocument();
     expect(screen.getByTestId("ask-widget")).toBeInTheDocument();
+  });
+
+  it("shows a static launcher from the first render that links to /ask", () => {
+    vi.stubGlobal("requestIdleCallback", () => 5);
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    render(<LayoutEnhancers strings={askChatWidgetStrings(copy.es)} locale="es" />);
+    const launcher = screen.getByRole("link", { name: copy.es.askWidgetOpen });
+    expect(launcher).toHaveAttribute("href", "/es/ask");
+    expect(launcher).toHaveClass("ask-fab-launcher");
+    expect(screen.getByRole("complementary", { name: copy.es.askWidgetLauncher })).toContainElement(launcher);
+    expect(screen.queryByTestId("ask-widget")).not.toBeInTheDocument();
+  });
+
+  it("skips the static launcher on the full Ask page", () => {
+    pathname.current = "/es/ask";
+    vi.stubGlobal("requestIdleCallback", () => 6);
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    render(<LayoutEnhancers strings={askChatWidgetStrings(copy.es)} locale="es" />);
+    expect(screen.queryByRole("link", { name: copy.es.askWidgetOpen })).not.toBeInTheDocument();
+  });
+
+  it("a click on the static launcher mounts the widget open, without navigating", async () => {
+    vi.stubGlobal("requestIdleCallback", () => 7);
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    render(<LayoutEnhancers strings={askChatWidgetStrings(copy.en)} locale="en" />);
+    const launcher = screen.getByRole("link", { name: copy.en.askWidgetOpen });
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    await act(async () => {
+      launcher.dispatchEvent(click);
+    });
+    expect(click.defaultPrevented).toBe(true);
+    const widget = await screen.findByTestId("ask-widget");
+    expect(widget).toHaveAttribute("data-open-on-mount", "true");
+    expect(screen.queryByRole("link", { name: copy.en.askWidgetOpen })).not.toBeInTheDocument();
+  });
+
+  it("leaves modified clicks to the browser (open /ask in a new tab)", async () => {
+    vi.stubGlobal("requestIdleCallback", () => 8);
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    render(<LayoutEnhancers strings={askChatWidgetStrings(copy.en)} locale="en" />);
+    const launcher = screen.getByRole("link", { name: copy.en.askWidgetOpen });
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, metaKey: true });
+    launcher.addEventListener("click", (e) => e.preventDefault()); // keep jsdom from navigating
+    await act(async () => {
+      launcher.dispatchEvent(click);
+    });
+    expect(screen.queryByTestId("ask-widget")).not.toBeInTheDocument();
   });
 });
