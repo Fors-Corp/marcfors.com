@@ -4,6 +4,12 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.34.1 — 2026-12-05
+
+### Fixed
+
+- Language switcher flags keep their true colours under browser dark-mode tools (Dark Reader, Chrome Auto Dark Mode, Safari dark extensions). On the light theme those tools recoloured the inline SVG fills, so Spain showed pink and brown, the Union Jack pink, and Germany white. Flags now ship as `data:` SVG images (still zero requests) with `color-scheme: only light`, and a test pins every flag to its real hex colours.
+
 ## 0.34.0 — 2026-12-05
 
 ### Changed

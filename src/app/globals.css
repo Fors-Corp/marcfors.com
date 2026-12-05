@@ -289,6 +289,9 @@
   width: 18px;
   height: 18px;
   clip-path: circle(50%);
+  object-fit: cover;
+  /* National colours in every theme: opt out of browser auto-dark recolouring. */
+  color-scheme: only light;
 }
 .langs .lang-code,
 .chrome-menu-trigger .lang-code {
