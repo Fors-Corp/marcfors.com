@@ -13,6 +13,8 @@ export const GITHUB_URL = `https://github.com/${GITHUB_USER}`;
 export const GITHUB_ORG = "Fors-Corp";
 export const GITHUB_ORG_URL = `https://github.com/${GITHUB_ORG}`;
 export const SITE_REPO = `${GITHUB_ORG_URL}/marcfors.com`;
+/** Fors Corp company site; the footer lockup and the featured Fors Corp card link here. */
+export const FORS_CORP_URL = "https://forscorp.es";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/marc-fors";
 
 /**

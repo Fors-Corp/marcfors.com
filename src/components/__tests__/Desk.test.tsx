@@ -243,6 +243,29 @@ describe("Desk", () => {
     );
   });
 
+  it("shows the MF ligature logo in the brand link, its tick on the theme accent", () => {
+    renderDesk();
+    const brand = document.querySelector("header.top a.brand") as HTMLElement;
+    const mark = brand.querySelector("svg.brand-mark");
+    expect(mark).toHaveAttribute("aria-hidden", "true");
+    expect(mark).toHaveAttribute("viewBox", "0 0 112 60");
+    expect(mark?.querySelector('[fill="var(--brass)"]')).not.toBeNull();
+    expect(brand).toHaveTextContent("Marc Fors");
+  });
+
+  it("shows the Fors Corp horizontal lockup in the footer, linking forscorp.es", () => {
+    renderDesk("es");
+    const footer = screen.getByRole("contentinfo");
+    const fors = within(footer).getByRole("link", { name: "Fors Corp" });
+    expect(fors).toHaveAttribute("href", "https://forscorp.es");
+    expect(fors).toHaveAttribute("target", "_blank");
+    expect(fors).toHaveAttribute("rel", "noopener noreferrer");
+    const mark = fors.querySelector("svg.fors-lockup");
+    expect(mark).toHaveAttribute("aria-hidden", "true");
+    // The Fors Corp blue slash follows the theme accent, like the monogram on the card.
+    expect(mark?.querySelector('[fill="var(--brass)"]')).not.toBeNull();
+  });
+
   it("links the footer to the privacy notice", () => {
     renderDesk("it");
     const footer = screen.getByRole("contentinfo");

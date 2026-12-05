@@ -1,6 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Marc Fors">
-  <rect width="32" height="32" rx="8" fill="#10141c"/>
-  <circle cx="16" cy="16" r="10.5" fill="none" stroke="#d4b07a" stroke-width="1.6"/>
-  <path d="M16 4.5v4" stroke="#d4b07a" stroke-width="1.6" stroke-linecap="round"/>
-  <circle cx="16" cy="16" r="3.6" fill="#7dcf9a"/>
+  <rect width="32" height="32" rx="8" fill="#070b14"/>
+  <g transform="translate(4,9.6) scale(0.2143)">
+    <g transform="translate(12.8,0) skewX(-12)">
+      <polygon fill="#d9e2f2" points="0,60 0,0 12,0 30,22 48,0 60,0 60,60 48,60 48,22 30,44 12,22 12,60"/>
+      <g transform="translate(48,0) scale(0.484)">
+        <polygon fill="#d9e2f2" points="0,0 74,0 74,24 24,24 24,108 0,124"/>
+        <polygon fill="#d9e2f2" points="24,48 80,48 72,72 24,72"/>
+        <polygon fill="#4d7cff" points="82,0 104,0 96,24 82,24"/>
+      </g>
+    </g>
+  </g>
 </svg>
