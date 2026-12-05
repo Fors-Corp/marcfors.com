@@ -243,6 +243,16 @@ describe("Desk", () => {
     );
   });
 
+  it("shows the MF ligature logo in the brand link, its tick on the theme accent", () => {
+    renderDesk();
+    const brand = document.querySelector("header.top a.brand") as HTMLElement;
+    const mark = brand.querySelector("svg.brand-mark");
+    expect(mark).toHaveAttribute("aria-hidden", "true");
+    expect(mark).toHaveAttribute("viewBox", "0 0 112 60");
+    expect(mark?.querySelector('[fill="var(--brass)"]')).not.toBeNull();
+    expect(brand).toHaveTextContent("Marc Fors");
+  });
+
   it("shows the Fors Corp horizontal lockup in the footer, linking forscorp.es", () => {
     renderDesk("es");
     const footer = screen.getByRole("contentinfo");

@@ -189,9 +189,11 @@
   text-decoration: none;
   color: var(--paper);
 }
+/* MF ligature: ink in paper so the accent slash reads against it. */
 .brand-mark {
-  width: 22px;
-  height: 22px;
+  width: auto;
+  height: 18px;
+  color: var(--paper);
   display: block;
   flex: 0 0 auto;
 }
