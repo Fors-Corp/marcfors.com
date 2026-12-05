@@ -4,6 +4,8 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.33.0 — 2026-12-05
+
 ### Added
 
 - "Marc Fors" in the header (home, Ask, case studies) and the homepage hero heading is drawn in the Fors letterforms of the MF logo (`NameWordmark`, inline SVG paths, no web font). The name stays real text in a visually hidden span, so the h1, link names, search and copy-paste still read "Marc Fors".
