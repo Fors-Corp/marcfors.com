@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
+import { ForsLockup } from "@/components/ForsLockup";
 import { ForsMonogram } from "@/components/ForsMonogram";
 import { Emphasize } from "@/components/Emphasize";
 import { RoleLine } from "@/components/RoleLine";
@@ -21,7 +22,7 @@ import { ThemeSwitcherFallback } from "@/components/ThemeSwitcherFallback";
 import { TechnologyChips } from "@/components/TechnologyChips";
 import { linkLabel } from "@/lib/labels";
 import { githubStats } from "@/lib/githubStats";
-import { CV_FILENAME, CV_PATH, SITE_HOST, SITE_NAME, SITE_REPO } from "@/lib/site";
+import { CV_FILENAME, CV_PATH, FORS_CORP_URL, SITE_HOST, SITE_NAME, SITE_REPO } from "@/lib/site";
 import { SUPPORT_PATH } from "@/lib/support";
 import { DeskShell } from "@/components/DeskShell";
 import type { SignalStrings } from "@/components/SignalBoard";
@@ -468,6 +469,15 @@ export function Desk({
         </main>
 
         <footer>
+          <a
+            className="footer-fors"
+            href={FORS_CORP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Fors Corp"
+          >
+            <ForsLockup />
+          </a>
           <span>{t.footer}</span>
           {" · "}
           <Link href={withLocale(locale, "/cv")}>{t.cvTitle}</Link>

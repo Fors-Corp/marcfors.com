@@ -6,6 +6,7 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ### Added
 
+- The footer shows the Fors Corp horizontal logo (monogram + FORS + Corp), redrawn from the Fors Design System lockup with its blue slash in the theme accent, linking to forscorp.es. `FORS_CORP_URL` in `site.ts` holds the company URL for the footer and the featured card.
 - A documented design system: `docs/design-system.md` covers colour roles across the five themes, type, spacing, radius, elevation, motion and layering tokens, specs for every shared component (states, variants, accessibility), page patterns, and an audit with next steps. `DESIGN.md` links to it and its front matter now lists motion, elevation and z-index tokens; its button spec matches the code (pill, `10px 18px`).
 - Motion (`--dur-*`, `--ease-*`), elevation (`--elev-*`) and a complete z-index ladder (`--z-backdrop` … `--z-fab`) in `scales.css`.
 - A public style guide on GitHub Pages (fors-corp.github.io/marcfors.com): live colour, type, radius, spacing and motion specimens and the real buttons, card, badges and chips, drawn with the site's own CSS for every theme, plus the design-system doc. `npm run ds:site` builds it; `design-system-pages.yml` deploys it from `main`.

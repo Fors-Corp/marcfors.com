@@ -243,6 +243,19 @@ describe("Desk", () => {
     );
   });
 
+  it("shows the Fors Corp horizontal lockup in the footer, linking forscorp.es", () => {
+    renderDesk("es");
+    const footer = screen.getByRole("contentinfo");
+    const fors = within(footer).getByRole("link", { name: "Fors Corp" });
+    expect(fors).toHaveAttribute("href", "https://forscorp.es");
+    expect(fors).toHaveAttribute("target", "_blank");
+    expect(fors).toHaveAttribute("rel", "noopener noreferrer");
+    const mark = fors.querySelector("svg.fors-lockup");
+    expect(mark).toHaveAttribute("aria-hidden", "true");
+    // The Fors Corp blue slash follows the theme accent, like the monogram on the card.
+    expect(mark?.querySelector('[fill="var(--brass)"]')).not.toBeNull();
+  });
+
   it("links the footer to the privacy notice", () => {
     renderDesk("it");
     const footer = screen.getByRole("contentinfo");

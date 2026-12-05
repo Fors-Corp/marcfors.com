@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/locale";
+import { FORS_CORP_URL } from "@/lib/site";
 
 export type Project = {
   name: string;
@@ -27,7 +28,7 @@ export const featured: Project[] = [
       fr: "Nous construisons une technologie intelligente, accessible et sûre. De l’IA et des actifs numériques à la cyberdéfense, Fors Corp construit pour toujours. forscorp.es est le site de l’entreprise : un contrôle d’une minute note une boutique en ligne publique sur l’accessibilité (WCAG 2.2 AA) et la vitesse. Un rapport en langage clair, et les corrections d’un ensemble de constats convenu, sont des étapes distinctes.",
     },
     stack: ["Next.js 16", "React 19", "TypeScript"],
-    live: "https://forscorp.es",
+    live: FORS_CORP_URL,
     caseStudy: "fors-corp",
     private: true,
     spotlight: true,

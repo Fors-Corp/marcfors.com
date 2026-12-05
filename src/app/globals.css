@@ -1225,6 +1225,23 @@ footer a {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
+/* Fors Corp horizontal lockup above the footer line: letterforms in the dim
+   paper colour, the slash in the theme accent (see ForsLockup). */
+.footer-fors {
+  display: block;
+  width: max-content;
+  margin-bottom: var(--s-3);
+  color: var(--paper-dim);
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+.footer-fors:hover {
+  color: var(--paper);
+}
+.footer-fors .fors-lockup {
+  display: block;
+  height: var(--s-6);
+  width: auto;
+}
 
 .stage {
   display: grid;
