@@ -83,6 +83,14 @@ describe("locale copy", () => {
     }
   });
 
+  it("names the software engineering trade and Barcelona in the visible hero lede", () => {
+    const trade = /software engineer|ingeniero de software|enginyer de software|ingegnere software|engenheiro de software|Softwareingenieur|ingénieur logiciel/;
+    for (const locale of LOCALES) {
+      expect(copy[locale].lede, locale).toMatch(trade);
+      expect(copy[locale].lede, locale).toMatch(/Barcel+on/);
+    }
+  });
+
   it("makes recruiter and custom-work paths obvious", () => {
     expect(copy.en.kicker).toMatch(/open to partnerships/i);
     expect(copy.en.roles[0]).toMatch(/CEO & CTO at Fors Corp/);

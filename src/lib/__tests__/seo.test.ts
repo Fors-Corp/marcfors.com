@@ -3,6 +3,7 @@ import { caseStudyBySlug, listCaseStudySlugs } from "@/data/caseStudies";
 import { copy } from "@/data/copy";
 import { LOCALES, localeUrl } from "@/lib/locale";
 import {
+  BARCELONA,
   caseStudyJsonLd,
   CRAWL_ROBOTS,
   cvPageJsonLd,
@@ -18,7 +19,7 @@ import {
   siteJsonLd,
   WEBSITE_ID,
 } from "@/lib/seo";
-import { CV_PATH, GITHUB_URL, LINKEDIN_URL, PRIVACY_UPDATED, RELEASE_DATE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { CV_PATH, FORS_CORP_URL, GITHUB_URL, LINKEDIN_URL, PRIVACY_UPDATED, RELEASE_DATE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 type Node = Record<string, unknown>;
 const nodeOf = (graph: { "@graph": Node[] }, type: string) => graph["@graph"].find((n) => n["@type"] === type);
@@ -28,7 +29,12 @@ describe("home metadata copy", () => {
     const { metaTitle, metaDescription } = copy[locale];
     expect(metaTitle.startsWith(SITE_NAME)).toBe(true);
     expect(metaTitle.length).toBeLessThanOrEqual(65);
-    expect(metaTitle).toMatch(/LLM/);
+    // The searches it has to win: "software engineer Barcelona", "AI engineer".
+    expect(metaTitle).toMatch(/Barcel+on/);
+    expect(metaTitle).toMatch(/software|Software|logiciel/);
+    expect(metaTitle).toMatch(/\b(AI|IA|KI)\b/);
+    expect(metaDescription).toMatch(/Barcel+on/);
+    expect(metaDescription).toMatch(/software|Software|logiciel/);
     expect(metaDescription.length).toBeLessThanOrEqual(185);
     for (const term of [SITE_NAME, "LLM", "Claude Code", "MCP"]) expect(metaDescription).toContain(term);
   });
@@ -59,6 +65,14 @@ describe("site JSON-LD graph", () => {
     expect(OCCUPATIONS[0]).toBe("Artificial Intelligence Engineer");
     expect(OCCUPATIONS).toContain("AI Software Engineer");
     expect(OCCUPATIONS).toContain("LLM Engineer");
+    expect(OCCUPATIONS).toContain("Software Engineer");
+    for (const occupation of person.hasOccupation as Node[]) {
+      expect(occupation.occupationLocation).toEqual(BARCELONA);
+    }
+    expect(BARCELONA.sameAs).toBe("https://www.wikidata.org/wiki/Q1492");
+    expect(person.address).toMatchObject({ addressLocality: "Barcelona", addressCountry: "ES" });
+    expect(person.workLocation).toEqual(BARCELONA);
+    expect(person.worksFor).toMatchObject({ name: "Fors Corp", url: FORS_CORP_URL });
     expect(person.description).toBe(copy.en.metaDescription);
     expect(person.knowsAbout).toEqual([...KNOWS_ABOUT]);
     expect(KNOWS_ABOUT).toContain("Claude Code");

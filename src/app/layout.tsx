@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     "CTO",
     "Fors Corp",
     "Artificial Intelligence engineer",
+    "Software engineer",
     "AI software engineer",
     "LLM engineer",
     "LLM agents",
@@ -33,6 +34,10 @@ export const metadata: Metadata = {
     "TypeScript",
     "Go",
     "Barcelona",
+    "software engineer Barcelona",
+    "AI engineer Barcelona",
+    "ingeniero de software Barcelona",
+    "enginyer de software Barcelona",
   ],
   robots: CRAWL_ROBOTS,
   // Webmaster ownership tokens. Set in Vercel; undefined simply omits the tag.
