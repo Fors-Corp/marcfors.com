@@ -35,6 +35,37 @@ export function answerLanguageInstruction(locale: Locale = DEFAULT_LOCALE): stri
   return `Answer in ${language}. The language of the question does not change the reply language. Cite each corpus source path exactly as written in the context (English filenames). If the context does not support an answer, reply with exactly this English sentence and nothing else:\n${REFUSAL}`;
 }
 
+/** Characters that can extend a corpus path (`work/about.md`, `my-about.md`). */
+const PATH_CHAR = /[\p{L}\p{N}_./\\-]/u;
+const PATH_ALNUM = /[\p{L}\p{N}]/u;
+
+/**
+ * True when `sourcePath` appears as its own token.
+ * `about.md` does not count inside `work/about.md`, `about.mdx`, or `my-about.md`.
+ * A trailing sentence period still counts. Aligned with embedded-rag
+ * `mentionsSourcePath` for file paths (this corpus has no `url:` or spaced names).
+ */
+function mentionsSourcePath(answer: string, sourcePath: string): boolean {
+  if (!sourcePath) return false;
+  let from = 0;
+  while (from < answer.length) {
+    const index = answer.indexOf(sourcePath, from);
+    if (index < 0) return false;
+    const before = index > 0 ? answer.charAt(index - 1) : "";
+    const afterIndex = index + sourcePath.length;
+    const after = afterIndex < answer.length ? answer.charAt(afterIndex) : "";
+    const beforeContinues = before !== "" && PATH_CHAR.test(before);
+    let afterContinues = after !== "" && PATH_CHAR.test(after);
+    if (after === ".") {
+      const next = answer.charAt(afterIndex + 1);
+      afterContinues = next !== "" && PATH_ALNUM.test(next);
+    }
+    if (!beforeContinues && !afterContinues) return true;
+    from = index + 1;
+  }
+  return false;
+}
+
 /**
  * Fail-closed citations (aligned with Fors-Corp/embedded-rag askLoop):
  * only paths that appear in the answer — never fall back to every retrieved row.
@@ -42,12 +73,27 @@ export function answerLanguageInstruction(locale: Locale = DEFAULT_LOCALE): stri
 export function citationsForAnswer(answer: string, rows: ChunkRow[]): Citation[] {
   if (answer === REFUSAL) return [];
   return rows
-    .filter((row) => answer.includes(row.source_path))
+    .filter((row) => mentionsSourcePath(answer, row.source_path))
     .map((row) => ({
       source_path: row.source_path,
       chunk_index: row.chunk_index,
       distance: row.distance,
     }));
+}
+
+/**
+ * An answer that names no retrieved source becomes the fixed abstain.
+ * Empty citations are not attached to ungrounded prose.
+ */
+export function groundedAsk(
+  answer: string,
+  rows: ChunkRow[],
+): { answer: string; citations: Citation[] } {
+  const citations = citationsForAnswer(answer, rows);
+  if (citations.length === 0) {
+    return { answer: REFUSAL, citations: [] };
+  }
+  return { answer, citations };
 }
 
 export async function askClaude(
@@ -139,7 +185,8 @@ export async function runAsk(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<AskResult> {
   const rows = await retrieve(question);
-  // citationsForAnswer treats only the exact English REFUSAL as abstain.
+  // No retrieved rows, and a model reply that names none of them, both
+  // become the exact English REFUSAL (groundedAsk).
   if (rows.length === 0) {
     return {
       answer: REFUSAL,
@@ -153,9 +200,10 @@ export async function runAsk(
     .map((row) => `[source_path: ${row.source_path}]\n${row.content}`)
     .join("\n\n");
   const answer = await askClaude(apiKey, question, context, locale);
+  const grounded = groundedAsk(answer, rows);
   return {
-    answer,
-    citations: citationsForAnswer(answer, rows),
+    answer: grounded.answer,
+    citations: grounded.citations,
     embedding_model: EMBEDDING_MODEL_ID,
     chat_model: CHAT_MODEL,
     run_id: null,

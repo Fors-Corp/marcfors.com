@@ -32,6 +32,12 @@ Chunking stays **800 / 120**. Embedding stays `local/Xenova/all-MiniLM-L6-v2` (3
 4. One chunk has to cover the question on its own. Short tokens match whole words (`AI` does not match `email`).
 5. If uncovered → accent-folded lexical ILIKE (`dónde` and `donde` meet), ranked by token overlap, then RRF with the in-gate vector hits. Hits outside `MAX_DISTANCE` stay out.
 
+## Citations and abstain
+
+A citation is a retrieved `source_path` that appears in the answer as its own token. A trailing sentence period still counts. A shorter path does not count when it only sits inside a longer one (`about.md` inside `work/about.md`, `about.mdx`, or `my-about.md`), and a path the model invents that was not retrieved does not count.
+
+If the answer names none of the retrieved paths, Ask replaces it with the fixed English sentence `The answer is not in the documents.` and returns no citations. The same sentence is returned when retrieve finds nothing. It stays English in every locale so the abstain check can match it exactly.
+
 ## Chat model budget
 
 Ask defaults to `claude-sonnet-5-5`. That model’s adaptive thinking counts toward `max_tokens`. Portfolio Ask sends `thinking: { type: "between_tools" }`, `output_config.effort: "low"`, and `ASK_MAX_TOKENS` (default 8192) so grounded answers finish; a `stop_reason: "max_tokens"` response is treated as an error rather than shown clipped above the citations rule.
