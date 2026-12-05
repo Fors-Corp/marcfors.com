@@ -3,6 +3,7 @@ import { linkLabel } from "@/lib/labels";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BrandMark } from "@/components/BrandMark";
+import { NameWordmark } from "@/components/NameWordmark";
 import { ButtonArrow } from "@/components/ButtonArrow";
 import { JsonLd } from "@/components/JsonLd";
 import { TechnologyChips } from "@/components/TechnologyChips";
@@ -78,7 +79,7 @@ export default async function CaseStudyPage({
       <header className="top">
         <Link className="brand" href={withLocale(locale, "/")} prefetch={false}>
           <BrandMark />
-          {SITE_NAME}
+          <NameWordmark />
         </Link>
         <Link className="back-link" href={withLocale(locale, "/")} prefetch={false}>
           <ButtonArrow />

@@ -4,8 +4,11 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.33.0 — 2026-12-05
+
 ### Added
 
+- "Marc Fors" in the header (home, Ask, case studies) and the homepage hero heading is drawn in the Fors letterforms of the MF logo (`NameWordmark`, inline SVG paths, no web font). The name stays real text in a visually hidden span, so the h1, link names, search and copy-paste still read "Marc Fors".
 - A new site logo, the "MF ligature": an M and the Fors Corp monogram F share one stem on the Fors lockup slant, with the Fors blue slash in the theme accent. It replaces the node-triangle mark beside the name in the header (home, Ask and case-study pages), the favicon (`icon.svg`, `favicon.ico`) and adds an Apple touch icon (`apple-icon.png`).
 - The footer shows the Fors Corp horizontal logo (monogram + FORS + Corp), redrawn from the Fors Design System lockup with its blue slash in the theme accent, linking to forscorp.es. `FORS_CORP_URL` in `site.ts` holds the company URL for the footer and the featured card.
 - A documented design system: `docs/design-system.md` covers colour roles across the five themes, type, spacing, radius, elevation, motion and layering tokens, specs for every shared component (states, variants, accessibility), page patterns, and an audit with next steps. `DESIGN.md` links to it and its front matter now lists motion, elevation and z-index tokens; its button spec matches the code (pill, `10px 18px`).
