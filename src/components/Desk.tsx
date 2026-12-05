@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
+import { NameWordmark } from "@/components/NameWordmark";
 import { ForsLockup } from "@/components/ForsLockup";
 import { ForsMonogram } from "@/components/ForsMonogram";
 import { Emphasize } from "@/components/Emphasize";
@@ -22,7 +23,7 @@ import { ThemeSwitcherFallback } from "@/components/ThemeSwitcherFallback";
 import { TechnologyChips } from "@/components/TechnologyChips";
 import { linkLabel } from "@/lib/labels";
 import { githubStats } from "@/lib/githubStats";
-import { CV_FILENAME, CV_PATH, FORS_CORP_URL, SITE_HOST, SITE_NAME, SITE_REPO } from "@/lib/site";
+import { CV_FILENAME, CV_PATH, FORS_CORP_URL, SITE_HOST, SITE_REPO } from "@/lib/site";
 import { SUPPORT_PATH } from "@/lib/support";
 import { DeskShell } from "@/components/DeskShell";
 import type { SignalStrings } from "@/components/SignalBoard";
@@ -206,7 +207,7 @@ export function Desk({
         <header className="top">
           <a className="brand" href="#intro">
             <BrandMark />
-            {SITE_NAME}
+            <NameWordmark />
           </a>
           <nav className="nav" aria-label={t.navLabel}>
             <a href="#projects">{t.projectsTitle}</a>
@@ -249,7 +250,9 @@ export function Desk({
             <div className="atlas-hero-intro">
               <p className="atlas-pending">{t.pendingRibbon}</p>
               <div className="atlas-hero-title">
-                <h1>{SITE_NAME}</h1>
+                <h1 className="hero-name">
+                  <NameWordmark className="name-wordmark name-wordmark-hero" />
+                </h1>
                 <RoleLine roles={t.roles} />
                 <p className="seeking">{t.seeking}</p>
                 <p className="tagline">{t.tagline}</p>

@@ -251,6 +251,14 @@ describe("Desk", () => {
     expect(mark).toHaveAttribute("viewBox", "0 0 112 60");
     expect(mark?.querySelector('[fill="var(--brass)"]')).not.toBeNull();
     expect(brand).toHaveTextContent("Marc Fors");
+    expect(brand.querySelector("svg.name-wordmark")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("draws the hero name in the Fors letterforms but keeps it as the h1's text", () => {
+    renderDesk();
+    const h1 = screen.getByRole("heading", { level: 1, name: "Marc Fors" });
+    expect(h1.querySelector("svg.name-wordmark-hero")).toHaveAttribute("aria-hidden", "true");
+    expect(h1.querySelector(".sr-only")).toHaveTextContent("Marc Fors");
   });
 
   it("shows the Fors Corp horizontal lockup in the footer, linking forscorp.es", () => {

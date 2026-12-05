@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BrandMark } from "@/components/BrandMark";
+import { NameWordmark } from "@/components/NameWordmark";
 import { PortfolioAsk } from "@/components/PortfolioAsk";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
@@ -42,7 +43,7 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
       <header className="top">
         <Link className="brand" href={withLocale(locale, "/")}>
           <BrandMark />
-          {SITE_NAME}
+          <NameWordmark />
         </Link>
         <nav className="nav" aria-label={t.navLabel}>
           <Link href={withLocale(locale, "/")}>{t.homeCta}</Link>
