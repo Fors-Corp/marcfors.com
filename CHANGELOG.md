@@ -4,6 +4,15 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.34.0 — 2026-12-05
+
+### Changed
+
+- Search titles and descriptions target "software engineer Barcelona" and "AI engineer" in every locale (for example "Marc Fors — Software & AI Engineer in Barcelona · Fors Corp", "Ingeniero de software e IA en Barcelona", "Enginyer de software i IA a Barcelona"). The two current roles stay separate in the description: Artificial Intelligence engineer, and CEO & CTO at Fors Corp.
+- The hero lede names the trade and the city in visible text: seven-plus years as a software engineer in enterprise web, Fors Corp based in Barcelona.
+- `Person` JSON-LD: adds the "Software Engineer" occupation, `homeLocation` / `workLocation` Barcelona (disambiguated with its Wikidata id), `addressRegion` Catalonia, and points `worksFor` at forscorp.es with the GitHub org as `sameAs`.
+- Root `keywords` add the Barcelona search phrasings in English, Spanish and Catalan.
+
 ## 0.33.0 — 2026-12-05
 
 ### Added

@@ -7,6 +7,7 @@ import { OG_SIZE, OG_TYPE } from "@/lib/og";
 import {
   CV_PATH,
   DEV_EMAIL,
+  FORS_CORP_URL,
   GITHUB_ORG_URL,
   GITHUB_URL,
   LINKEDIN_URL,
@@ -42,13 +43,15 @@ export const PORTRAIT_URL = `${SITE_URL}/opengraph-image`;
 export const JOB_TITLES = ["CEO & CTO", "Artificial Intelligence Engineer"] as const;
 
 /**
- * Search phrasings for the engineering work.
+ * Search phrasings for the engineering work. "Software Engineer" is the title
+ * held at CREALOGIX and the trade behind seven-plus years of enterprise web.
  * "AI Software Engineer" is the LinkedIn headline alias only — the site title is
  * "Artificial Intelligence engineer".
  */
 export const OCCUPATIONS = [
   "Artificial Intelligence Engineer",
   "AI Software Engineer",
+  "Software Engineer",
   "LLM Engineer",
   "AI Agent Engineer",
 ] as const;
@@ -141,7 +144,12 @@ export const KNOWS_ABOUT = [
 const ALUMNI_OF = ["Universitat Oberta de Catalunya", "Institut Joan d’Àustria", "Institut Escola del Treball"] as const;
 const KNOWS_LANGUAGE = ["es", "ca", "en", "it"] as const;
 
-const BARCELONA = { "@type": "City", name: "Barcelona" } as const;
+/** Wikidata id disambiguates the city (Barcelona, Spain, not Barcelona, Venezuela). */
+export const BARCELONA = {
+  "@type": "City",
+  name: "Barcelona",
+  sameAs: "https://www.wikidata.org/wiki/Q1492",
+} as const;
 
 function socialImage(locale: Locale) {
   return {
@@ -171,8 +179,15 @@ function person() {
     description: copy.en.metaDescription,
     jobTitle: [...JOB_TITLES],
     hasOccupation: OCCUPATIONS.map((name) => ({ "@type": "Occupation", name, occupationLocation: BARCELONA })),
-    worksFor: { "@type": "Organization", name: "Fors Corp", url: GITHUB_ORG_URL },
-    address: { "@type": "PostalAddress", addressLocality: "Barcelona", addressCountry: "ES" },
+    worksFor: { "@type": "Organization", name: "Fors Corp", url: FORS_CORP_URL, sameAs: [GITHUB_ORG_URL] },
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Barcelona",
+      addressRegion: "Catalonia",
+      addressCountry: "ES",
+    },
+    homeLocation: BARCELONA,
+    workLocation: BARCELONA,
     sameAs: [GITHUB_URL, GITHUB_ORG_URL, LINKEDIN_URL],
     knowsAbout: [...KNOWS_ABOUT],
     knowsLanguage: [...KNOWS_LANGUAGE],
