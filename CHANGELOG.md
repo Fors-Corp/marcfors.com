@@ -4,6 +4,21 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.36.0 — 2026-12-27
+
+### Added
+
+- Fors Torrent (C++20, Qt 6) and Fors Plotter Serie (Electron, TypeScript) as selected work, with case studies in every locale and entries in the Ask corpus.
+
+### Changed
+
+- The CV is rewritten on two pages. CEO & CTO and Artificial Intelligence Engineer are separate roles, Kevin AI and the two new projects are listed, Wordkeep teaches eight languages, and German (beginner) matches the site. `cv:update` now refuses a CV that blends the two roles.
+- GitHub activity numbers are refreshed.
+
+### Removed
+
+- SpotiApp, Media Downloader, GH Dashboard and Business Manager leave selected work and the Ask corpus. The CV drops the Fors Design System entry, the 2015 to 2017 course and minor tools.
+
 ## 0.35.0 — 2026-12-27
 
 ### Added

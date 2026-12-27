@@ -1,0 +1,27 @@
+---
+project: "Fors Torrent"
+stack:
+  - "C++20"
+  - "Qt 6"
+  - "libtorrent"
+  - "CMake"
+repo: "https://github.com/marcfs31/torrent"
+order: 8
+description: "Un gestore di download torrent per macOS, Windows e Linux, in C++20 con Qt 6 e libtorrent. Un'app desktop e una riga di comando gestiscono gli stessi download attraverso un unico servizio in background. Realizzato con Claude Opus 5.6. Codice pubblico."
+---
+
+## Problema
+
+La maggior parte dei client torrent lega il download a una finestra: se la chiudi, o lavori via SSH, serve un altro programma con un proprio elenco. Volevo un solo insieme di download gestibile sia da un'app desktop sia dal terminale, su tre sistemi operativi. Era anche una prova di quanto lontano un agente di IA possa portare un progetto nativo in C++ quando i controlli sono severi.
+
+## Approccio
+
+Un servizio in background, `torrent-service`, possiede tutti i download. L'app desktop e il comando `torrent` sono suoi client. Comunicano in JSON, un messaggio per riga, tramite un socket locale su macOS e Linux e una named pipe su Windows. Può connettersi solo l'utente che esegue il servizio, che non apre alcuna porta di rete per il controllo. Una sola cartella del codice usa libtorrent.
+
+L'app gestisce link magnet, file `.torrent` e link web, scelta dei file, coda, limiti di velocità e di condivisione, un programma settimanale e una cartella osservata. È in inglese, spagnolo e catalano, e un test trova le traduzioni mancanti. La riga di comando si completa con il tasto Tab in bash, zsh, fish e PowerShell.
+
+Claude Opus 5.6 ha scritto il codice sotto la mia direzione. Ogni modifica passa da GitHub Actions su Linux, Windows ed entrambi i tipi di Mac: 121 casi di test, clang-format, clang-tidy e controlli sui pacchetti finiti. I test usano solo peer sullo stesso computer.
+
+## Risultato
+
+Versione 0.12.1, con circa 12.000 righe di C++ e pacchetti per i tre sistemi: firmati e autenticati da Apple per macOS, un installer per Windows e `.deb`, `.rpm` e AppImage per Linux. È una versione iniziale e l'installer per Windows non è ancora firmato. Il codice è pubblico da leggere, ma non è open source: per riutilizzarlo serve un permesso.

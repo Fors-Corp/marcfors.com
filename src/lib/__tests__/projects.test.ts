@@ -52,6 +52,41 @@ describe("featured work", () => {
     }
   });
 
+  it("features Fors Torrent and Fors Plotter Serie by the languages they are written in", () => {
+    const torrent = featured.find((item) => item.name === "Fors Torrent");
+    expect(torrent).toMatchObject({
+      stack: ["C++20", "Qt 6", "libtorrent", "CMake"],
+      repo: "https://github.com/marcfs31/torrent",
+      caseStudy: "fors-torrent",
+      spotlight: true,
+    });
+    const plotter = featured.find((item) => item.name === "Fors Plotter Serie");
+    expect(plotter).toMatchObject({
+      stack: ["Electron", "React", "TypeScript", "uPlot", "Arduino"],
+      repo: "https://github.com/marcfs31/fors-plotter-serie",
+      caseStudy: "fors-plotter-serie",
+      spotlight: true,
+    });
+    for (const item of [torrent!, plotter!]) {
+      expect(item.private).toBeUndefined();
+      for (const blurb of Object.values(item.blurb)) {
+        expect(blurb).toContain("Claude Opus 5.6");
+        // Both licences reserve all rights: readable source, not open source.
+        expect(blurb).not.toMatch(/open source|código abierto|codi obert|código aberto/i);
+      }
+    }
+  });
+
+  it("leaves out early and minor work, and keeps it out of the repo feed", () => {
+    const names = featured.map((item) => item.name);
+    for (const name of ["SpotiApp", "Media Downloader", "GH Dashboard", "Business Manager"]) {
+      expect(names).not.toContain(name);
+    }
+    for (const name of ["SpotiApp", "media-downloader", "gh-dashboard", "business-management-system"]) {
+      expect(skipRepos.has(name)).toBe(true);
+    }
+  });
+
   it("features Finance Dashboard second, with its embedded-rag Ask chat and no private source link", () => {
     const finance = featured[1];
     expect(finance).toMatchObject({

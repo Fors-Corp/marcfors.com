@@ -17,6 +17,8 @@ describe("case studies", () => {
       "francesc-cescju",
       "fors-corp",
       "ferretodo-lepant",
+      "fors-torrent",
+      "fors-plotter-serie",
       "iterm-studio",
       "lmaas",
       "forsight",
@@ -108,6 +110,26 @@ describe("case studies", () => {
         expect(body, `${locale}: ${fact}`).toMatch(new RegExp(fact));
       }
       expect(body).not.toMatch(/@gmail\.com|mailto:|tel:/i);
+    }
+  });
+
+  it("documents Fors Torrent and Fors Plotter Serie with their source, agent and limits, in every locale", () => {
+    const facts = {
+      "fors-torrent": ["torrent-service", "libtorrent", "0.12.1", "121", "AppImage", "clang-tidy"],
+      "fors-plotter-serie": ["Arduino IDE 2", "Electron", "React", "TypeScript", "64", "CSV", "Playwright", "0.3.0"],
+    };
+    const repos = { "fors-torrent": "torrent", "fors-plotter-serie": "fors-plotter-serie" };
+    for (const slug of ["fors-torrent", "fors-plotter-serie"] as const) {
+      for (const locale of LOCALES) {
+        const study = caseStudyBySlug(slug, locale);
+        expect(study?.repo).toBe(`https://github.com/marcfs31/${repos[slug]}`);
+        expect(study?.live).toBeUndefined();
+        const body = caseStudyBody(slug, locale)!;
+        for (const fact of ["Claude Opus 5.6", ...facts[slug]]) {
+          expect(body, `${slug}/${locale}: ${fact}`).toContain(fact);
+        }
+        expect(body).not.toMatch(/@gmail\.com|mailto:|tel:/i);
+      }
     }
   });
 

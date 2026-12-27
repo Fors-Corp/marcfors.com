@@ -795,9 +795,6 @@ h2, h3 {
   margin: 0 0 var(--s-2);
   color: var(--paper);
 }
-.rest-work {
-  margin-top: 28px;
-}
 
 .skill-groups {
   display: grid;

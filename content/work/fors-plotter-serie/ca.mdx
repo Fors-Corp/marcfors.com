@@ -1,0 +1,28 @@
+---
+project: "Fors Plotter Serie"
+stack:
+  - "Electron"
+  - "React"
+  - "TypeScript"
+  - "uPlot"
+  - "Arduino"
+repo: "https://github.com/marcfs31/fors-plotter-serie"
+order: 9
+description: "Un plotter en directe per a Arduino i altres plaques que escriuen en un port sèrie, com a app d'escriptori i com a extensió d'Arduino IDE 2. Llegeix la mateixa sortida que el Serial Plotter d'Arduino, així que els sketches funcionen sense canvis. Fet amb Claude Opus 5.6. Codi públic."
+---
+
+## Problema
+
+El Serial Plotter d'Arduino IDE 2 mostra 8 senyals i 50 mostres. No permet ampliar, desar el que has vist ni comparar dues plaques. Volia un plotter que llegís la mateixa sortida, per no haver de canviar cap sketch, i que conservés les dades.
+
+## Enfocament
+
+L'app està feta amb Electron, React i TypeScript, i l'anàlisi, l'emmagatzematge i la lògica de la vista són en un nucli sense codi d'interfície. Dibuixa fins a 64 senyals i conserva fins a 1.000.000 de mostres, amb zoom, escala fixa, un panell per senyal i mínim, mitjana i màxim. Llegeix diverses plaques o una font de xarxa alhora, afegeix senyals calculats com una mitjana mòbil i desa i reobre enregistraments en CSV.
+
+Compartir el port va ser la part difícil. A macOS i Linux l'app no el bloqueja mai: més o menys un cop per segon comprova si un altre programa, com una càrrega d'Arduino, l'ha obert, s'aparta i es torna a connectar. Windows cedeix el port a un sol programa alhora, així que l'extensió el deixa anar quan l'IDE acaba de compilar i es reconnecta després de la càrrega.
+
+Claude Opus 5.6 va escriure el codi sota la meva direcció. Les proves unitàries cobreixen el nucli i Playwright fa anar l'app real amb plaques simulades.
+
+## Resultat
+
+La versió 0.3.0 té compilacions per a macOS, Windows i Linux, a més de l'extensió de l'IDE, en anglès, castellà i català. No estan signades amb un certificat de pagament, així que la primera arrencada mostra un avís. El codi és públic per llegir-lo, però no és codi obert: reutilitzar-lo requereix permís.

@@ -214,12 +214,14 @@ describe("Desk", () => {
     }
   });
 
-  it("keeps the private tag on archived rest-of-work rows", () => {
+  it("lists every project as a card, with no leftover rows below them", () => {
     const { container } = renderDesk();
-    const row = [...container.querySelectorAll<HTMLElement>(".rest-work .repo-row")].find((el) =>
-      el.textContent?.includes("GH Dashboard"),
-    );
-    expect(row?.querySelector(".badge.private")).toHaveTextContent(copy.en.private);
+    expect(featured.every((project) => project.spotlight)).toBe(true);
+    expect(container.querySelector("#projects .repo-row")).toBeNull();
+    const source = within(container.querySelector("#projects") as HTMLElement).getByRole("link", {
+      name: /source code for fors torrent/i,
+    });
+    expect(source).toHaveAttribute("href", "https://github.com/marcfs31/torrent");
   });
 
   it("renders every section, all visible on load — no accordion", () => {

@@ -35,6 +35,20 @@ Repo: https://github.com/marcfs31/kevin-ai
 Public source.
 Case study: /work/kevin-ai
 
+## Fors Torrent
+A torrent download manager for macOS, Windows and Linux, in C++20 with Qt 6 and libtorrent. A desktop app and a command line manage the same downloads through one background service. Built with Claude Opus 5.6. Public source.
+Stack: C++20, Qt 6, libtorrent, CMake.
+Repo: https://github.com/marcfs31/torrent
+Public source.
+Case study: /work/fors-torrent
+
+## Fors Plotter Serie
+A live plotter for Arduino and other boards that print to a serial port, as a desktop app and as an Arduino IDE 2 extension. It reads the same output as the Arduino Serial Plotter, so sketches work unchanged. Built with Claude Opus 5.6. Public source.
+Stack: Electron, React, TypeScript, uPlot, Arduino.
+Repo: https://github.com/marcfs31/fors-plotter-serie
+Public source.
+Case study: /work/fors-plotter-serie
+
 ## Fors Photography
 Marc’s print shop on forsphoto.com: 18 signed fine-art prints in four collections, from the Pacific coast, the desert Southwest and Europe, printed to order in four sizes. Six languages, Stripe-hosted checkout, no database, accounts or analytics.
 Stack: Next.js 16, React 19, Tailwind CSS, Stripe.
@@ -89,16 +103,6 @@ Live: https://fors-corp.github.io/iterm-studio/
 Repo: https://github.com/Fors-Corp/iterm-studio
 Case study: /work/iterm-studio
 
-## Media Downloader
-Browser extension plus native host. Downloads media you can already view, via yt-dlp. No DRM circumvention.
-Stack: Python, TypeScript.
-Repo: https://github.com/Fors-Corp/media-downloader
-
-## SpotiApp
-Angular app on the Spotify API. Early public front-end work.
-Stack: Angular, TypeScript.
-Repo: https://github.com/marcfs31/SpotiApp
-
 ## LMaaS
 Self-hosted model service on Apple Silicon: serves local language models over an OpenAI-compatible API, so Marc's own apps call inference without a cloud provider, and trains, serves and retrains ML models behind SemVer releases. Go API, React console.
 Stack: Go, React, TypeScript.
@@ -118,18 +122,6 @@ Stack: React, TypeScript, Radix UI.
 Live: https://fors-corp.github.io/fors-design-system/
 Repo: https://github.com/Fors-Corp/fors-design-system
 Case study: /work/fors-design-system
-
-## GH Dashboard
-Dashboard for viewing and managing Marc's GitHub repositories: visibility, archival and lifecycle actions from one screen instead of the GitHub UI.
-Stack: Next.js, TypeScript.
-Live: https://gh-dashboard-kappa.vercel.app
-Private source.
-
-## Business Manager
-Configurable business management platform: sales, stock, users and cash register for a small business, now being rebuilt on the Fors design system.
-Stack: Next.js, TypeScript.
-Live: https://business-management-system-omega-sepia.vercel.app
-Private source.
 
 ## MeditateIt
 Generative meditation soundscapes built live in the browser from noise, tones, beats and nature layers. An installable offline PWA in five languages and five themes; no accounts, no trackers, no audio files.

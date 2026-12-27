@@ -162,9 +162,11 @@ describe("published-asset scanner", () => {
 
   it("recovers text from inside the shipped PDF’s compressed streams", () => {
     // Proves the scan reads stream contents, not just the raw bytes: this
-    // string exists nowhere in the file until a stream is decoded.
+    // string exists nowhere in the file until a stream is decoded. (The mailbox
+    // is also a link target, which a PDF stores in the clear.)
     const raw = readFileSync(cvFile, "latin1");
-    expect(raw).not.toContain(DEV_EMAIL);
+    expect(raw).not.toContain("Dynatrace");
+    expect(pdfText(cvFile)).toContain("Dynatrace");
     expect(pdfText(cvFile)).toContain(DEV_EMAIL);
   });
 });
