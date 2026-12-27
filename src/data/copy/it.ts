@@ -75,7 +75,7 @@ export const ui: UiCopy = {
   printHint: "Usa la finestra di stampa per salvare un PDF.",
   cvCta: "Scarica il CV",
   cvTitle: "Curriculum vitae",
-  cvLede: "Il CV di una pagina, in PDF. Leggilo qui o portane una copia.",
+  cvLede: "Il CV di due pagine, in PDF. Leggilo qui o portane una copia.",
   cvDownload: "Scarica il PDF",
   cvOpen: "Apri in una nuova scheda",
   cvUnsupported: "Non si vede? Aprilo in una nuova scheda o scarica il PDF.",
