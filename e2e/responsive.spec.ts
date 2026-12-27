@@ -30,6 +30,34 @@ for (const width of [320, 390, 768, 1280]) {
   }
 }
 
+for (const [width, height] of [[320, 568], [390, 844], [844, 390]] as const) {
+  test(`the open chat fills a ${width}x${height} phone and leaves room to read`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/de");
+    await page.locator(".ask-fab-launcher").click();
+    const panel = page.locator(".ask-fab-panel");
+    await expect(panel).toBeVisible();
+    await expect.poll(() => panel.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+    expect((await page.locator(".ask-fab .ask-thread").boundingBox())!.height).toBeGreaterThan(120);
+    const send = (await page.locator(".ask-fab .ask-submit").boundingBox())!;
+    expect(send.x + send.width).toBeLessThanOrEqual(width);
+    expect(send.y + send.height).toBeLessThanOrEqual(height);
+    await page.locator(".ask-fab-close").click();
+    await expect(panel).toBeHidden();
+    await expect(page.locator(".top .nav-hire")).toBeVisible();
+  });
+}
+
+test("the header stays within two rows on phones and one on desktop, in every language", async ({ page }) => {
+  for (const locale of ["", "es", "ca", "de", "fr", "it", "pt"]) {
+    for (const [width, max] of [[390, 100], [1024, 80], [1280, 80]] as const) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(`/${locale}`);
+      expect((await page.locator(".top").boundingBox())!.height, `${locale || "en"} ${width}`).toBeLessThanOrEqual(max);
+    }
+  }
+});
+
 test("the keyboard skip link moves focus to main content", async ({ page }) => {
   for (const path of ["/", "/de/work/iterm-studio"]) {
     await page.goto(path);

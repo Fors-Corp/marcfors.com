@@ -11,3 +11,9 @@ export function askFabViewportInsets(
   const bottom = Math.max(0, layoutHeight - viewport.height - viewport.offsetTop);
   return { bottom, height };
 }
+
+/**
+ * Phones, upright or sideways, where the open chat covers the whole screen.
+ * ask-widget.css repeats this query; askWidgetLayout.test.ts keeps them equal.
+ */
+export const ASK_FULLSCREEN_QUERY = "(max-width: 640px), (max-height: 500px) and (max-width: 1024px)";

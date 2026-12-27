@@ -4,6 +4,18 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.38.0 — 2026-12-27
+
+### Changed
+
+- On a phone, upright or sideways, the Ask chat fills the screen and follows the visible height when the keyboard opens. The conversation text is larger, sample questions are no longer cut off, and the page behind it takes no focus. Before, a sideways phone showed one line of the conversation.
+- The header stays short in every language: two rows on a phone, one on desktop. Translations used to wrap to three and two. It no longer follows the scroll on a sideways phone.
+- On a phone, project card buttons share one row where they fit, the case study header is one row, and footer links are easier to tap.
+
+### Fixed
+
+- The Ask panel sat 72px above its corner because it inherited the margin of page sections.
+
 ## 0.37.0 — 2026-12-27
 
 ### Added

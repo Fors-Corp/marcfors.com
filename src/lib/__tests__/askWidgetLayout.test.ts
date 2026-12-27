@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { ASK_FULLSCREEN_QUERY } from "@/lib/askFabViewport";
 
 const css = readFileSync(path.resolve(__dirname, "../../components/ask-widget.css"), "utf8");
 const globals = readFileSync(path.resolve(__dirname, "../../app/globals.css"), "utf8");
@@ -37,6 +38,18 @@ describe("ask widget layout", () => {
     expect(layoutEnhancers).toContain('import "./ask-launcher.css"');
     expect(launcher).not.toMatch(/\.ask-fab-panel|\.ask-shell/);
     expect(css).not.toMatch(/\.ask-fab\s*\{/);
+  });
+
+  it("fills a phone screen, opaque, and follows the visible height above the keyboard", () => {
+    const at = css.indexOf(`@media ${ASK_FULLSCREEN_QUERY}`);
+    expect(at, "same query as the inert switch").toBeGreaterThan(-1);
+    const phone = blockAfter(css, at);
+    const panel = blockAfter(phone, phone.search(/\.ask-fab-panel \{/));
+    expect(panel).toMatch(/height:\s*var\(--ask-vv-height\)/);
+    expect(panel).toMatch(/background:[^;]*var\(--ink\)/);
+    expect(panel).toContain("safe-area-inset-top");
+    // A page section's bottom margin once lifted the panel 72px off the corner.
+    expect(blockAfter(css, css.search(/\.ask-fab-panel \{/))).toMatch(/margin:\s*0;/);
   });
 
   it("does not animate the floating panel with a blur filter", () => {
