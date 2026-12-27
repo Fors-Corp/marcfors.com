@@ -23,6 +23,8 @@ export type CaseStudyFrontmatter = {
   order: number;
   /** Short, locale-specific summary — feeds <meta description> and OG tags. */
   description: string;
+  /** Caption of the product screenshot; present exactly when `public/work/<slug>-<width>.webp` exists. */
+  shot?: string;
 };
 
 export type CaseStudy = CaseStudyFrontmatter & { slug: string };
@@ -37,7 +39,8 @@ function isCaseStudyFrontmatter(value: unknown): value is CaseStudyFrontmatter {
     (row.live === undefined || typeof row.live === "string") &&
     (row.repo === undefined || typeof row.repo === "string") &&
     typeof row.order === "number" &&
-    typeof row.description === "string"
+    typeof row.description === "string" &&
+    (row.shot === undefined || typeof row.shot === "string")
   );
 }
 
@@ -84,4 +87,24 @@ export function caseStudyBody(slug: string, locale: Locale): string | undefined 
   const file = path.join(CONTENT_ROOT, slug, `${locale}.mdx`);
   if (!fs.existsSync(file)) return undefined;
   return readCaseStudyFile(file).body;
+}
+
+/** Widths every screenshot is exported at, smallest first. */
+export const SHOT_WIDTHS = [800, 1600] as const;
+
+export function shotPath(slug: string, width: (typeof SHOT_WIDTHS)[number]): string {
+  return `/work/${slug}-${width}.webp`;
+}
+
+/**
+ * Pixel size of the largest screenshot, read from the lossy WebP header, so the
+ * page reserves the right space without the numbers being typed anywhere.
+ */
+export function shotSize(slug: string): { width: number; height: number } {
+  const largest = SHOT_WIDTHS[SHOT_WIDTHS.length - 1];
+  const header = fs.readFileSync(path.join(process.cwd(), "public", shotPath(slug, largest))).subarray(0, 30);
+  if (header.toString("latin1", 8, 16) !== "WEBPVP8 ") {
+    throw new Error(`public${shotPath(slug, largest)}: not a lossy WebP`);
+  }
+  return { width: header.readUInt16LE(26) & 0x3fff, height: header.readUInt16LE(28) & 0x3fff };
 }

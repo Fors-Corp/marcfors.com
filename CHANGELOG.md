@@ -9,6 +9,7 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 ### Added
 
 - Fors Torrent (C++20, Qt 6) and Fors Plotter Serie (Electron, TypeScript) as selected work, with case studies in every locale and entries in the Ask corpus.
+- Case studies open with a screenshot of the product, captioned in every locale. Images are static WebP files on this site, in two sizes.
 
 ### Changed
 

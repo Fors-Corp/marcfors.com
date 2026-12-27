@@ -357,7 +357,7 @@ export function caseStudyJsonLd(locale: Locale, study: CaseStudy) {
         headline: `${study.project} — ${copy[locale].caseStudy}`,
         description: study.description,
         url,
-        image: socialImage(locale),
+        image: study.shot ? `${SITE_URL}/work/${study.slug}-1600.webp` : socialImage(locale),
         inLanguage: locale,
         dateModified: isoDateTime(RELEASE_DATE),
         isAccessibleForFree: true,

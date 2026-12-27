@@ -58,6 +58,7 @@ export const ui: UiCopy = {
   source: "Quellcode",
   sourceFor: "Quellcode von {project}",
   liveFor: "Live ansehen: {project}",
+  screenshotOf: "Screenshot von {project}",
   caseStudyFor: "Fallstudie zu {project}",
   live: "Live",
   viewLive: "Live ansehen",
