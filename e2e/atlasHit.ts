@@ -34,16 +34,28 @@ export async function findAtlasNodePoint(
           }),
         );
       };
+      const pick = (cx: number, cy: number) => {
+        fire("pointerdown", cx, cy);
+        fire("pointerup", cx, cy);
+        return readout.classList.contains("on") ? readout.querySelector("strong")?.textContent : null;
+      };
       for (let gy = 0.04; gy <= 0.98; gy += 0.025) {
         for (let gx = 0.02; gx <= 0.98; gx += 0.025) {
           const cx = w * gx;
           const cy = h * gy;
-          fire("pointerdown", cx, cy);
-          fire("pointerup", cx, cy);
-          if (readout.classList.contains("on")) {
-            fire("pointerdown", 1, 1); // click empty space: clear the selection this made
-            fire("pointerup", 1, 1);
-            return { gx, gy };
+          const word = pick(cx, cy);
+          if (word) {
+            // The sweep first touches the rim of the hit circle, where a pixel of
+            // rounding misses. Aim for the middle of the area that picks this word.
+            const hits: [number, number][] = [];
+            for (let dy = -48; dy <= 48; dy += 4) {
+              for (let dx = -48; dx <= 48; dx += 4) {
+                if (pick(cx + dx, cy + dy) === word) hits.push([cx + dx, cy + dy]);
+              }
+            }
+            pick(1, 1); // click empty space: clear the selection this made
+            const mean = (axis: 0 | 1) => hits.reduce((sum, point) => sum + point[axis], 0) / hits.length;
+            return { gx: mean(0) / w, gy: mean(1) / h };
           }
         }
       }

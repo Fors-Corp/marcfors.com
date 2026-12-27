@@ -1344,7 +1344,7 @@ footer a {
   .nav > a[href$="/ask"] { display: none; }
   /* Still one tap away in Contact and the footer. */
   .nav .nav-support { display: none; }
-  .nav .nav-hire { min-height: 36px; margin: var(--s-1) 0 var(--s-1) auto; }
+  .nav .nav-hire { margin-left: auto; }
   .project-card--compact .chips { display: none; }
   .atlas-hero-intro {
     padding: 14px 14px var(--s-4);
@@ -2068,7 +2068,7 @@ footer a {
   to { --orbit: 360deg; }
 }
 @keyframes rise {
-  from { transform: translateY(28px) scale(0.98); }
+  from { transform: translateY(28px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

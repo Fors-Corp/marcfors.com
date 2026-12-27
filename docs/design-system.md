@@ -252,7 +252,7 @@ directional links. Don't put two primaries side by side.
 ### Nav hire — `.nav .nav-hire`
 
 Header Hire link and the only filled control in the header: accent fill,
-`--brass-ink` label, `--r-pill`, 44px tall (36px on phones). Hire never leaves
+`--brass-ink` label, `--r-pill`, 44px tall. Hire never leaves
 the header.
 
 ### Support — `.nav .nav-support`
