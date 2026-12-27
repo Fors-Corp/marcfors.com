@@ -14,6 +14,8 @@ export function portfolioAskStrings(t: UiCopy): PortfolioAskStrings {
     retry: t.askRetry,
     unavailable: t.askUnavailable,
     abstain: t.askAbstain,
+    abstainContact: t.contactTitle,
+    abstainCv: t.cvCta,
     citations: t.askCitations,
     samplesLabel: t.askSamplesLabel,
     samples: t.askSamples,

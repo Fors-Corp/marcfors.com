@@ -27,6 +27,8 @@ const strings = {
   retry: "Try again",
   unavailable: copy.en.askUnavailable,
   abstain: copy.en.askAbstain,
+  abstainContact: copy.en.contactTitle,
+  abstainCv: copy.en.cvCta,
   citations: copy.en.askCitations,
   samplesLabel: copy.en.askSamplesLabel,
   samples: copy.en.askSamples,
@@ -101,6 +103,8 @@ describe("PortfolioAsk", () => {
       retry: "Reintentar",
       unavailable: copy.es.askUnavailable,
       abstain: copy.es.askAbstain,
+      abstainContact: copy.es.contactTitle,
+      abstainCv: copy.es.cvCta,
       citations: copy.es.askCitations,
       samplesLabel: copy.es.askSamplesLabel,
       samples: copy.es.askSamples,
@@ -137,6 +141,8 @@ describe("PortfolioAsk", () => {
       retry: "Erneut versuchen",
       unavailable: copy.de.askUnavailable,
       abstain: copy.de.askAbstain,
+      abstainContact: copy.de.contactTitle,
+      abstainCv: copy.de.cvCta,
       citations: copy.de.askCitations,
       samplesLabel: copy.de.askSamplesLabel,
       samples: copy.de.askSamples,
@@ -222,6 +228,8 @@ describe("PortfolioAsk", () => {
       retry: "Reintentar",
       unavailable: copy.es.askUnavailable,
       abstain: copy.es.askAbstain,
+      abstainContact: copy.es.contactTitle,
+      abstainCv: copy.es.cvCta,
       citations: copy.es.askCitations,
       samplesLabel: copy.es.askSamplesLabel,
       samples: copy.es.askSamples,
@@ -264,6 +272,7 @@ describe("PortfolioAsk", () => {
   });
 
   it("shows a localized abstain and sends the earlier question with a follow-up", async () => {
+    const onSourceNavigate = vi.fn();
     const user = userEvent.setup();
     const fetchMock = vi.fn((url: string, init?: RequestInit) => {
       void url;
@@ -281,14 +290,27 @@ describe("PortfolioAsk", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(
       <PortfolioAsk
-        strings={{ ...strings, abstain: copy.es.askAbstain }}
+        strings={{
+          ...strings,
+          abstain: copy.es.askAbstain,
+          abstainContact: copy.es.contactTitle,
+          abstainCv: copy.es.cvCta,
+        }}
+        onSourceNavigate={onSourceNavigate}
         locale="es"
         variant="widget"
       />,
     );
     const input = screen.getByRole("textbox", { name: copy.en.askPlaceholder });
     await user.type(input, "Primera{Enter}");
-    expect(await screen.findByText(copy.es.askAbstain)).toBeInTheDocument();
+    const mail = await screen.findByRole("link", { name: "developer@marcfors.com" });
+    expect(mail).toHaveAttribute("href", "mailto:developer@marcfors.com");
+    expect(mail.closest("article")).toHaveTextContent(copy.es.askAbstain);
+    const contact = screen.getByRole("link", { name: copy.es.contactTitle });
+    expect(contact.getAttribute("href")).toMatch(/^\/es\/?#contact$/);
+    expect(screen.getByRole("link", { name: copy.es.cvCta })).toHaveAttribute("href", "/es/cv#cv-download");
+    await user.click(contact);
+    expect(onSourceNavigate).toHaveBeenCalledOnce();
     expect(screen.queryByText(/not in the documents/)).not.toBeInTheDocument();
     await user.type(input, "Segunda{Enter}");
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));

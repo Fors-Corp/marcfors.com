@@ -75,7 +75,7 @@ export const ui: UiCopy = {
   printHint: "Utilisez la boîte de dialogue d’impression pour enregistrer un PDF.",
   cvCta: "Télécharger le CV",
   cvTitle: "Curriculum vitae",
-  cvLede: "Le CV en une page, au format PDF. Lisez-le ici ou emportez-en une copie.",
+  cvLede: "Le CV en deux pages, au format PDF. Lisez-le ici ou emportez-en une copie.",
   cvDownload: "Télécharger le PDF",
   cvOpen: "Ouvrir dans un nouvel onglet",
   cvUnsupported: "Rien ne s’affiche ? Ouvrez-le dans un nouvel onglet ou téléchargez le PDF.",

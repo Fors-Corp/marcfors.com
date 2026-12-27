@@ -75,7 +75,7 @@ export const ui: UiCopy = {
   printHint: "Fes servir el diàleg d'impressió per desar un PDF.",
   cvCta: "Baixa el CV",
   cvTitle: "Currículum",
-  cvLede: "El CV d'una pàgina, en PDF. Llegeix-lo aquí o emporta't una còpia.",
+  cvLede: "El CV de dues pàgines, en PDF. Llegeix-lo aquí o emporta't una còpia.",
   cvDownload: "Baixa el PDF",
   cvOpen: "Obre en una pestanya nova",
   cvUnsupported: "No es veu? Obre’l en una pestanya nova o baixa el PDF.",

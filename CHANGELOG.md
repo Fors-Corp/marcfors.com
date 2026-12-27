@@ -4,6 +4,16 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.37.0 — 2026-12-27
+
+### Added
+
+- When Ask cannot answer, the reply links to the contact section and the CV, in every locale. The mailbox in any answer is now a mail link.
+
+### Fixed
+
+- The CV page and the Ask corpus say the CV has two pages.
+
 ## 0.36.0 — 2026-12-27
 
 ### Added

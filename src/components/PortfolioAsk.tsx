@@ -8,6 +8,7 @@ import { AskAnswer } from "@/components/AskAnswer";
 import type { Locale } from "@/lib/locale";
 import { REFUSAL } from "@/lib/rag/constants";
 import { repairUtf8Mojibake } from "@/lib/rag/mojibake";
+import { CV_SOURCE_PATH } from "@/lib/rag/lexical";
 import { sourceHref } from "@/lib/rag/sourceHref";
 import { readUtf8Json } from "@/lib/utf8Json";
 
@@ -37,6 +38,9 @@ export type PortfolioAskStrings = {
   unavailable: string;
   /** Shown in place of the API's fixed English abstain sentence. */
   abstain: string;
+  /** Links under the abstain sentence, so a dead end still leads somewhere. */
+  abstainContact: string;
+  abstainCv: string;
   citations: string;
   samplesLabel: string;
   samples: readonly string[];
@@ -58,6 +62,7 @@ type Message = {
   role: "user" | "assistant";
   text: string;
   meta?: AskResponse;
+  abstained?: boolean;
 };
 
 type AskSource = "composer" | "sample" | "retry";
@@ -247,11 +252,11 @@ export function PortfolioAsk({
         return;
       }
       if (typeof payload.answer !== "string") throw new Error("no answer");
-      const answer =
-        payload.answer === REFUSAL ? strings.abstain : repairUtf8Mojibake(payload.answer);
+      const abstained = payload.answer === REFUSAL;
+      const answer = abstained ? strings.abstain : repairUtf8Mojibake(payload.answer);
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", text: answer, meta: { ...payload, answer } },
+        { role: "assistant", text: answer, meta: { ...payload, answer }, abstained },
       ]);
     } catch {
       setRetryQuestion(next);
@@ -324,6 +329,16 @@ export function PortfolioAsk({
             ) : (
               <p>{message.text}</p>
             )}
+            {message.abstained ? (
+              <p className="ask-next">
+                <Link href={sourceHref("contact.md", locale)} onClick={onSourceNavigate}>
+                  {strings.abstainContact}
+                </Link>
+                <Link href={sourceHref(CV_SOURCE_PATH, locale)} onClick={onSourceNavigate}>
+                  {strings.abstainCv}
+                </Link>
+              </p>
+            ) : null}
             {message.meta && message.meta.citations.length > 0 ? (
               <div className="ask-citations">
                 <p className="ask-citations-label">{strings.citations}</p>

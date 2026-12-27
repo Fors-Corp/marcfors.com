@@ -65,6 +65,14 @@ describe("AskAnswer", () => {
     expect(onSourceNavigate).toHaveBeenCalledOnce();
   });
 
+  it("links the public mailbox and no other address", () => {
+    render(<AskAnswer text="Write to developer@marcfors.com. Not to someone@example.com." />);
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute("href", "mailto:developer@marcfors.com");
+    expect(links[0]).toHaveTextContent(/^developer@marcfors\.com$/);
+  });
+
   it("does not interpret raw HTML", () => {
     const { container } = render(
       <AskAnswer text={'Hello <script>alert(1)</script> **there**'} />,

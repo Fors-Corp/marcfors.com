@@ -3,13 +3,14 @@ import Link from "next/link";
 
 import { isAskSourcePath, sourceHref } from "@/lib/rag/sourceHref";
 import type { Locale } from "@/lib/locale";
+import { DEV_EMAIL } from "@/lib/site";
 
 /**
  * Minimal safe Markdown for Ask replies: paragraphs, lists, bold, italic,
- * inline code, https links, and corpus citations (.md + CV PDF). No raw HTML.
+ * inline code, https links, the public mailbox, and corpus citations (.md + CV PDF). No raw HTML.
  */
 const INLINE =
-  /(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^)\s]+\)|https:\/\/[^\s)]+|cv\/[\w./-]+\.pdf|marc-fors-cv\.pdf|[\w./-]+\.md)/g;
+  /(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^)\s]+\)|https:\/\/[^\s)]+|developer@marcfors\.com|cv\/[\w./-]+\.pdf|marc-fors-cv\.pdf|[\w./-]+\.md)/g;
 
 function renderInline(
   text: string,
@@ -42,6 +43,12 @@ function renderInline(
         </a>,
       );
       if (href.length < token.length) nodes.push(token.slice(href.length));
+    } else if (token === DEV_EMAIL) {
+      nodes.push(
+        <a key={key} href={`mailto:${DEV_EMAIL}`}>
+          {token}
+        </a>,
+      );
     } else if (isAskSourcePath(token)) {
       nodes.push(
         <Link

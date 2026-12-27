@@ -75,7 +75,7 @@ export const ui: UiCopy = {
   printHint: "Im Druckdialog als PDF speichern.",
   cvCta: "Lebenslauf laden",
   cvTitle: "Lebenslauf",
-  cvLede: "Der einseitige Lebenslauf als PDF. Hier lesen oder mitnehmen.",
+  cvLede: "Der zweiseitige Lebenslauf als PDF. Hier lesen oder mitnehmen.",
   cvDownload: "PDF herunterladen",
   cvOpen: "In neuem Tab öffnen",
   cvUnsupported: "Wird nichts angezeigt? In neuem Tab öffnen oder das PDF herunterladen.",
