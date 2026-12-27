@@ -19,6 +19,7 @@ for (const width of [320, 390, 768, 1280]) {
       expect(overflow).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
       for (const chip of await page.locator(".project-card .chip").all()) {
+        if (!await chip.isVisible()) continue; // compact cards drop their chips on a phone
         expect((await chip.boundingBox())!.height).toBeLessThanOrEqual(52);
       }
       for (const target of await page.locator(".nav > a, .theme-dot, .langs a, .lang-select, .project-card .links a").all()) {

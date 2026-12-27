@@ -92,7 +92,7 @@ describe("locale copy", () => {
   });
 
   it("makes recruiter and custom-work paths obvious", () => {
-    expect(copy.en.kicker).toMatch(/open to partnerships/i);
+    expect(copy.en.seeking).toMatch(/^Open to AI engineering roles/);
     expect(copy.en.roles[0]).toMatch(/CEO & CTO at Fors Corp/);
     expect(copy.en.roles[1]).toMatch(/Artificial Intelligence engineer/);
     expect(copy.en.breakTitle).toMatch(/Fors Corp/);

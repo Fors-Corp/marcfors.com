@@ -129,7 +129,6 @@ const components = `<section class="ds-section"><h2>Components</h2>
       <div class="card-status"><span class="badge">Public</span></div>
       <h3>Plain card</h3>
       <p>Panel fill, hairline border, 14px radius. Hover tints the border; no glow.</p>
-      <span class="hud-pill">HUD pill</span>
     </article>
   </div>
 </section>`;

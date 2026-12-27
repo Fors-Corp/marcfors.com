@@ -13,6 +13,7 @@ export function portfolioAskStrings(t: UiCopy): PortfolioAskStrings {
     error: t.askError,
     retry: t.askRetry,
     unavailable: t.askUnavailable,
+    abstain: t.askAbstain,
     citations: t.askCitations,
     samplesLabel: t.askSamplesLabel,
     samples: t.askSamples,

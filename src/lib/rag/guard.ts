@@ -149,6 +149,20 @@ export function validateQuestion(
   return { ok: true, question };
 }
 
+/** Earlier questions a follow-up may refer to. Mirrors PortfolioAsk. */
+const MAX_PREVIOUS = 2;
+const PREVIOUS_CHARS = 300;
+
+/** Optional context, so anything malformed is dropped instead of refused. */
+export function previousQuestions(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(-MAX_PREVIOUS)
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.replace(/\0/g, "").trim().slice(0, PREVIOUS_CHARS))
+    .filter(Boolean);
+}
+
 export function publicError(error: unknown): string {
   if (!(error instanceof Error)) return "request failed";
   if (SAFE_PUBLIC_ERROR.test(error.message)) return error.message;

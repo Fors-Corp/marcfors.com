@@ -9,6 +9,7 @@ export {
   askJson,
   guardAskRequest,
   maxAskBodyBytes,
+  previousQuestions,
   publicError,
   validateQuestion,
 } from "./guard";

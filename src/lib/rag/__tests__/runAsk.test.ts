@@ -6,7 +6,7 @@ vi.mock("@/lib/rag/retrieve", () => ({
 
 import { LOCALES } from "@/lib/locale";
 import { answerLanguageInstruction, askClaude, runAsk } from "@/lib/rag/ask";
-import { ASK_INSTRUCTIONS, ASK_MAX_TOKENS, REFUSAL } from "@/lib/rag/constants";
+import { ASK_INSTRUCTIONS, CHAT_MODEL, ASK_MAX_TOKENS, REFUSAL } from "@/lib/rag/constants";
 import { retrieve } from "@/lib/rag/retrieve";
 
 function jsonResponse(
@@ -127,9 +127,72 @@ describe("runAsk", () => {
   });
 });
 
+describe("follow-up questions", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  it("retrieves for the earlier question too and shows it to the model", async () => {
+    const row = (source_path: string) => ({ content: "x", source_path, chunk_index: 0, distance: 0.2 });
+    vi.mocked(retrieve).mockImplementation(async (question) =>
+      question.includes("Wordkeep") ? [row("work/wordkeep.md")] : [row("skills.md")],
+    );
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        content: [{ type: "text", text: "React and Hono (work/wordkeep.md)." }],
+        stop_reason: "end_turn",
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await runAsk("What stack does it use?", "key", "en", ["What is Wordkeep?"]);
+    expect(result.citations.map((item) => item.source_path)).toEqual(["work/wordkeep.md"]);
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(body.messages).toHaveLength(1);
+    expect(body.messages[0].content[0].text).toContain("- What is Wordkeep?");
+    expect(body.messages[0].content[1].text).toBe("What stack does it use?");
+  });
+});
+
 describe("askClaude", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("calls Sonnet 5.6", () => {
+    expect(CHAT_MODEL).toBe("claude-sonnet-5-6");
+  });
+
+  it("tries once more after an overload or a dropped connection", async () => {
+    const ok = jsonResponse({ content: [{ type: "text", text: "Yes." }], stop_reason: "end_turn" });
+    const overloaded = jsonResponse({ error: { message: "overloaded" } }, { ok: false, status: 529 });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(overloaded)
+      .mockResolvedValueOnce(ok)
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+      .mockResolvedValueOnce(ok);
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(askClaude("key", "q", "ctx")).resolves.toBe("Yes.");
+    await expect(askClaude("key", "q", "ctx")).resolves.toBe("Yes.");
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("does not repeat a request the API rejected", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ error: { message: "bad" } }, { ok: false, status: 400 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(askClaude("key", "q", "ctx")).rejects.toThrow("bad");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("turns a safety decline into the abstain", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse({ content: [], stop_reason: "refusal" })),
+    );
+    await expect(askClaude("key", "q", "ctx")).resolves.toBe(REFUSAL);
   });
 
   it("surfaces Anthropic HTTP failures", async () => {
@@ -166,7 +229,7 @@ describe("askClaude", () => {
     expect(fallback.messages[0].content.at(-1).text).toContain("Answer in English");
   });
 
-  it("reserves output budget and skips up-front thinking so answers are not cut mid-sentence", async () => {
+  it("reserves output budget and keeps effort low so answers are not cut mid-sentence", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse({
         content: [{ type: "text", text: "Marc builds Wordkeep (projects.md)." }],
@@ -178,7 +241,8 @@ describe("askClaude", () => {
     const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
     expect(body.max_tokens).toBe(ASK_MAX_TOKENS);
     expect(body.max_tokens).toBeGreaterThanOrEqual(4096);
-    expect(body.thinking).toEqual({ type: "between_tools" });
+    // Sonnet 5.6 rejects `between_tools` and `disabled` with a 400.
+    expect(body).not.toHaveProperty("thinking");
     expect(body.output_config).toEqual({ effort: "low" });
   });
 

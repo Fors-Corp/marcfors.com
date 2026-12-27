@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { CaseStudy } from "@/data/caseStudies";
 import { copy } from "@/data/copy";
 import { featured } from "@/data/projects";
+import { leadSentences } from "@/lib/leadSentences";
 import { LOCALES, localeUrl, OG_LOCALES, type Locale } from "@/lib/locale";
 import { OG_SIZE, OG_TYPE } from "@/lib/og";
 import {
@@ -45,8 +46,8 @@ export const JOB_TITLES = ["CEO & CTO", "Artificial Intelligence Engineer"] as c
 /**
  * Search phrasings for the engineering work. "Software Engineer" is the title
  * held at CREALOGIX and the trade behind seven-plus years of enterprise web.
- * "AI Software Engineer" is the LinkedIn headline alias only — the site title is
- * "Artificial Intelligence engineer".
+ * "AI Software Engineer" is the LinkedIn headline and the search the page titles
+ * target; the job title stays "Artificial Intelligence engineer".
  */
 export const OCCUPATIONS = [
   "Artificial Intelligence Engineer",
@@ -277,7 +278,7 @@ export function portfolioJsonLd(locale: Locale) {
       item: {
         "@type": project.repo && !project.private ? "SoftwareSourceCode" : "CreativeWork",
         name: project.name,
-        description: project.blurb[locale],
+        description: leadSentences(project.blurb[locale]),
         url: destination,
         inLanguage: locale,
         author: { "@id": PERSON_ID },

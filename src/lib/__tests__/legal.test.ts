@@ -63,7 +63,7 @@ const DPF_CERTIFIED: Record<Locale, string> = {
 
 describe("privacy and legal notice", () => {
   it("dates the Ask and GitHub activity disclosures", () => {
-    expect(PRIVACY_UPDATED).toBe("2026-12-02");
+    expect(PRIVACY_UPDATED).toBe("2026-12-27");
   });
 
   it.each(LOCALES)("%s names the active DPF participants and the US Stripe entity", (locale) => {

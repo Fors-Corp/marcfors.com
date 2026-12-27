@@ -66,6 +66,20 @@ describe("citationsForAnswer", () => {
   });
 });
 
+describe("citations of one source", () => {
+  it("cites a page once and accepts the bare CV file name", () => {
+    const cv = (chunk_index: number): ChunkRow => ({
+      content: "CV",
+      source_path: "cv/marc-fors-cv.pdf",
+      chunk_index,
+      distance: 0,
+    });
+    const cited = citationsForAnswer("Seven years (marc-fors-cv.pdf).", [cv(0), cv(1), cv(2)]);
+    expect(cited).toHaveLength(1);
+    expect(cited[0]?.source_path).toBe("cv/marc-fors-cv.pdf");
+  });
+});
+
 describe("groundedAsk", () => {
   it("keeps the fixed abstain and returns no citations", () => {
     expect(groundedAsk(REFUSAL, rows)).toEqual({ answer: REFUSAL, citations: [] });

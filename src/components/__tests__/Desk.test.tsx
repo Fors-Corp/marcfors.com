@@ -139,12 +139,12 @@ describe("Desk", () => {
     expect(within(firstCard).getByText(copy.en.private)).toHaveClass("private");
   });
 
-  it("features Wordkeep fourth, Kevin AI fifth and Fors Photography sixth with case studies", () => {
+  it("features Wordkeep fourth, Kevin AI fifth and LMaaS sixth with case studies", () => {
     renderDesk();
     const cards = document.querySelectorAll("#projects .project-card");
     const wordkeep = cards[3] as HTMLElement;
     const kevin = cards[4] as HTMLElement;
-    const photo = cards[5] as HTMLElement;
+    const lmaas = cards[5] as HTMLElement;
     expect(within(wordkeep).getByRole("heading", { name: "Wordkeep" })).toBeInTheDocument();
     expect(within(wordkeep).getByRole("link", { name: /view live: wordkeep/i })).toHaveAttribute(
       "href",
@@ -159,11 +159,41 @@ describe("Desk", () => {
       "href",
       "/work/kevin-ai",
     );
-    expect(within(photo).getByRole("heading", { name: "Fors Photography" })).toBeInTheDocument();
-    expect(within(photo).getByRole("link", { name: /view live: fors photography/i })).toHaveAttribute(
-      "href",
-      "https://www.forsphoto.com",
-    );
+    expect(within(lmaas).getByRole("heading", { name: "LMaaS" })).toBeInTheDocument();
+    expect(within(lmaas).getByRole("link", { name: /case study for lmaas/i })).toHaveAttribute("href", "/work/lmaas");
+  });
+
+  it("shows six full cards, then compact ones, each with an opening line and its actions", () => {
+    const { container } = renderDesk();
+    const cards = [...container.querySelectorAll<HTMLElement>("#projects .project-card")];
+    expect(cards).toHaveLength(featured.filter((p) => p.spotlight).length);
+    cards.forEach((card, i) => {
+      expect(card.classList.contains("project-card--compact"), String(i)).toBe(i >= 6);
+      expect(card.querySelector("p")?.textContent?.length).toBeGreaterThan(20);
+      expect(card.querySelector(".links a")).not.toBeNull();
+    });
+  });
+
+  it.each(LOCALES)("answers a recruiter's first questions under the hero (%s)", (locale) => {
+    const { container } = renderDesk(locale);
+    const facts = container.querySelector(".hero-facts") as HTMLElement;
+    const t = copy[locale];
+    expect(within(facts).getByRole("heading", { level: 2, name: t.facts.title })).toBeInTheDocument();
+    expect(facts.querySelectorAll("dt")).toHaveLength(6);
+    // Facts follow the CV: employers, right to work, no phone.
+    expect(facts).toHaveTextContent(/Dynatrace, CREALOGIX, T.Systems/);
+    expect(facts).toHaveTextContent(t.place);
+    expect(facts.textContent).not.toMatch(/\+34/);
+    expect(within(facts).getByRole("link")).toHaveAttribute("href", "mailto:developer@marcfors.com");
+  });
+
+  it.each(LOCALES)("puts Hire me, the CV and LinkedIn in the hero intro (%s)", (locale) => {
+    const { container } = renderDesk(locale);
+    const links = [...container.querySelectorAll<HTMLAnchorElement>(".atlas-hero-intro .cta")];
+    expect(links.map((a) => a.textContent)).toEqual([copy[locale].hireCta, copy[locale].cvCta, "LinkedIn"]);
+    expect(links[0]).not.toHaveClass("ghost");
+    expect(links[1]).toHaveAttribute("href", CV_PATH);
+    expect(links[2]).toHaveAttribute("href", "https://www.linkedin.com/in/marc-fors");
   });
 
   it.each(LOCALES)("renders project actions as buttons, the live product filled and labelled as an action (%s)", (locale) => {
@@ -221,7 +251,7 @@ describe("Desk", () => {
     expect(hrefs.filter((href) => href.endsWith("/print"))).toEqual([]);
   });
 
-  it.each(LOCALES)("puts the priced support button in the top nav, beside Hire me (%s)", (locale) => {
+  it.each(LOCALES)("puts the priced support link in the top nav, beside Hire me (%s)", (locale) => {
     renderDesk(locale);
     const nav = screen.getByRole("navigation", { name: copy[locale].navLabel });
     const support = within(nav).getByRole("link", { name: copy[locale].supportLink });
@@ -230,8 +260,7 @@ describe("Desk", () => {
     // Same tab, and a plain <a>: <Link> would prefetch /donate and fire its redirect.
     expect(support).not.toHaveAttribute("target");
     expect(support.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
-    expect(support.nextElementSibling).toHaveClass("hud-pill");
-    expect(support.nextElementSibling?.nextElementSibling).toHaveClass("nav-hire");
+    expect(support.nextElementSibling).toHaveClass("nav-hire");
   });
 
   it("links the footer to the CV viewer page", () => {

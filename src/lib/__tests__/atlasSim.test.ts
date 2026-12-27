@@ -101,6 +101,14 @@ describe("settle", () => {
   });
 });
 
+describe("the shipped graph", () => {
+  it("comes to rest within the frame budget", () => {
+    const pts = seedRing(WORD_ATLAS.nodes.length);
+    settle(pts, WORD_ATLAS.edges);
+    expect(stepForces(pts, WORD_ATLAS.edges)).toBeLessThan(0.05);
+  });
+});
+
 describe("shouldAnimate", () => {
   it("keeps going while a drag is held, no matter the frame count", () => {
     expect(shouldAnimate(0, true)).toBe(true);

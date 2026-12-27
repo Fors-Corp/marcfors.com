@@ -29,10 +29,13 @@ describe("home metadata copy", () => {
     const { metaTitle, metaDescription } = copy[locale];
     expect(metaTitle.startsWith(SITE_NAME)).toBe(true);
     expect(metaTitle.length).toBeLessThanOrEqual(65);
-    // The searches it has to win: "software engineer Barcelona", "AI engineer".
+    // The searches it has to win: "AI software engineer", "software engineer Barcelona".
     expect(metaTitle).toMatch(/Barcel+on/);
     expect(metaTitle).toMatch(/software|Software|logiciel/);
     expect(metaTitle).toMatch(/\b(AI|IA|KI)\b/);
+    if (locale === "en") expect(metaTitle).toContain("AI Software Engineer in Barcelona");
+    expect(metaDescription).toMatch(/AI software engineer/i);
+    expect(copy[locale].lede).toMatch(/AI software engineer/i);
     expect(metaDescription).toMatch(/Barcel+on/);
     expect(metaDescription).toMatch(/software|Software|logiciel/);
     expect(metaDescription.length).toBeLessThanOrEqual(185);
