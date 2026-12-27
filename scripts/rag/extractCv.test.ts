@@ -64,8 +64,8 @@ describe("CV extract for Ask seed", () => {
     expect(cv.text).not.toMatch(/Phone:/i);
 
     // Two current roles, two entries: never one blended title.
-    expect(cv.text).toContain("CEO & CTO | Fors Corp");
-    expect(cv.text).toContain("Artificial Intelligence Engineer | Fors Corp");
+    expect(cv.text).toMatch(/CEO & CTO \| Fors Corp\s+Nov 2026 - Present/);
+    expect(cv.text).toMatch(/Artificial Intelligence Engineer \| Fors Corp\s+Dec 2025 - Present/);
     expect(cv.text).not.toContain("CEO & CTO | AI Software Engineer");
     expect(cv.text).toMatch(/Fors Torrent \| C\+\+20/);
     expect(cv.text).toMatch(/Fors Plotter Serie \| Electron/);

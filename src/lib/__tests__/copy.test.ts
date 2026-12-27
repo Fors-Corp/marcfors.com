@@ -34,7 +34,12 @@ describe("locale copy", () => {
 
   it("leads with independent practice, not a current Dynatrace role", () => {
     expect(copy.en.breakTitle).toMatch(/independent practice/i);
-    expect(careerBreak.en[0].when).toMatch(/Dec 2025/i);
+    expect(careerBreak.en[0].when).toMatch(/Nov 2026/i);
+    expect(careerBreak.en[1].when).toMatch(/Dec 2025/i);
+    for (const roles of Object.values(careerBreak)) {
+      expect(roles[0].when).toMatch(/2026/);
+      expect(roles[1].when).toMatch(/2025/);
+    }
     expect(careerBreak.en[0].body).toMatch(/founded Fors Corp/i);
     expect(careerBreak.en[1].body).toContain("{contributions}");
     expect(experience.en[0]?.org).toBe("Dynatrace");

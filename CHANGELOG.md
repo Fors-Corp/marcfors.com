@@ -13,6 +13,7 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 ### Changed
 
 - The CV is rewritten on two pages. CEO & CTO and Artificial Intelligence Engineer are separate roles, Kevin AI and the two new projects are listed, Wordkeep teaches eight languages, and German (beginner) matches the site. `cv:update` now refuses a CV that blends the two roles.
+- CEO & CTO starts in November 2026, on the CV, the site and the Ask corpus. Artificial Intelligence engineer still starts in December 2025.
 - GitHub activity numbers are refreshed.
 
 ### Removed

@@ -210,7 +210,7 @@ export const experience: readonly Job[] = [
 
 export const careerBreak: CareerBreak = [
   {
-    when: "Dic 2025 — presente",
+    when: "Nov 2026 — presente",
     title: "CEO y CTO",
     body: "Fundé Fors Corp para construir tecnología inteligente, accesible y segura: sistemas de IA, activos digitales y ciberdefensa. Soy CEO, CTO y el ingeniero que entrega el código. Los agentes LLM son el equipo de entrega. Trabajo desde Barcelona, abierto a alianzas estratégicas y producto a medida en toda la UE. Portafolios: marcfors.com y forscorp.es.",
   },

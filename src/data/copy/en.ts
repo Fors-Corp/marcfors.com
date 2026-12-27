@@ -210,7 +210,7 @@ export const experience: readonly Job[] = [
 
 export const careerBreak: CareerBreak = [
   {
-    when: "Dec 2025 — present",
+    when: "Nov 2026 — present",
     title: "CEO & CTO",
     body: "I founded Fors Corp to build smart, accessible, secure technology: AI systems, digital assets and cyber defence. I am CEO, CTO and the engineer who ships the code. LLM agents are the delivery team. Building from Barcelona, open to strategic partnerships and custom product work across the EU. Portfolios: marcfors.com and forscorp.es.",
   },

@@ -1,10 +1,10 @@
 # Experience
 
-## Fors Corp · CEO & CTO · independent practice — Dec 2025 — present
+## Fors Corp · CEO & CTO · independent practice — Nov 2026 — present
 Founded Fors Corp to build smart, accessible, secure technology: AI systems, digital assets and cyber defence. CEO, CTO, and the engineer who ships the code. LLM agents are the delivery team. Building from Barcelona, open to strategic partnerships and custom product work across the EU. Open to remote roles. Portfolios: https://marcfors.com and https://forscorp.es.
 
 ## Fors Corp · Artificial Intelligence engineer · independent practice — Dec 2025 — present
-Claude Code, Codex, Cursor and Grok execute repositories against versioned standing rules. MCP servers and project skills are wired in. Each task goes to the model best suited to it. Nothing merges until CI, accessibility checks and dependency audits pass. 6,898 GitHub contributions in the past year; 74 pull requests (70 merged) across 7 repositories in the last 30 days. Shipping LMaaS (self-hosted model service on Apple Silicon), Forsight (observability with ML anomaly scoring), the Fors Design System, and AI-powered sites and assistants for clinics and professional services.
+Claude Code, Codex, Cursor and Grok execute repositories against versioned standing rules. MCP servers and project skills are wired in. Each task goes to the model best suited to it. Nothing merges until CI, accessibility checks and dependency audits pass. 6,899 GitHub contributions in the past year; 75 pull requests (70 merged) across 7 repositories in the last 30 days. Shipping LMaaS (self-hosted model service on Apple Silicon), Forsight (observability with ML anomaly scoring), the Fors Design System, and AI-powered sites and assistants for clinics and professional services.
 
 ## Dynatrace — Software Engineer — May 2022 — Nov 2025
 Frontend for Dashboards and Notebooks — Angular, then React and TypeScript. Owned work from technical design through release. Mentored engineers on that frontend.
