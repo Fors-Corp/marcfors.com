@@ -134,6 +134,7 @@ export type UiCopy = {
   /** Resend the question that just failed. */
   askRetry: string;
   askUnavailable: string;
+  askAbstain: string;
   askCitations: string;
   askSamplesLabel: string;
   askSamples: readonly string[];

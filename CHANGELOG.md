@@ -10,9 +10,12 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 - Recruiter facts under the hero in every locale: experience, focus, location and right to work, what Marc is open to, languages and contact. Values follow the CV.
 - Hire me, Download CV and LinkedIn buttons in the first screen.
+- Ask indexes the site's own copy (`site.md`), and every production deploy syncs the index. It had drifted: the live chat still knew two retired projects and missed Kevin AI and MeditateIt.
+- Ask follows a conversation: a follow-up carries up to two earlier questions. The privacy notice says so in every locale.
 
 ### Changed
 
+- Ask runs on Claude Sonnet 5.6 and opens with questions recruiters ask.
 - Home titles, descriptions, hero lede and the facts heading target "AI Software Engineer" (for example "Marc Fors — AI Software Engineer in Barcelona · Fors Corp"). The two current roles stay separate and keep their titles.
 - The hero says it is open to AI engineering roles as well as partnerships, and sits beside the word graph on a desktop instead of above it.
 - The header is one row on a desktop and two on a phone (98px in English, was 274px). Hire me is its one filled control; Support is a quiet link, and on phones stays in Contact and the footer only. The "Atlas live" pill, the Source link and the four tiles under the graph are gone.
@@ -21,6 +24,8 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ### Fixed
 
+- Ask finds answers in all seven languages. "¿Qué idiomas habla?" returned the abstain because the corpus and the embedding model are English; questions now gain the corpus's English topic words.
+- Ask keeps answering when the embedding model cannot load, retries once when Claude is overloaded, lists each source once, and shows its abstain and error messages in the page language instead of setup instructions.
 - The word graph settles into a readable layout. Repulsion was so strong that 48 of its 56 words ended up stacked on the walls and corners.
 
 - Dependencies are current: Next.js 16.5.3, simple-icons 16.42, Playwright 1.66, jsdom 31.3, TypeScript 6.0 and the CodeQL and Pages actions. TypeScript 7 waits for typescript-eslint, which supports versions below 6.1.

@@ -27,6 +27,7 @@ vi.mock("@/lib/rag/embed", () => ({
   vectorLiteral: () => "[0,1]",
 }));
 
+import { embedText } from "@/lib/rag/embed";
 import { CV_SOURCE_PATH } from "@/lib/rag/lexical";
 import { retrieve } from "@/lib/rag/retrieve";
 
@@ -42,16 +43,16 @@ function reset() {
 sql.mockImplementation(async (strings: TemplateStringsArray, ...values: unknown[]) => {
   const text = strings.join(" ");
   if (text.includes("<=>")) return state.vector;
-  if (text.includes("ANY")) {
+  if (text.includes("ANY") && !text.includes("ILIKE")) {
     const limit = values.filter((value): value is number => typeof value === "number").at(-1);
     state.sourceLimit = limit ?? state.sources.length;
     return state.sources.slice(0, state.sourceLimit);
   }
   if (text.toLowerCase().includes("ilike")) {
-    const pattern = values.find(
-      (value): value is string => typeof value === "string" && value.includes("%"),
-    );
-    if (pattern) state.patterns.push(pattern);
+    const patterns = values
+      .flat()
+      .filter((value): value is string => typeof value === "string" && value.includes("%"));
+    state.patterns.push(...new Set(patterns));
     const limit = values.filter((value): value is number => typeof value === "number").at(-1);
     const capped = limit ?? state.lexical.length;
     state.lexicalLimits.push(capped);
@@ -66,6 +67,35 @@ beforeEach(() => {
 });
 
 describe("retrieve quality", () => {
+  it("answers from exact terms when the embedding model cannot load", async () => {
+    vi.mocked(embedText).mockRejectedValueOnce(new Error("no model"));
+    state.lexical = [
+      { content: "Based in Barcelona, Spain.", source_path: "about.md", chunk_index: 0 },
+    ];
+    const rows = await retrieve("¿Dónde vive Marc?");
+    expect(rows.map((row) => row.source_path)).toEqual(["about.md"]);
+  });
+
+  it("still fails when neither channel has anything", async () => {
+    vi.mocked(embedText).mockRejectedValueOnce(new Error("no model"));
+    await expect(retrieve("¿Dónde vive Marc?")).rejects.toThrow("no model");
+  });
+
+  it("leads with the page the question names", async () => {
+    state.vector = Array.from({ length: 8 }, (_, index) => ({
+      content: `AI systems, part ${index}.`,
+      source_path: "about.md",
+      chunk_index: index,
+      distance: 0.4 + index / 100,
+    }));
+    state.lexical = [
+      ...state.vector,
+      { content: "A C99 inference engine.", source_path: "work/kevin-ai.md", chunk_index: 0 },
+    ];
+    const rows = await retrieve("What is Kevin AI?");
+    expect(rows[0]?.source_path).toBe("work/kevin-ai.md");
+  });
+
   it("ranks a named CV toward the chunk that answers, including later chunks", async () => {
     state.sources = Array.from({ length: 12 }, (_, index) => ({
       content: index === 10 ? "Wordkeep ships a personal lexicon." : `CV section ${index}`,

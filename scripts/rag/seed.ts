@@ -5,10 +5,10 @@
  * Requires DATABASE_URL or POSTGRES_URL (Neon with pgvector).
  * Does not invent secrets — load them from .env.local / .env (mode 600).
  *
- * Indexes curated corpus/**\/*.md|.txt plus one CV at cv/marc-fors-cv.pdf.
- * Re-run after CV or corpus changes: npm run rag:seed
+ * Indexes curated corpus/**\/*.md|.txt, the site's own copy (site.md) and one CV
+ * at cv/marc-fors-cv.pdf. Production deploys run it (sync-on-deploy.mjs); run it
+ * by hand with npm run rag:seed.
  */
-import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,8 +16,8 @@ import { neon } from "@neondatabase/serverless";
 import { config } from "dotenv";
 import { env, pipeline } from "@huggingface/transformers";
 
-import { splitText } from "./chunk.js";
 import { collectSeedDocuments } from "./corpusDocs.js";
+import { syncIndex, type SyncOptions } from "./syncIndex.js";
 
 config({ path: ".env.local" });
 config({ path: ".env" });
@@ -36,16 +36,6 @@ env.allowLocalModels = false;
 env.cacheDir = process.env.TRANSFORMERS_CACHE || "/tmp/transformers-cache";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-
-function chunkId(sourcePath: string, index: number, digest: string): string {
-  return createHash("sha256")
-    .update(`${EMBEDDING_MODEL_ID}\n${sourcePath}\n${index}\n${digest}`)
-    .digest("hex");
-}
-
-function vectorLiteral(values: number[]): string {
-  return `[${values.join(",")}]`;
-}
 
 async function main(): Promise<void> {
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
@@ -95,48 +85,20 @@ async function main(): Promise<void> {
     END
     $$
   `;
-  await sql`DELETE FROM rag_chunks WHERE embedding_model = ${EMBEDDING_MODEL_ID}`;
-
-  let count = 0;
-  for (const doc of documents) {
-    const parts = splitText(doc.text, CHUNK_SIZE, CHUNK_OVERLAP);
-    if (parts.length === 0) {
-      throw new Error(`no extractable text for ${doc.sourcePath}`);
-    }
-    for (let index = 0; index < parts.length; index += 1) {
-      const content = parts[index]!;
-      const digest = createHash("sha256").update(content).digest("hex");
-      const id = chunkId(doc.sourcePath, index, digest);
-      const output = await extractor(content, {
-        pooling: "mean",
-        normalize: true,
-      });
-      const embedding = Array.from(output.data as Float32Array);
-      if (embedding.length !== EMBEDDING_DIM) {
-        throw new Error(`bad embedding dim ${embedding.length}`);
-      }
-      await sql`
-        INSERT INTO rag_chunks (id, content, embedding, source_path, chunk_index, embedding_model)
-        VALUES (
-          ${id},
-          ${content},
-          ${vectorLiteral(embedding)}::vector,
-          ${doc.sourcePath},
-          ${index},
-          ${EMBEDDING_MODEL_ID}
-        )
-        ON CONFLICT (id) DO UPDATE SET
-          content = EXCLUDED.content,
-          embedding = EXCLUDED.embedding,
-          source_path = EXCLUDED.source_path,
-          chunk_index = EXCLUDED.chunk_index,
-          embedding_model = EXCLUDED.embedding_model
-      `;
-      count += 1;
-    }
-  }
+  const result = await syncIndex({
+    sql: sql as unknown as SyncOptions["sql"],
+    embed: async (content) => {
+      const output = await extractor(content, { pooling: "mean", normalize: true });
+      return Array.from(output.data as Float32Array);
+    },
+    documents,
+    modelId: EMBEDDING_MODEL_ID,
+    dimensions: EMBEDDING_DIM,
+    chunkSize: CHUNK_SIZE,
+    chunkOverlap: CHUNK_OVERLAP,
+  });
   console.log(
-    `seeded ${count} chunks from ${documents.length} files as ${EMBEDDING_MODEL_ID}`,
+    `indexed ${result.total} chunks from ${documents.length} documents as ${EMBEDDING_MODEL_ID}: ${result.added} added, ${result.removed} removed`,
   );
 }
 

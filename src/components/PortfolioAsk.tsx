@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { AskAnswer } from "@/components/AskAnswer";
 import type { Locale } from "@/lib/locale";
+import { REFUSAL } from "@/lib/rag/constants";
 import { repairUtf8Mojibake } from "@/lib/rag/mojibake";
 import { sourceHref } from "@/lib/rag/sourceHref";
 import { readUtf8Json } from "@/lib/utf8Json";
@@ -34,6 +35,8 @@ export type PortfolioAskStrings = {
   error: string;
   retry: string;
   unavailable: string;
+  /** Shown in place of the API's fixed English abstain sentence. */
+  abstain: string;
   citations: string;
   samplesLabel: string;
   samples: readonly string[];
@@ -63,6 +66,9 @@ const STICK_THRESHOLD_PX = 64;
 const COMPOSER_MAX_PX = 104;
 /** Matches the Ask route default (`MAX_QUESTION_CHARS`). */
 const QUESTION_MAX_CHARS = 2000;
+/** Sent with a follow-up so "it" has a subject. The route applies the same caps. */
+const PREVIOUS_QUESTIONS = 2;
+const PREVIOUS_CHARS = 300;
 
 function prefersCoarsePointer() {
   return window.matchMedia("(pointer: coarse)").matches;
@@ -222,12 +228,15 @@ export function PortfolioAsk({
       if (source === "retry" && last?.role === "user" && last.text === next) return prev;
       return [...prev, { role: "user", text: next }];
     });
+    const asked = messages.filter((message) => message.role === "user").map(({ text }) => text);
+    if (source === "retry" && asked.at(-1) === next) asked.pop();
+    const previous = asked.slice(-PREVIOUS_QUESTIONS).map((text) => text.slice(0, PREVIOUS_CHARS));
     setBusy(true);
     try {
       const response = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json; charset=utf-8" },
-        body: JSON.stringify({ question: next, locale }),
+        body: JSON.stringify({ question: next, locale, ...(previous.length > 0 ? { previous } : {}) }),
       });
       const payload = await readJson<AskResponse & { error?: unknown }>(response);
       if (!response.ok) {
@@ -237,8 +246,9 @@ export function PortfolioAsk({
         setError(response.status === 503 ? strings.unavailable : strings.error);
         return;
       }
+      if (typeof payload.answer !== "string") throw new Error("no answer");
       const answer =
-        typeof payload.answer === "string" ? repairUtf8Mojibake(payload.answer) : payload.answer;
+        payload.answer === REFUSAL ? strings.abstain : repairUtf8Mojibake(payload.answer);
       setMessages((prev) => [
         ...prev,
         { role: "assistant", text: answer, meta: { ...payload, answer } },

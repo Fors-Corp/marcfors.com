@@ -2,7 +2,7 @@
 
 Marc Fors is CEO & CTO at Fors Corp and an Artificial Intelligence engineer, based in Barcelona, Spain (EU citizen). The two roles are separate. He founded Fors Corp to build smart, accessible, secure technology: AI systems, digital assets and cyber defence. He is CEO, CTO, and the engineer who ships the code. LLM agents are the delivery team. Public mailbox: developer@marcfors.com. GitHub: marcfs31. LinkedIn: linkedin.com/in/marc-fors. LinkedIn headline, quoted exactly: CEO & CTO | AI Software Engineer at Fors Corp. Portfolios: https://marcfors.com and https://forscorp.es.
 
-Open to strategic partnerships and custom product work across the EU. Open to remote roles. Building from Barcelona.
+Open to strategic partnerships and custom product work across the EU. Open to AI engineering and frontend roles, in Barcelona or remote in the EU. Open to remote roles. Building from Barcelona.
 
 Claude Code, Codex, Cursor and Grok execute repositories against versioned standing rules. MCP servers and project skills are wired in. Each task goes to the model best suited to it. Nothing merges until CI, accessibility checks and dependency audits pass.
 

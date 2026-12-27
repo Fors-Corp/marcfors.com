@@ -97,7 +97,17 @@ const STOP = new Set([
   "was",
   "wie",
   "wo",
+  // Question words and articles in the other shipped languages
+  "els", "les", "una", "uns", "unes", "amb", "per", "quin", "quina", "quins", "quines", "on", "qui", "com", "te",
+  "cuales", "quien", "quienes", "ha", "su", "sus", "se", "puedo", "puc",
+  "den", "dem", "des", "ein", "eine", "einen", "welche", "welcher", "welches", "wer", "wann", "warum", "hat", "er", "ich", "kann", "mit", "fur", "von", "im", "zu", "auf",
+  "le", "du", "au", "aux", "et", "est", "sont", "ou", "quel", "quelle", "quels", "quelles", "quoi", "comment", "il", "son", "sa", "ses", "avec", "pour", "dans", "sur",
+  "lo", "gli", "di", "da", "dove", "chi", "che", "cosa", "quale", "quali", "e", "ho", "suo", "sua", "posso",
+  "os", "as", "do", "dos", "das", "no", "na", "onde", "quem", "qual", "quais", "tem", "dele", "ele", "com",
 ]);
+
+/** Room for the question plus the English topic words that expandQuestion adds. */
+const MAX_TOKENS = 20;
 
 /** Stable CV citation path (must match scripts/rag/extractCv.ts). */
 export const CV_SOURCE_PATH = "cv/marc-fors-cv.pdf";
@@ -171,9 +181,14 @@ export function significantTokens(question: string): string[] {
     if (seen.has(lower)) continue;
     seen.add(lower);
     out.push(token);
-    if (out.length >= 8) break;
+    if (out.length >= MAX_TOKENS) break;
   }
   return out;
+}
+
+/** Every page names Marc, so his name says nothing about a question's topic. */
+export function withoutSubject(question: string): string {
+  return question.replace(/(^|[^\p{L}\p{N}])marc(?: fors)?(?:['’]s)?(?![\p{L}\p{N}])/giu, "$1");
 }
 
 /**
@@ -235,20 +250,48 @@ export type LexicalHit = {
   tokenHits?: number;
 };
 
-/** Rank lexical rows by multi-token overlap; prefer CV path matches. */
+/** A word the visitor typed outweighs one that expandQuestion added. */
+const ASKED_WEIGHT = 2;
+/** A page named after a word the visitor typed is what they asked about. */
+const ASKED_PATH_BOOST = 40;
+
+/**
+ * Rank lexical rows by token overlap; prefer CV path matches. A token counts
+ * for more the fewer candidates it appears in, so "Kevin" outweighs "AI".
+ */
 export function rankLexicalHits(
   hits: LexicalHit[],
   tokens: string[],
   limit: number,
+  /** The visitor's own words, when `tokens` also holds expansion terms. */
+  asked: string[] = [],
 ): LexicalHit[] {
+  const askedTokens = asked.map((t) => foldAccents(t.toLowerCase()));
   const foldedTokens = tokens.map((t) => foldAccents(t.toLowerCase()));
+  const haystacks = new Map(
+    hits.map((hit) => [
+      `${hit.source_path}::${hit.chunk_index}`,
+      foldAccents(`${hit.source_path}\n${hit.content}`.toLowerCase()),
+    ]),
+  );
+  const weights = new Map(
+    foldedTokens.map((token) => {
+      const matches = [...haystacks.values()].filter((hay) => containsToken(hay, token)).length;
+      const own = askedTokens.includes(token) ? ASKED_WEIGHT : 1;
+      return [token, own * Math.log(1 + haystacks.size / Math.max(matches, 1))];
+    }),
+  );
   const scored = hits.map((hit) => {
-    const hay = foldAccents(`${hit.source_path}\n${hit.content}`.toLowerCase());
-    const tokenHits = foldedTokens.filter((t) => containsToken(hay, t)).length;
+    const hay = haystacks.get(`${hit.source_path}::${hit.chunk_index}`) ?? "";
+    const matched = foldedTokens.filter((t) => containsToken(hay, t));
+    const tokenHits = matched.length;
+    const overlap = matched.reduce((sum, token) => sum + (weights.get(token) ?? 0), 0);
     const cvBoost = hit.source_path.startsWith("cv/") ? 2 : 0;
     const path = foldAccents(hit.source_path.toLowerCase());
-    const pathBoost = foldedTokens.some((t) => containsToken(path, t)) ? 1 : 0;
-    return { hit: { ...hit, tokenHits }, score: tokenHits * 10 + cvBoost + pathBoost };
+    const pathBoost =
+      (foldedTokens.some((t) => containsToken(path, t)) ? 1 : 0) +
+      (askedTokens.some((t) => containsToken(path, t)) ? ASKED_PATH_BOOST : 0);
+    return { hit: { ...hit, tokenHits }, score: overlap * 10 + cvBoost + pathBoost };
   });
   scored.sort((a, b) => b.score - a.score || a.hit.chunk_index - b.hit.chunk_index);
   const seen = new Set<string>();

@@ -26,6 +26,7 @@ const strings = {
   error: copy.en.askError,
   retry: "Try again",
   unavailable: copy.en.askUnavailable,
+  abstain: copy.en.askAbstain,
   citations: copy.en.askCitations,
   samplesLabel: copy.en.askSamplesLabel,
   samples: copy.en.askSamples,
@@ -99,6 +100,7 @@ describe("PortfolioAsk", () => {
       error: copy.es.askError,
       retry: "Reintentar",
       unavailable: copy.es.askUnavailable,
+      abstain: copy.es.askAbstain,
       citations: copy.es.askCitations,
       samplesLabel: copy.es.askSamplesLabel,
       samples: copy.es.askSamples,
@@ -134,6 +136,7 @@ describe("PortfolioAsk", () => {
       error: copy.de.askError,
       retry: "Erneut versuchen",
       unavailable: copy.de.askUnavailable,
+      abstain: copy.de.askAbstain,
       citations: copy.de.askCitations,
       samplesLabel: copy.de.askSamplesLabel,
       samples: copy.de.askSamples,
@@ -169,7 +172,7 @@ describe("PortfolioAsk", () => {
             answer: "Embedded RAG is classic retrieval-augmented generation.",
             citations: [{ source_path: "work/embedded-rag.md", chunk_index: 0, distance: 0.12 }],
             embedding_model: "local/x",
-            chat_model: "claude-sonnet-5-5",
+            chat_model: "claude-sonnet-5-6",
             run_id: null,
           });
     });
@@ -202,7 +205,7 @@ describe("PortfolioAsk", () => {
           answer,
           citations: [{ source_path: "about.md", chunk_index: 0, distance: 0.1 }],
           embedding_model: "local/x",
-          chat_model: "claude-sonnet-5-5",
+          chat_model: "claude-sonnet-5-6",
           run_id: null,
         });
       }),
@@ -218,6 +221,7 @@ describe("PortfolioAsk", () => {
       error: copy.es.askError,
       retry: "Reintentar",
       unavailable: copy.es.askUnavailable,
+      abstain: copy.es.askAbstain,
       citations: copy.es.askCitations,
       samplesLabel: copy.es.askSamplesLabel,
       samples: copy.es.askSamples,
@@ -247,7 +251,7 @@ describe("PortfolioAsk", () => {
           answer: mangled,
           citations: [{ source_path: "about.md", chunk_index: 0, distance: 0.1 }],
           embedding_model: "local/x",
-          chat_model: "claude-sonnet-5-5",
+          chat_model: "claude-sonnet-5-6",
           run_id: null,
         });
       }),
@@ -257,6 +261,40 @@ describe("PortfolioAsk", () => {
     await user.click(screen.getByRole("button", { name: copy.en.askSubmit }));
     expect(await screen.findByText(answer)).toBeInTheDocument();
     expect(screen.queryByText(/estĂ/)).not.toBeInTheDocument();
+  });
+
+  it("shows a localized abstain and sends the earlier question with a follow-up", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      void url;
+      void init;
+      return Promise.resolve(
+        jsonResponse({
+          answer: "The answer is not in the documents.",
+          citations: [],
+          embedding_model: "local/x",
+          chat_model: "claude",
+          run_id: null,
+        }),
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <PortfolioAsk
+        strings={{ ...strings, abstain: copy.es.askAbstain }}
+        locale="es"
+        variant="widget"
+      />,
+    );
+    const input = screen.getByRole("textbox", { name: copy.en.askPlaceholder });
+    await user.type(input, "Primera{Enter}");
+    expect(await screen.findByText(copy.es.askAbstain)).toBeInTheDocument();
+    expect(screen.queryByText(/not in the documents/)).not.toBeInTheDocument();
+    await user.type(input, "Segunda{Enter}");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const bodies = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
+    expect(bodies[0]).toEqual({ question: "Primera", locale: "es" });
+    expect(bodies[1]).toEqual({ question: "Segunda", locale: "es", previous: ["Primera"] });
   });
 
   it("returns the caret to the composer after a typed send on a fine pointer", async () => {
@@ -329,7 +367,7 @@ describe("PortfolioAsk", () => {
               answer: "Marc works on **agents**.\n\n- **Focus:** LLM tooling (about.md).",
               citations: [{ source_path: "about.md", chunk_index: 0, distance: 0.2 }],
               embedding_model: "local/x",
-              chat_model: "claude-sonnet-5-5",
+              chat_model: "claude-sonnet-5-6",
               run_id: null,
             });
       }),

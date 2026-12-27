@@ -5,6 +5,7 @@ import {
   databaseUrl,
   guardAskRequest,
   maxAskBodyBytes,
+  previousQuestions,
   publicError,
   runAsk,
   validateQuestion,
@@ -57,7 +58,16 @@ export async function POST(request: Request) {
       return askJson({ error: parsed.error }, 400);
     }
 
-    const result = await runAsk(parsed.question, apiKey, localeFromBody(body));
+    const result = await runAsk(
+      parsed.question,
+      apiKey,
+      localeFromBody(body),
+      previousQuestions(
+        body && typeof body === "object" && "previous" in body
+          ? (body as { previous: unknown }).previous
+          : undefined,
+      ),
+    );
     return askJson(result, 200);
   } catch (error) {
     // Do not log `error`: driver messages can include the question and the connection string.

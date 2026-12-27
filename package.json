@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/rag/sync-on-deploy.mjs",
     "start": "next start",
     "prebuild": "node scripts/copy-pdf-worker.mjs && node scripts/gen-tokens.mjs && node scripts/audit-snapshot.mjs",
     "postinstall": "node scripts/copy-pdf-worker.mjs && node scripts/install-git-hooks.mjs",

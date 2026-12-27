@@ -22,6 +22,7 @@ describe("ask copy drift", () => {
         "askError",
         "askRetry",
         "askUnavailable",
+        "askAbstain",
         "askCitations",
         "askSamplesLabel",
         "askSamples",
@@ -60,6 +61,17 @@ describe("ask copy drift", () => {
     }
   });
 
+  it("never shows visitors setup instructions", () => {
+    for (const locale of LOCALES) {
+      const { askUnavailable, askError, askSourcesEmpty, askAbstain } = copy[locale];
+      for (const text of [askUnavailable, askError, askSourcesEmpty, askAbstain]) {
+        expect(text, locale).not.toMatch(/Neon|DATABASE_URL|npm run|Anthropic/);
+      }
+      expect(askUnavailable, locale).toContain("developer@marcfors.com");
+      expect(askAbstain, locale).toContain("developer@marcfors.com");
+    }
+  });
+
   it("assembles page and widget strings from the page locale", () => {
     for (const locale of LOCALES) {
       const page = portfolioAskStrings(copy[locale]);
@@ -73,6 +85,7 @@ describe("ask copy drift", () => {
       expect(page.error).toBe(copy[locale].askError);
       expect(page.retry).toBe(copy[locale].askRetry);
       expect(page.unavailable).toBe(copy[locale].askUnavailable);
+      expect(page.abstain).toBe(copy[locale].askAbstain);
       expect(page.citations).toBe(copy[locale].askCitations);
       expect(page.samplesLabel).toBe(copy[locale].askSamplesLabel);
       expect(page.samples).toEqual(copy[locale].askSamples);

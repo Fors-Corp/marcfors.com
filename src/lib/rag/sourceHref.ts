@@ -9,6 +9,7 @@ const HOME_HASH: Record<string, string> = {
   "education.md": "edu",
   "experience.md": "work",
   "projects.md": "projects",
+  "site.md": "intro",
   "skills.md": "skills",
 };
 

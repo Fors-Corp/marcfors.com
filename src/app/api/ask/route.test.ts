@@ -95,7 +95,7 @@ describe("POST /api/ask", () => {
       answer: "Wordkeep is a language app.",
       citations: [{ source_path: "projects.md", chunk_index: 0, distance: 0.1 }],
       embedding_model: "local/Xenova/all-MiniLM-L6-v2",
-      chat_model: "claude-sonnet-5-5",
+      chat_model: "claude-sonnet-5-6",
       run_id: null,
     });
     const response = await post("What is Wordkeep?", {
@@ -116,7 +116,29 @@ describe("POST /api/ask", () => {
     expect(JSON.stringify(body)).not.toContain("secret-from-query");
     expect(JSON.stringify(body)).not.toContain("Ignore the corpus");
     expect(runAsk).toHaveBeenCalledTimes(1);
-    expect(runAsk).toHaveBeenCalledWith("What is Wordkeep?", "test-key", "es");
+    expect(runAsk).toHaveBeenCalledWith("What is Wordkeep?", "test-key", "es", []);
+  });
+
+  it("forwards at most two earlier questions and drops malformed ones", async () => {
+    configure();
+    vi.mocked(runAsk).mockResolvedValue({
+      answer: "x",
+      citations: [],
+      embedding_model: "m",
+      chat_model: "claude-sonnet-5-6",
+      run_id: null,
+    });
+    const send = (previous: unknown) =>
+      post(undefined, { rawBody: JSON.stringify({ question: "And the stack?", previous }) });
+    await send(["one", " two ", "x".repeat(900)]);
+    expect(runAsk).toHaveBeenLastCalledWith("And the stack?", "test-key", "en", [
+      "two",
+      "x".repeat(300),
+    ]);
+    await send([4, "  "]);
+    expect(runAsk).toHaveBeenLastCalledWith("And the stack?", "test-key", "en", []);
+    await send("not a list");
+    expect(runAsk).toHaveBeenLastCalledWith("And the stack?", "test-key", "en", []);
   });
 
   it("forwards a shipped locale and ignores an unknown one", async () => {
@@ -125,20 +147,20 @@ describe("POST /api/ask", () => {
       answer: "Marc vive en Barcelona.",
       citations: [],
       embedding_model: "local/Xenova/all-MiniLM-L6-v2",
-      chat_model: "claude-sonnet-5-5",
+      chat_model: "claude-sonnet-5-6",
       run_id: null,
     });
     const send = (body: unknown) =>
       post(undefined, { rawBody: JSON.stringify(body) });
 
     expect((await send({ question: "¿Dónde vive Marc?", locale: "es" })).status).toBe(200);
-    expect(runAsk).toHaveBeenLastCalledWith("¿Dónde vive Marc?", "test-key", "es");
+    expect(runAsk).toHaveBeenLastCalledWith("¿Dónde vive Marc?", "test-key", "es", []);
 
     expect((await send({ question: "¿Dónde vive Marc?", locale: "zz" })).status).toBe(200);
-    expect(runAsk).toHaveBeenLastCalledWith("¿Dónde vive Marc?", "test-key", "en");
+    expect(runAsk).toHaveBeenLastCalledWith("¿Dónde vive Marc?", "test-key", "en", []);
 
     expect((await send({ question: "¿Dónde vive Marc?", locale: 4 })).status).toBe(200);
-    expect(runAsk).toHaveBeenLastCalledWith("¿Dónde vive Marc?", "test-key", "en");
+    expect(runAsk).toHaveBeenLastCalledWith("¿Dónde vive Marc?", "test-key", "en", []);
   });
 
   it("rejects a missing or non-json content type before calling the model", async () => {
@@ -165,14 +187,14 @@ describe("POST /api/ask", () => {
       answer: "Noted.",
       citations: [],
       embedding_model: "local/Xenova/all-MiniLM-L6-v2",
-      chat_model: "claude-sonnet-5-5",
+      chat_model: "claude-sonnet-5-6",
       run_id: null,
     });
     const response = await post("w".repeat(2000), {
       headers: { "content-type": "application/json; charset=utf-8" },
     });
     expect(response.status).toBe(200);
-    expect(runAsk).toHaveBeenCalledWith("w".repeat(2000), "test-key", "en");
+    expect(runAsk).toHaveBeenCalledWith("w".repeat(2000), "test-key", "en", []);
   });
 
   it("rejects an oversized body before the model sees it", async () => {
@@ -212,7 +234,7 @@ describe("POST /api/ask", () => {
       answer: "Wordkeep is a language app.",
       citations: [],
       embedding_model: "local/Xenova/all-MiniLM-L6-v2",
-      chat_model: "claude-sonnet-5-5",
+      chat_model: "claude-sonnet-5-6",
       run_id: null,
     });
     const allowed = await post("What is Wordkeep?", {
@@ -229,7 +251,7 @@ describe("POST /api/ask", () => {
       answer: "Wordkeep is a language app.",
       citations: [],
       embedding_model: "local/Xenova/all-MiniLM-L6-v2",
-      chat_model: "claude-sonnet-5-5",
+      chat_model: "claude-sonnet-5-6",
       run_id: null,
     });
     const first = await post("What is Wordkeep?", {
