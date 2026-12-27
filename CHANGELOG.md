@@ -15,13 +15,15 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 - Home titles, descriptions, hero lede and the facts heading target "AI Software Engineer" (for example "Marc Fors — AI Software Engineer in Barcelona · Fors Corp"). The two current roles stay separate and keep their titles.
 - The hero says it is open to AI engineering roles as well as partnerships, and sits beside the word graph on a desktop instead of above it.
-- The header is one row on a desktop and two on a phone (98px, was 274px). Hire me is its one filled control; Support is a quiet link, and on phones stays in Contact and the footer only. The "Atlas live" pill, the Source link and the four tiles under the graph are gone.
+- The header is one row on a desktop and two on a phone (98px in English, was 274px). Hire me is its one filled control; Support is a quiet link, and on phones stays in Contact and the footer only. The "Atlas live" pill, the Source link and the four tiles under the graph are gone.
 - Selected work shows six full cards, then compact ones. Cards open with the first sentences of each blurb; the case study keeps the rest. LMaaS, forsight and Fors Design System move ahead of Fors Photography.
 - The homepage document is about 17% smaller over the wire. The stylesheet is imported by the locale layout, so it is no longer sent a second time for the not-found shell.
 
 ### Fixed
 
 - The word graph settles into a readable layout. Repulsion was so strong that 48 of its 56 words ended up stacked on the walls and corners.
+
+- Dependencies are current: Next.js 16.5.3, simple-icons 16.42, Playwright 1.66, jsdom 31.3, TypeScript 6.0 and the CodeQL and Pages actions. TypeScript 7 waits for typescript-eslint, which supports versions below 6.1.
 
 ### Security
 
