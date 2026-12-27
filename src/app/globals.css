@@ -1321,6 +1321,29 @@ footer a {
   .chrome-menu-trigger { padding: 0 10px; }
   .langs-menu .chrome-menu-trigger .lang-code { display: none; }
 }
+/* Translated labels run up to a third longer than English. The heart alone
+   stands for the tip link there (its text stays its accessible name). */
+@media (min-width: 1100px) {
+  .nav:not(:lang(en)) { column-gap: 10px; }
+  .nav:not(:lang(en)) .nav-support { gap: 0; font-size: 0; }
+  .themes-menu:not(:lang(en)) .chrome-menu-label { display: none; }
+}
+/* Tablets and sideways phones: the two links that live elsewhere on the page
+   give way, so the name and the menu share one row. */
+@media (max-width: 1099px) {
+  .top { padding-block: var(--s-2); }
+  /* The Ask launcher is already pinned to the corner. */
+  .nav > a[href$="/ask"] { display: none; }
+  /* Still one tap away in Contact and the footer. */
+  .nav .nav-support { display: none; }
+  /* Hire writes to the same mailbox, and a third link wraps the row in every
+     translation. */
+  .nav > a[href="#contact"] { display: none; }
+}
+/* A sideways phone is under 500px tall; a pinned header would take a quarter. */
+@media (max-height: 500px) {
+  .top { position: static; }
+}
 
 @media (max-width: 720px) {
   .job { grid-template-columns: 1fr; gap: var(--s-2); }
@@ -1337,11 +1360,15 @@ footer a {
   .brand { order: -2; margin-right: auto; }
   .chrome-menu { order: -1; margin-left: 0; }
   .top [id="desk-defer-theme"] { order: -1; }
-  /* The Ask launcher is already pinned to the corner. */
-  .nav > a[href$="/ask"] { display: none; }
-  /* Still one tap away in Contact and the footer. */
-  .nav .nav-support { display: none; }
-  .nav .nav-hire { margin-left: auto; }
+  .nav .nav-hire { margin-left: auto; padding-inline: var(--s-3); }
+  /* On the homepage the two rows are a grid, so a long translation or a wide
+     system font breaks a label in two instead of adding a third row. */
+  .top:has(.nav-hire) {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, max-content) 1fr auto auto;
+  }
+  .top:has(.nav-hire) .brand { grid-column: span 3; }
+  .top .nav-hire { grid-column: 3 / -1; justify-self: end; }
   .project-card--compact .chips { display: none; }
   .atlas-hero-intro {
     padding: 14px 14px var(--s-4);
@@ -1369,13 +1396,22 @@ footer a {
   .cta { width: 100%; }
   .atlas-hero-intro .cta.ghost { flex: 1 1 0; width: auto; }
   .links a { flex: 1 1 auto; }
+  /* Three actions fit one row instead of leaving the third on its own. */
+  .project-card .links { letter-spacing: 0.06em; }
+  .project-card .links a { padding-inline: var(--s-2); }
+  /* Name and way back share one row. */
+  .top > .back-link { padding-inline: var(--s-3); letter-spacing: 0.04em; font-size: var(--t-xs); }
+  .top > .back-link .btn-arrow { display: none; }
+  .ask-shell:not(.ask-shell-widget) .ask-thread { min-height: 0; }
+  footer a { display: inline-block; padding-block: var(--s-1); }
   .repo-row { grid-template-columns: minmax(0, 1fr); }
   .tip { width: min(240px, 86vw); }
   .signal-rail { width: 2px; }
   .nav > a {
-    font-size: var(--t-xs);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: var(--t-ui);
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.2;
   }
 }
 
@@ -1591,6 +1627,9 @@ footer a {
 .hero-facts .hero-email {
   font: inherit;
   color: var(--brass);
+}
+@media (max-width: 400px) {
+  .top:has(> .back-link) .brand-mark { display: none; }
 }
 @media (max-width: 360px) {
   .brand .brand-mark { display: none; }

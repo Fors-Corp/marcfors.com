@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import { AskChatWidget } from "@/components/AskChatWidget";
 import { askChatWidgetStrings } from "@/lib/askStrings";
+import { ASK_FULLSCREEN_QUERY } from "@/lib/askFabViewport";
 import { copy } from "@/data/copy";
 
 configure({ defaultIgnore: "script, style, .vh" });
@@ -70,6 +71,25 @@ function jsonResponse(payload: unknown, init: { ok?: boolean; status?: number } 
 }
 
 describe("AskChatWidget", () => {
+  it.each([
+    [true, "a phone, where the chat covers the page"],
+    [false, "a desktop, where the page stays in view"],
+  ])("sets inert=%s behind the open chat on %s", async (matches) => {
+    const user = userEvent.setup();
+    vi.stubGlobal("matchMedia", (media: string) => ({
+      media,
+      matches: matches && media === ASK_FULLSCREEN_QUERY,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    render(<PageWithAsk />);
+    const page = document.querySelector<HTMLElement>("[data-page-root]")!;
+    await user.click(screen.getByRole("button", { name: strings.open }));
+    expect(Boolean(page.inert)).toBe(matches);
+    await user.click(screen.getByRole("button", { name: strings.close }));
+    expect(page.inert).toBeFalsy();
+  });
+
   it("starts closed and can be opened then closed", async () => {
     const user = userEvent.setup();
     vi.stubGlobal(

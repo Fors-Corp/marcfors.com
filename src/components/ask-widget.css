@@ -5,6 +5,8 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  /* Page sections carry a bottom margin, which lifted the panel off its corner. */
+  margin: 0;
   height: auto;
   max-height: min(
     70dvh,
@@ -194,29 +196,63 @@
   }
 }
 
-/* Phone: full-width sheet above the home indicator / soft keyboard. */
-@media (max-width: 640px) {
+/* Phone, upright or sideways: the chat takes the whole visible screen, and
+   shrinks with it when the soft keyboard opens (--ask-vv-*). A floating card
+   left a sideways phone one line of conversation. Same query as
+   ASK_FULLSCREEN_QUERY in askFabViewport.ts, which makes the page inert. */
+@media (max-width: 640px), (max-height: 500px) and (max-width: 1024px) {
+  html:has(.ask-fab-open) {
+    overflow: hidden;
+  }
+  .ask-fab.ask-fab-open {
+    --ask-fab-pad: 0.75rem;
+    inset-inline: 0;
+    inset-block-end: var(--ask-vv-bottom);
+    width: auto;
+  }
   .ask-fab-panel {
-    /* Cap to the visible viewport — a fixed 75dvh sheet sits under the keys. */
-    height: min(75dvh, calc(var(--ask-vv-height) - var(--ask-bottom) - 0.5rem));
-    max-height: calc(var(--ask-vv-height) - var(--ask-bottom) - 0.5rem);
+    height: var(--ask-vv-height);
+    max-height: none;
+    border: 0;
+    border-radius: var(--r-none);
+    /* --panel is translucent; the page must not read through a full screen. */
+    background: linear-gradient(var(--panel), var(--panel)), var(--ink);
+    backdrop-filter: none;
+    box-shadow: none;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  .ask-fab-chrome {
+    flex-wrap: nowrap;
+    padding-block: var(--s-1);
+  }
+  .ask-fab-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .ask-shell.ask-shell-widget .ask-turn,
+  .ask-shell.ask-shell-widget .ask-answer,
+  .ask-shell.ask-shell-widget .ask-turn p,
+  .ask-shell.ask-shell-widget .ask-answer li {
+    font-size: var(--t-base);
+    line-height: 1.45;
   }
   .ask-shell.ask-shell-widget .ask-sample {
     min-width: 44px;
     min-height: 44px;
-    max-width: 16rem;
-  }
-  .ask-shell.ask-shell-widget .ask-composer {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .ask-shell.ask-shell-widget .ask-composer textarea,
-  .ask-shell.ask-shell-widget .ask-submit {
-    min-height: 44px;
+    font-size: var(--t-body-sm);
   }
   .ask-shell.ask-shell-widget .ask-composer textarea {
-    height: 4.5rem;
+    height: 48px;
+    min-height: 44px;
     font-size: var(--t-md);
     line-height: 1.35;
+  }
+  /* One line until the visitor types; the hint is long in some languages. */
+  .ask-shell.ask-shell-widget .ask-composer textarea::placeholder {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .ask-shell.ask-shell-widget .ask-submit {
     width: auto;
@@ -224,12 +260,33 @@
   }
 }
 
-@media (max-width: 340px) {
-  .ask-shell.ask-shell-widget .ask-composer {
-    grid-template-columns: minmax(0, 1fr);
+/* Upright phone: samples stack while the conversation is empty, so none is
+   cut off at the edge. */
+@media (max-width: 640px) and (min-height: 501px) {
+  .ask-shell.ask-shell-widget .ask-samples ul {
+    flex-direction: column;
+    align-items: flex-start;
   }
-  .ask-shell.ask-shell-widget .ask-submit {
-    width: 100%;
+  .ask-shell.ask-shell-widget .ask-sample {
+    max-width: 100%;
+  }
+}
+
+/* Sideways phone: every line of height goes to the conversation. */
+@media (max-height: 500px) and (max-width: 1024px) {
+  .ask-shell.ask-shell-widget .ask-samples-toggle {
+    display: none;
+  }
+  .ask-shell.ask-shell-widget {
+    gap: var(--s-1);
+    padding-block: var(--s-2);
+  }
+  .ask-shell.ask-shell-widget .ask-composer {
+    padding-block-start: var(--s-2);
+  }
+  .ask-shell.ask-shell-widget .ask-composer textarea {
+    height: 44px;
+    max-height: 4.5rem;
   }
 }
 

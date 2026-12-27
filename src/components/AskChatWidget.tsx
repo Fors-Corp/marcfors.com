@@ -14,7 +14,7 @@ import {
   PortfolioAsk,
   type PortfolioAskStrings,
 } from "@/components/PortfolioAsk";
-import { askFabViewportInsets } from "@/lib/askFabViewport";
+import { ASK_FULLSCREEN_QUERY, askFabViewportInsets } from "@/lib/askFabViewport";
 import type { Locale } from "@/lib/locale";
 
 const STORAGE_KEY = "marcfors-ask-widget-open";
@@ -168,6 +168,25 @@ export function AskChatWidget({
       vv.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
       clear();
+    };
+  }, [onAskPage, open]);
+
+  // Full screen on a phone: nothing behind the chat can be seen, so nothing
+  // behind it should take focus either. Runs before the focus effect below, so
+  // the page is reachable again by the time a source link moves focus to it.
+  useEffect(() => {
+    if (!open || onAskPage || typeof window.matchMedia !== "function") return;
+    const page = document.querySelector<HTMLElement>("[data-page-root]");
+    if (!page || page.contains(fabRef.current)) return;
+    const query = window.matchMedia(ASK_FULLSCREEN_QUERY);
+    const sync = () => {
+      page.inert = query.matches;
+    };
+    sync();
+    query.addEventListener?.("change", sync);
+    return () => {
+      query.removeEventListener?.("change", sync);
+      page.inert = false;
     };
   }, [onAskPage, open]);
 
