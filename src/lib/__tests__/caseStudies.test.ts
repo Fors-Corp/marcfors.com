@@ -1,5 +1,7 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { caseStudyBody, caseStudyBySlug, listCaseStudySlugs } from "@/data/caseStudies";
+import { caseStudyBody, caseStudyBySlug, listCaseStudySlugs, SHOT_WIDTHS, shotPath, shotSize } from "@/data/caseStudies";
 import { LOCALES } from "@/lib/locale";
 
 describe("case studies", () => {
@@ -17,6 +19,8 @@ describe("case studies", () => {
       "francesc-cescju",
       "fors-corp",
       "ferretodo-lepant",
+      "fors-torrent",
+      "fors-plotter-serie",
       "iterm-studio",
       "lmaas",
       "forsight",
@@ -108,6 +112,26 @@ describe("case studies", () => {
         expect(body, `${locale}: ${fact}`).toMatch(new RegExp(fact));
       }
       expect(body).not.toMatch(/@gmail\.com|mailto:|tel:/i);
+    }
+  });
+
+  it("documents Fors Torrent and Fors Plotter Serie with their source, agent and limits, in every locale", () => {
+    const facts = {
+      "fors-torrent": ["torrent-service", "libtorrent", "0.12.1", "121", "AppImage", "clang-tidy"],
+      "fors-plotter-serie": ["Arduino IDE 2", "Electron", "React", "TypeScript", "64", "CSV", "Playwright", "0.3.0"],
+    };
+    const repos = { "fors-torrent": "torrent", "fors-plotter-serie": "fors-plotter-serie" };
+    for (const slug of ["fors-torrent", "fors-plotter-serie"] as const) {
+      for (const locale of LOCALES) {
+        const study = caseStudyBySlug(slug, locale);
+        expect(study?.repo).toBe(`https://github.com/marcfs31/${repos[slug]}`);
+        expect(study?.live).toBeUndefined();
+        const body = caseStudyBody(slug, locale)!;
+        for (const fact of ["Claude Opus 5.6", ...facts[slug]]) {
+          expect(body, `${slug}/${locale}: ${fact}`).toContain(fact);
+        }
+        expect(body).not.toMatch(/@gmail\.com|mailto:|tel:/i);
+      }
     }
   });
 
@@ -230,6 +254,32 @@ describe("case studies", () => {
     const study = caseStudyBySlug("fors-design-system", "en");
     expect(study?.repo).toBe("https://github.com/Fors-Corp/fors-design-system");
     expect(study?.live).toBe("https://fors-corp.github.io/fors-design-system/");
+  });
+
+  it("shows a screenshot of the product, captioned in every locale", () => {
+    const withShot = listCaseStudySlugs().filter((slug) => caseStudyBySlug(slug, "en")?.shot);
+    // Marc asked for these two by name; the others may come and go.
+    expect(withShot).toEqual(expect.arrayContaining(["fors-torrent", "fors-plotter-serie"]));
+
+    for (const slug of withShot) {
+      const captions = LOCALES.map((locale) => caseStudyBySlug(slug, locale)?.shot);
+      expect(captions.every(Boolean), slug).toBe(true);
+      expect(new Set(captions).size, `${slug} captions translated`).toBe(LOCALES.length);
+      const { width, height } = shotSize(slug);
+      expect(width, slug).toBe(SHOT_WIDTHS[SHOT_WIDTHS.length - 1]);
+      expect(width / height, slug).toBeGreaterThan(1.5);
+      for (const w of SHOT_WIDTHS) {
+        const { size } = fs.statSync(path.join(process.cwd(), "public", shotPath(slug, w)));
+        expect(size, shotPath(slug, w)).toBeLessThan(120 * 1024);
+      }
+    }
+  });
+
+  it("keeps no screenshot file that no case study shows", () => {
+    const used = listCaseStudySlugs()
+      .filter((slug) => caseStudyBySlug(slug, "en")?.shot)
+      .flatMap((slug) => SHOT_WIDTHS.map((w) => path.basename(shotPath(slug, w))));
+    expect(fs.readdirSync(path.join(process.cwd(), "public", "work")).sort()).toEqual(used.sort());
   });
 
   it("returns undefined for an unknown slug or a locale with no file", () => {

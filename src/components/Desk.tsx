@@ -176,7 +176,6 @@ export function Desk({
   const hits = t.hits;
   const tokens = [...hits, ...RECRUITER_TOKENS];
   const spotlight = featured.filter((item) => item.spotlight);
-  const restWork = featured.filter((item) => !item.spotlight);
   // Settled at build time: the hero snapshot draws it, the canvas reuses it.
   const atlasLayout = settledAtlasLayout();
 
@@ -301,20 +300,6 @@ export function Desk({
                 <ProjectCard key={project.name} project={project} locale={locale} compact />
               ))}
             </div>
-            {restWork.length > 0 ? (
-              <div className="rest-work">
-                {restWork.map((project) => (
-                  <div className="repo-row" key={project.name}>
-                    <div>
-                      <strong>{project.name}</strong>
-                      {project.private ? <span className="badge private repo-badge">{t.private}</span> : null}
-                      <div className="muted">{project.blurb[locale]}</div>
-                    </div>
-                    {projectLinks(project, locale)}
-                  </div>
-                ))}
-              </div>
-            ) : null}
           </section>
 
           <section id="work" className="section reveal">

@@ -58,6 +58,7 @@ export const ui: UiCopy = {
   source: "Código",
   sourceFor: "Código-fonte de {project}",
   liveFor: "Ver ao vivo: {project}",
+  screenshotOf: "Captura de ecrã de {project}",
   caseStudyFor: "Estudo de caso de {project}",
   live: "Ao vivo",
   viewLive: "Ver ao vivo",
@@ -210,7 +211,7 @@ export const experience: readonly Job[] = [
 
 export const careerBreak: CareerBreak = [
   {
-    when: "Dez 2025 — presente",
+    when: "Nov 2026 — presente",
     title: "CEO e CTO",
     body: "Fundei a Fors Corp para construir tecnologia inteligente, acessível e segura: sistemas de IA, ativos digitais e ciberdefesa. Sou CEO, CTO e o engenheiro que entrega o código. Os agentes LLM são a equipa de entrega. Trabalho a partir de Barcelona, aberto a parcerias estratégicas e produto à medida em toda a UE. Portfólios: marcfors.com e forscorp.es.",
   },

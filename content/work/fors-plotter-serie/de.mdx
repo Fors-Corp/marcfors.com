@@ -1,0 +1,29 @@
+---
+project: "Fors Plotter Serie"
+stack:
+  - "Electron"
+  - "React"
+  - "TypeScript"
+  - "uPlot"
+  - "Arduino"
+repo: "https://github.com/marcfs31/fors-plotter-serie"
+order: 9
+description: "Ein Live-Plotter für Arduino und andere Boards, die auf eine serielle Schnittstelle schreiben, als Desktop-App und als Erweiterung für Arduino IDE 2. Er liest dieselbe Ausgabe wie der Arduino Serial Plotter, Sketches laufen also unverändert. Mit Claude Opus 5.6 gebaut. Öffentlicher Quellcode."
+shot: "Vier Live-Signale aus der eingebauten Demo, ohne angeschlossenes Board."
+---
+
+## Problem
+
+Der Serial Plotter in Arduino IDE 2 zeigt 8 Signale und 50 Messwerte. Zoomen, Gesehenes speichern oder zwei Boards vergleichen geht nicht. Ich wollte einen Plotter, der dieselbe Ausgabe liest, damit kein Sketch geändert werden muss, und der die Daten behält.
+
+## Ansatz
+
+Die App ist mit Electron, React und TypeScript gebaut; Parser, Speicher und Ansichtslogik liegen in einem Kern ohne Oberflächencode. Sie zeichnet bis zu 64 Signale und behält bis zu 1.000.000 Messwerte, mit Zoom, fester Skala, einem Feld pro Signal sowie Minimum, Mittelwert und Maximum. Sie liest mehrere Boards oder eine Netzwerkquelle gleichzeitig, ergänzt berechnete Signale wie einen gleitenden Mittelwert und speichert und öffnet Aufzeichnungen als CSV.
+
+Schwierig war das Teilen der Schnittstelle. Unter macOS und Linux sperrt die App sie nie: Etwa einmal pro Sekunde prüft sie, ob ein anderes Programm, etwa ein Arduino-Upload, sie geöffnet hat, macht Platz und verbindet sich danach neu. Windows gibt eine Schnittstelle immer nur einem Programm, deshalb gibt die IDE-Erweiterung sie frei, sobald die IDE fertig kompiliert hat, und verbindet sich nach dem Upload wieder.
+
+Claude Opus 5.6 schrieb den Code unter meiner Leitung. Unit-Tests decken den Kern ab, und Playwright steuert die echte App mit simulierten Boards.
+
+## Ergebnis
+
+Version 0.3.0 gibt es für macOS, Windows und Linux sowie als IDE-Erweiterung, auf Englisch, Spanisch und Katalanisch. Die Builds sind nicht mit einem kostenpflichtigen Zertifikat signiert, daher erscheint beim ersten Start eine Warnung. Der Quellcode ist öffentlich lesbar, aber nicht Open Source: Eine Wiederverwendung braucht eine Erlaubnis.

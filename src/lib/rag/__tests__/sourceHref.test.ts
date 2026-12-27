@@ -35,10 +35,7 @@ describe("sourceHref", () => {
 
   it("keeps projects without a case study on the projects section", () => {
     expect(sourceHref("projects/fileshelf.md", "en")).toBe("/#projects");
-    expect(sourceHref("projects/media-downloader.md", "es")).toBe("/es/#projects");
-    expect(sourceHref("projects/spotiapp.md", "fr")).toBe("/fr/#projects");
-    expect(sourceHref("projects/gh-dashboard.md", "en")).toBe("/#projects");
-    expect(sourceHref("projects/business-manager.md", "de")).toBe("/de/#projects");
+    expect(sourceHref("projects/fileshelf.md", "es")).toBe("/es/#projects");
     expect(sourceHref("work/fileshelf.md", "en")).toBe("/work/fileshelf");
   });
 });

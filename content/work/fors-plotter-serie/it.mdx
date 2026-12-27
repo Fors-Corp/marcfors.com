@@ -1,0 +1,29 @@
+---
+project: "Fors Plotter Serie"
+stack:
+  - "Electron"
+  - "React"
+  - "TypeScript"
+  - "uPlot"
+  - "Arduino"
+repo: "https://github.com/marcfs31/fors-plotter-serie"
+order: 9
+description: "Un plotter in tempo reale per Arduino e altre schede che scrivono su una porta seriale, come app desktop e come estensione di Arduino IDE 2. Legge lo stesso output del Serial Plotter di Arduino, quindi gli sketch funzionano senza modifiche. Realizzato con Claude Opus 5.6. Codice pubblico."
+shot: "Quattro segnali dal vivo dalla demo integrata, senza scheda collegata."
+---
+
+## Problema
+
+Il Serial Plotter di Arduino IDE 2 mostra 8 segnali e 50 campioni. Non permette di ingrandire, salvare ciò che si è visto o confrontare due schede. Volevo un plotter che leggesse lo stesso output, per non dover cambiare nessuno sketch, e che conservasse i dati.
+
+## Approccio
+
+L'app è realizzata con Electron, React e TypeScript, e l'analisi, l'archiviazione e la logica della vista stanno in un nucleo senza codice di interfaccia. Traccia fino a 64 segnali e conserva fino a 1.000.000 di campioni, con zoom, scala fissa, un riquadro per segnale e minimo, media e massimo. Legge più schede o una sorgente di rete insieme, aggiunge segnali calcolati come una media mobile e salva e riapre le registrazioni in CSV.
+
+La parte difficile è stata condividere la porta. Su macOS e Linux l'app non la blocca mai: circa una volta al secondo controlla se un altro programma, come un caricamento di Arduino, l'ha aperta, si fa da parte e si riconnette. Windows concede una porta a un solo programma alla volta, quindi l'estensione la rilascia quando l'IDE finisce di compilare e si riconnette dopo il caricamento.
+
+Claude Opus 5.6 ha scritto il codice sotto la mia direzione. I test unitari coprono il nucleo e Playwright guida l'app reale con schede simulate.
+
+## Risultato
+
+La versione 0.3.0 è disponibile per macOS, Windows e Linux, oltre all'estensione per l'IDE, in inglese, spagnolo e catalano. Non è firmata con un certificato a pagamento, quindi al primo avvio compare un avviso. Il codice è pubblico da leggere, ma non è open source: per riutilizzarlo serve un permesso.

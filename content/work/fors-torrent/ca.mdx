@@ -1,0 +1,28 @@
+---
+project: "Fors Torrent"
+stack:
+  - "C++20"
+  - "Qt 6"
+  - "libtorrent"
+  - "CMake"
+repo: "https://github.com/marcfs31/torrent"
+order: 8
+description: "Un gestor de descàrregues torrent per a macOS, Windows i Linux, en C++20 amb Qt 6 i libtorrent. Una app d'escriptori i una línia d'ordres gestionen les mateixes descàrregues a través d'un únic servei en segon pla. Fet amb Claude Opus 5.6. Codi públic."
+shot: "La finestra principal en mode demo, amb torrents inventats."
+---
+
+## Problema
+
+La majoria de clients torrent lliguen la descàrrega a una finestra: si la tanques, o treballes per SSH, necessites un altre programa amb la seva pròpia llista. Volia un sol conjunt de descàrregues que es pogués gestionar des d'una app d'escriptori i des del terminal, en tres sistemes operatius. També era una prova de fins on pot portar un agent d'IA un projecte natiu en C++ quan els controls són estrictes.
+
+## Enfocament
+
+Un servei en segon pla, `torrent-service`, és l'amo de totes les descàrregues. L'app d'escriptori i l'ordre `torrent` en són clients. Es comuniquen en JSON, un missatge per línia, per un sòcol local a macOS i Linux i per una canonada amb nom a Windows. Només s'hi pot connectar l'usuari que executa el servei, que no obre cap port de xarxa per al control. Una única carpeta del codi fa servir libtorrent.
+
+L'app admet enllaços magnet, fitxers `.torrent` i enllaços web, selecció de fitxers, cua, límits de velocitat i de compartició, un horari setmanal i una carpeta vigilada. És en anglès, castellà i català, i una prova detecta les traduccions que falten. La línia d'ordres es completa amb el tabulador a bash, zsh, fish i PowerShell.
+
+Claude Opus 5.6 va escriure el codi sota la meva direcció. Cada canvi passa per GitHub Actions a Linux, Windows i els dos tipus de Mac: 121 casos de prova, clang-format, clang-tidy i comprovacions dels paquets acabats. Les proves només fan servir parells del mateix ordinador.
+
+## Resultat
+
+Versió 0.12.1, amb unes 12.000 línies de C++ i paquets per als tres sistemes: signats i notaritzats per a macOS, un instal·lador per a Windows i `.deb`, `.rpm` i AppImage per a Linux. És una versió primerenca i l'instal·lador de Windows encara no està signat. El codi és públic per llegir-lo, però no és codi obert: reutilitzar-lo requereix permís.

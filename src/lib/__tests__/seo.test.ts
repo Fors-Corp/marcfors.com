@@ -156,6 +156,7 @@ describe("case study JSON-LD", () => {
     expect(work["@type"]).toBe(study.repo ? "SoftwareSourceCode" : "CreativeWork");
     expect(work.author).toEqual({ "@id": PERSON_ID });
     expect(work.description).toBe(study.description);
+    if (study.shot) expect(work.image).toBe(`${SITE_URL}/work/${slug}-1600.webp`);
     if (study.repo) expect(work.codeRepository).toBe(study.repo);
   });
 

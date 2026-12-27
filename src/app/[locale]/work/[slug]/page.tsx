@@ -6,6 +6,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { NameWordmark } from "@/components/NameWordmark";
 import { ButtonArrow } from "@/components/ButtonArrow";
 import { JsonLd } from "@/components/JsonLd";
+import { CaseShot } from "@/components/CaseShot";
 import { TechnologyChips } from "@/components/TechnologyChips";
 import { WordAtlasLazy } from "@/components/WordAtlasLazy";
 import { AtlasSnapshot } from "@/components/AtlasSnapshot";
@@ -118,6 +119,9 @@ export default async function CaseStudyPage({
               </a>
             ) : null}
           </div>
+        ) : null}
+        {study.shot ? (
+          <CaseShot slug={slug} project={study.project} caption={study.shot} altTemplate={t.screenshotOf} />
         ) : null}
         <div className="case-body">
           <Content />

@@ -1,0 +1,29 @@
+---
+project: "Fors Plotter Serie"
+stack:
+  - "Electron"
+  - "React"
+  - "TypeScript"
+  - "uPlot"
+  - "Arduino"
+repo: "https://github.com/marcfs31/fors-plotter-serie"
+order: 9
+description: "Un traceur en direct pour Arduino et les autres cartes qui écrivent sur un port série, sous forme d'application de bureau et d'extension pour Arduino IDE 2. Il lit la même sortie que le Serial Plotter d'Arduino : les sketches fonctionnent sans changement. Réalisé avec Claude Opus 5.6. Code source public."
+shot: "Quatre signaux en direct de la démo intégrée, sans carte connectée."
+---
+
+## Problème
+
+Le Serial Plotter d'Arduino IDE 2 affiche 8 signaux et 50 échantillons. Impossible de zoomer, d'enregistrer ce que l'on a vu ou de comparer deux cartes. Je voulais un traceur qui lise la même sortie, pour ne modifier aucun sketch, et qui conserve les données.
+
+## Approche
+
+L'application est réalisée avec Electron, React et TypeScript ; l'analyse, le stockage et la logique d'affichage se trouvent dans un noyau sans code d'interface. Elle trace jusqu'à 64 signaux et conserve jusqu'à 1 000 000 d'échantillons, avec zoom, échelle fixe, un panneau par signal, ainsi que minimum, moyenne et maximum. Elle lit plusieurs cartes ou une source réseau à la fois, ajoute des signaux calculés comme une moyenne mobile, et enregistre et rouvre les mesures en CSV.
+
+Le plus difficile a été de partager le port. Sous macOS et Linux, l'application ne le verrouille jamais : environ une fois par seconde, elle vérifie si un autre programme, comme un téléversement Arduino, l'a ouvert, s'efface, puis se reconnecte. Windows n'accorde un port qu'à un programme à la fois : l'extension le libère donc quand l'IDE a fini de compiler et se reconnecte après le téléversement.
+
+Claude Opus 5.6 a écrit le code sous ma direction. Des tests unitaires couvrent le noyau, et Playwright pilote la vraie application avec des cartes simulées.
+
+## Résultat
+
+La version 0.3.0 existe pour macOS, Windows et Linux, avec l'extension pour l'IDE, en anglais, en espagnol et en catalan. Elle n'est pas signée avec un certificat payant : le premier démarrage affiche donc un avertissement. Le code source est public à la lecture, mais n'est pas open source : toute réutilisation demande une autorisation.

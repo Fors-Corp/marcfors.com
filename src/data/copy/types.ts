@@ -74,6 +74,8 @@ export type UiCopy = {
   /** aria-label templates; `{project}` is filled by `linkLabel()` (WCAG 2.4.9). */
   sourceFor: string;
   liveFor: string;
+  /** Alt text of the case-study screenshot. */
+  screenshotOf: string;
   caseStudyFor: string;
   live: string;
   /** Label on the button that opens a live product; `live` stays the status badge. */

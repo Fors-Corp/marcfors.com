@@ -1,0 +1,28 @@
+---
+project: "Fors Torrent"
+stack:
+  - "C++20"
+  - "Qt 6"
+  - "libtorrent"
+  - "CMake"
+repo: "https://github.com/marcfs31/torrent"
+order: 8
+description: "Um gestor de downloads torrent para macOS, Windows e Linux, em C++20 com Qt 6 e libtorrent. Uma app de secretária e uma linha de comandos gerem os mesmos downloads através de um único serviço em segundo plano. Feito com o Claude Opus 5.6. Código público."
+shot: "A janela principal em modo demo, com torrents inventados."
+---
+
+## Problema
+
+A maioria dos clientes torrent prende o download a uma janela: se a fechares, ou trabalhares por SSH, precisas de outro programa com a sua própria lista. Queria um único conjunto de downloads que uma app de secretária e um terminal pudessem gerir, em três sistemas operativos. Era também um teste de até onde um agente de IA consegue levar um projeto nativo em C++ quando os controlos são rigorosos.
+
+## Abordagem
+
+Um serviço em segundo plano, `torrent-service`, é dono de todos os downloads. A app de secretária e o comando `torrent` são seus clientes. Comunicam em JSON, uma mensagem por linha, por um socket local no macOS e no Linux e por um named pipe no Windows. Só o utilizador que executa o serviço se pode ligar, e este não abre nenhuma porta de rede para o controlo. Uma única pasta do código usa a libtorrent.
+
+A app aceita links magnet, ficheiros `.torrent` e links web, escolha de ficheiros, fila, limites de velocidade e de partilha, um horário semanal e uma pasta vigiada. Está em inglês, espanhol e catalão, e um teste encontra as traduções em falta. A linha de comandos completa-se com a tecla Tab em bash, zsh, fish e PowerShell.
+
+O Claude Opus 5.6 escreveu o código sob a minha direção. Cada alteração passa pelo GitHub Actions em Linux, Windows e nos dois tipos de Mac: 121 casos de teste, clang-format, clang-tidy e verificações dos pacotes finais. Os testes só usam pares no mesmo computador.
+
+## Resultado
+
+Versão 0.12.1, com cerca de 12 000 linhas de C++ e pacotes para os três sistemas: assinados e notarizados para macOS, um instalador para Windows e `.deb`, `.rpm` e AppImage para Linux. É uma versão inicial e o instalador do Windows ainda não está assinado. O código é público para leitura, mas não é código aberto: reutilizá-lo exige autorização.

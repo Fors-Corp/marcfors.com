@@ -1,0 +1,28 @@
+---
+project: "Fors Torrent"
+stack:
+  - "C++20"
+  - "Qt 6"
+  - "libtorrent"
+  - "CMake"
+repo: "https://github.com/marcfs31/torrent"
+order: 8
+description: "Un gestionnaire de téléchargements torrent pour macOS, Windows et Linux, en C++20 avec Qt 6 et libtorrent. Une application de bureau et une ligne de commande gèrent les mêmes téléchargements via un seul service en arrière-plan. Réalisé avec Claude Opus 5.6. Code source public."
+shot: "La fenêtre principale en mode démo, avec des torrents fictifs."
+---
+
+## Problème
+
+La plupart des clients torrent lient le téléchargement à une fenêtre : si on la ferme, ou si l'on travaille en SSH, il faut un autre programme avec sa propre liste. Je voulais un seul ensemble de téléchargements, géré aussi bien par une application de bureau que par un terminal, sur trois systèmes d'exploitation. C'était aussi un test : jusqu'où un agent d'IA peut-il porter un projet natif en C++ quand les contrôles sont stricts ?
+
+## Approche
+
+Un service en arrière-plan, `torrent-service`, possède tous les téléchargements. L'application de bureau et la commande `torrent` en sont les clients. Ils échangent du JSON, un message par ligne, par un socket local sous macOS et Linux et par un tube nommé sous Windows. Seul l'utilisateur qui exécute le service peut s'y connecter, et aucun port réseau n'est ouvert pour le contrôle. Un seul dossier du code utilise libtorrent.
+
+L'application gère les liens magnet, les fichiers `.torrent` et les liens web, le choix des fichiers, une file d'attente, des limites de vitesse et de partage, un planning hebdomadaire et un dossier surveillé. Elle existe en anglais, en espagnol et en catalan, et un test repère les traductions manquantes. La ligne de commande se complète avec la touche Tab dans bash, zsh, fish et PowerShell.
+
+Claude Opus 5.6 a écrit le code sous ma direction. Chaque changement passe par GitHub Actions sous Linux, Windows et les deux types de Mac : 121 cas de test, clang-format, clang-tidy et des contrôles sur les paquets finis. Les tests n'utilisent que des pairs sur le même ordinateur.
+
+## Résultat
+
+Version 0.12.1, avec environ 12 000 lignes de C++ et des paquets pour les trois systèmes : signés et notariés pour macOS, un installateur pour Windows, et `.deb`, `.rpm` et AppImage pour Linux. C'est une version précoce, et l'installateur Windows n'est pas encore signé. Le code source est public à la lecture, mais n'est pas open source : toute réutilisation demande une autorisation.

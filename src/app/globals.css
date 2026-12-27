@@ -795,9 +795,6 @@ h2, h3 {
   margin: 0 0 var(--s-2);
   color: var(--paper);
 }
-.rest-work {
-  margin-top: 28px;
-}
 
 .skill-groups {
   display: grid;
@@ -1399,6 +1396,26 @@ footer a {
 }
 .case-actions {
   margin: var(--s-3) 0 var(--s-2);
+}
+/* Wider than the reading column, never wider than the page. */
+.case-shot {
+  width: min(860px, 100vw - 2 * var(--s-6));
+  margin: var(--s-4) 0 0;
+}
+.case-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.case-shot figcaption {
+  margin-top: var(--s-2);
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+@media (max-width: 720px) {
+  .case-shot { width: 100%; }
 }
 .case .case-body {
   margin-top: 28px;

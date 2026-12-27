@@ -1,0 +1,28 @@
+---
+project: "Fors Torrent"
+stack:
+  - "C++20"
+  - "Qt 6"
+  - "libtorrent"
+  - "CMake"
+repo: "https://github.com/marcfs31/torrent"
+order: 8
+description: "Un gestor de descargas torrent para macOS, Windows y Linux, en C++20 con Qt 6 y libtorrent. Una app de escritorio y una línea de comandos gestionan las mismas descargas a través de un único servicio en segundo plano. Hecho con Claude Opus 5.6. Código público."
+shot: "La ventana principal en modo demo, con torrents inventados."
+---
+
+## Problema
+
+La mayoría de clientes torrent atan la descarga a una ventana: si la cierras, o trabajas por SSH, necesitas otro programa con su propia lista. Quería un solo conjunto de descargas que se pudiera gestionar desde una app de escritorio y desde el terminal, en tres sistemas operativos. También era una prueba de hasta dónde puede llevar un agente de IA un proyecto nativo en C++ cuando los controles son estrictos.
+
+## Enfoque
+
+Un servicio en segundo plano, `torrent-service`, es el dueño de todas las descargas. La app de escritorio y el comando `torrent` son clientes suyos. Se comunican en JSON, un mensaje por línea, por un socket local en macOS y Linux y por una tubería con nombre en Windows. Solo puede conectarse el usuario que ejecuta el servicio, que no abre ningún puerto de red para el control. Una única carpeta del código usa libtorrent.
+
+La app admite enlaces magnet, archivos `.torrent` y enlaces web, selección de archivos, cola, límites de velocidad y de compartición, un horario semanal y una carpeta vigilada. Está en inglés, español y catalán, y una prueba detecta las traducciones que faltan. La línea de comandos se completa con el tabulador en bash, zsh, fish y PowerShell.
+
+Claude Opus 5.6 escribió el código bajo mi dirección. Cada cambio pasa por GitHub Actions en Linux, Windows y los dos tipos de Mac: 121 casos de prueba, clang-format, clang-tidy y comprobaciones de los paquetes terminados. Las pruebas solo usan pares del propio ordenador.
+
+## Resultado
+
+Versión 0.12.1, con unas 12 000 líneas de C++ y paquetes para los tres sistemas: firmados y notarizados para macOS, un instalador para Windows y `.deb`, `.rpm` y AppImage para Linux. Es una versión temprana y el instalador de Windows aún no está firmado. El código es público para leerlo, pero no es código abierto: reutilizarlo requiere permiso.

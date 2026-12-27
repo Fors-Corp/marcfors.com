@@ -1,0 +1,29 @@
+---
+project: "Fors Plotter Serie"
+stack:
+  - "Electron"
+  - "React"
+  - "TypeScript"
+  - "uPlot"
+  - "Arduino"
+repo: "https://github.com/marcfs31/fors-plotter-serie"
+order: 9
+description: "Um plotter em direto para Arduino e outras placas que escrevem numa porta série, como app de secretária e como extensão do Arduino IDE 2. Lê a mesma saída que o Serial Plotter do Arduino, por isso os sketches funcionam sem alterações. Feito com o Claude Opus 5.6. Código público."
+shot: "Quatro sinais ao vivo da demo incluída, sem placa ligada."
+---
+
+## Problema
+
+O Serial Plotter do Arduino IDE 2 mostra 8 sinais e 50 amostras. Não permite ampliar, guardar o que se viu nem comparar duas placas. Queria um plotter que lesse a mesma saída, para não ter de mudar nenhum sketch, e que conservasse os dados.
+
+## Abordagem
+
+A app é feita com Electron, React e TypeScript, e a análise, o armazenamento e a lógica da vista estão num núcleo sem código de interface. Desenha até 64 sinais e conserva até 1 000 000 de amostras, com zoom, escala fixa, um painel por sinal e mínimo, média e máximo. Lê várias placas ou uma fonte de rede ao mesmo tempo, acrescenta sinais calculados como uma média móvel e guarda e reabre gravações em CSV.
+
+Partilhar a porta foi a parte difícil. No macOS e no Linux a app nunca a bloqueia: cerca de uma vez por segundo verifica se outro programa, como um carregamento do Arduino, a abriu, afasta-se e volta a ligar-se. O Windows cede uma porta a um só programa de cada vez, por isso a extensão liberta-a quando o IDE acaba de compilar e volta a ligar-se depois do carregamento.
+
+O Claude Opus 5.6 escreveu o código sob a minha direção. Os testes unitários cobrem o núcleo e o Playwright conduz a app real com placas simuladas.
+
+## Resultado
+
+A versão 0.3.0 existe para macOS, Windows e Linux, além da extensão do IDE, em inglês, espanhol e catalão. Não está assinada com um certificado pago, por isso o primeiro arranque mostra um aviso. O código é público para leitura, mas não é código aberto: reutilizá-lo exige autorização.

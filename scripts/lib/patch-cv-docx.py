@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep the current Fors Corp role and GitHub activity clause current in the CV."""
+"""Keep the GitHub activity clause current in the CV, and its two current roles separate."""
 
 from __future__ import annotations
 
@@ -13,11 +13,9 @@ ACTIVITY_RE = re.compile(
     r"\d{1,3}(?:,\d{3})* GitHub contributions in the past year; "
     r"\d+ pull requests \(\d+ merged\) across \d+ repositories in the last 30 days\."
 )
-CURRENT_ROLE_RE = re.compile(
-    r'(<w:t xml:space="preserve">)AI Software Engineer'
-    r'(</w:t></w:r><w:r><w:t xml:space="preserve"> \| Fors Corp</w:t>)'
-)
-CURRENT_ROLE = r"\1CEO &amp; CTO | AI Software Engineer\2"
+# The two current Fors Corp roles are separate entries, never one blended title.
+CURRENT_ROLES = ("CEO &amp; CTO", "Artificial Intelligence Engineer")
+BLENDED_ROLE = "CEO &amp; CTO | AI Software Engineer"
 
 
 def patch(docx: Path, clause: str) -> bool:
@@ -37,15 +35,13 @@ def patch(docx: Path, clause: str) -> bool:
 
     if not ACTIVITY_RE.search(xml):
         raise SystemExit("CV activity clause not found in word/document.xml")
-    if not CURRENT_ROLE_RE.search(xml) and "CEO &amp; CTO | AI Software Engineer" not in xml:
-        raise SystemExit("Current Fors Corp role not found in word/document.xml")
+    missing = [role for role in CURRENT_ROLES if f">{role}</w:t>" not in xml]
+    if missing or BLENDED_ROLE in xml:
+        raise SystemExit("The CV must list the two current Fors Corp roles as separate entries")
 
     next_xml, activity_count = ACTIVITY_RE.subn(clause, xml, count=1)
     if activity_count != 1:
         raise SystemExit(f"Expected 1 activity replacement, got {activity_count}")
-    next_xml, role_count = CURRENT_ROLE_RE.subn(CURRENT_ROLE, next_xml, count=1)
-    if role_count not in (0, 1):
-        raise SystemExit(f"Expected at most 1 role replacement, got {role_count}")
     if next_xml == xml:
         return False
 

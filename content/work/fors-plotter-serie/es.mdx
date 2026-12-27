@@ -1,0 +1,29 @@
+---
+project: "Fors Plotter Serie"
+stack:
+  - "Electron"
+  - "React"
+  - "TypeScript"
+  - "uPlot"
+  - "Arduino"
+repo: "https://github.com/marcfs31/fors-plotter-serie"
+order: 9
+description: "Un plotter en directo para Arduino y otras placas que escriben en un puerto serie, como app de escritorio y como extensión de Arduino IDE 2. Lee la misma salida que el Serial Plotter de Arduino, así que los sketches funcionan sin cambios. Hecho con Claude Opus 5.6. Código público."
+shot: "Cuatro señales en directo de la demo incluida, sin placa conectada."
+---
+
+## Problema
+
+El Serial Plotter de Arduino IDE 2 muestra 8 señales y 50 muestras. No permite ampliar, guardar lo que has visto ni comparar dos placas. Quería un plotter que leyera la misma salida, para no tener que cambiar ningún sketch, y que conservara los datos.
+
+## Enfoque
+
+La app está hecha con Electron, React y TypeScript, y el análisis, el almacenamiento y la lógica de la vista están en un núcleo sin código de interfaz. Dibuja hasta 64 señales y conserva hasta 1.000.000 de muestras, con zoom, escala fija, un panel por señal y mínimo, media y máximo. Lee varias placas o una fuente de red a la vez, añade señales calculadas como una media móvil y guarda y reabre grabaciones en CSV.
+
+Compartir el puerto fue lo difícil. En macOS y Linux la app nunca lo bloquea: más o menos una vez por segundo comprueba si otro programa, como una subida de Arduino, lo ha abierto, se aparta y vuelve a conectarse. Windows cede el puerto a un solo programa a la vez, así que la extensión lo suelta cuando el IDE termina de compilar y se reconecta después de la subida.
+
+Claude Opus 5.6 escribió el código bajo mi dirección. Las pruebas unitarias cubren el núcleo y Playwright maneja la app real con placas simuladas.
+
+## Resultado
+
+La versión 0.3.0 tiene compilaciones para macOS, Windows y Linux, además de la extensión del IDE, en inglés, español y catalán. No están firmadas con un certificado de pago, así que el primer arranque muestra un aviso. El código es público para leerlo, pero no es código abierto: reutilizarlo requiere permiso.
