@@ -91,16 +91,11 @@ components:
     padding: "10px 18px"
     height: "44px"
   nav-hire:
-    backgroundColor: "transparent"
-    textColor: "{colors.chart}"
+    backgroundColor: "{colors.chart}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
     padding: "0 14px"
     height: "44px"
-  hud-pill:
-    backgroundColor: "transparent"
-    textColor: "{colors.chart}"
-    rounded: "{rounded.xs}"
-    padding: "8px 12px"
 ---
 
 ## Overview
@@ -121,7 +116,7 @@ Dark default: ink `#070b14`, HUD panels `#0a1020`, paper `#d9e2f2`, chart `#4d7c
 
 ## Layout
 
-Sticky HUD header; full-bleed atlas stage as first viewport; legend strip (Work / Signal / Proof / Hire) then stacked open sections (projects, work, skills, lab, contact, activity, signal, edu). Max content width `--container` 1100px. Usable at 320px; legend collapses to 2 columns under 720px. Below 720px the hero identity block stacks under the graph (not overlaid) so atlas labels stay readable.
+Sticky HUD header; name, roles and Hire / CV / LinkedIn beside the atlas as first viewport; a recruiter facts block, then stacked open sections (projects, work, skills, lab, contact, activity, signal, edu). Max content width `--container` 1100px. Usable at 320px; below 960px the hero stacks: identity, facts, then the graph.
 
 ## Elevation & Depth
 
@@ -135,7 +130,7 @@ Soft radii from `--r-2xs` (4px) through `--r-lg` (18px); pills for nav chips. At
 
 - **BrandMark**: three linked nodes (constellation), phosphor + chart.
 - **WordAtlas**: canvas force graph; hero variant and case-study embed.
-- **nav-hire / hud-pill**: chrome actions; Hire never leaves the header.
+- **nav-hire**: the one filled chrome action; Hire never leaves the header.
 - **cta / cta.ghost**: filled chart vs outline.
 - **project-card**: panel + optional pointer spotlight wash.
 - **SignalBoard**: vitals/audit proof strip under Signal.

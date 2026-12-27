@@ -4,7 +4,6 @@ import { copy } from "@/data/copy";
 import { DEFAULT_LOCALE, OG_LOCALES } from "@/lib/locale";
 import { CRAWL_ROBOTS } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import "./globals.css";
 
 const { metaTitle: title, metaDescription: description } = copy[DEFAULT_LOCALE];
 

@@ -21,6 +21,15 @@ export function seedRing(count: number): SimPoint[] {
   });
 }
 
+// Balanced so the 56-word graph comes to rest inside the box. Repulsion used to
+// be 8x stronger against a third of the pull: it never settled, and most words
+// ended up piled on the walls and corners of the clamp box.
+const REPULSION = 0.00015;
+const CENTRE_PULL = 0.05;
+/** Floor on squared distance, so two coincident nodes part instead of exploding. */
+const MIN_DIST2 = 0.0004;
+const SPRING: Record<AtlasRelation, number> = { syn: 0.03, ant: 0.0175, tr: 0.0175, rel: 0.0175 };
+
 /** Undirected adjacency list — one bucket of `{ other, rel }` per node. */
 export function buildAdjacency(count: number, edges: readonly AtlasEdge[]): Neighbor[][] {
   const adj: Neighbor[][] = Array.from({ length: count }, () => []);
@@ -63,13 +72,13 @@ export function stepForces(
       const b = pts[j];
       const dx = a.x - b.x;
       const dy = a.y - b.y;
-      const d2 = dx * dx + dy * dy || 0.0001;
-      const rep = 0.0012 / d2;
+      const d2 = Math.max(dx * dx + dy * dy, MIN_DIST2);
+      const rep = REPULSION / d2;
       fx += dx * rep;
       fy += dy * rep;
     }
-    fx += (0.5 - a.x) * 0.014;
-    fy += (0.5 - a.y) * 0.014;
+    fx += (0.5 - a.x) * CENTRE_PULL;
+    fy += (0.5 - a.y) * CENTRE_PULL;
     a.vx = (a.vx + fx) * 0.82;
     a.vy = (a.vy + fy) * 0.82;
   }
@@ -80,7 +89,7 @@ export function stepForces(
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const d = Math.hypot(dx, dy) || 0.0001;
-    const k = ((d - REST[r]) / d) * (r === "syn" ? 0.06 : 0.035);
+    const k = ((d - REST[r]) / d) * SPRING[r];
     a.vx += dx * k;
     a.vy += dy * k;
     b.vx -= dx * k;
@@ -107,10 +116,8 @@ export function stepForces(
   return moved;
 }
 
-// This layout never comes to rest — see the module doc comment on
-// `shouldAnimate` — so both the reduced-motion snapshot and the full
-// animation's idle budget stop after the same fixed number of ticks rather
-// than waiting for a "moved" value that won't reliably drop below threshold.
+// Enough ticks for the shipped graph to come to rest (see REPULSION). A fixed
+// count keeps the build-time layout and the canvas on the same positions.
 export const IDLE_FRAME_BUDGET = 260;
 
 /**
@@ -123,13 +130,9 @@ export function settle(pts: SimPoint[], edges: readonly AtlasEdge[], ticks = IDL
 }
 
 /**
- * Whether the animate loop should schedule another frame. The all-pairs
- * repulsion in `stepForces` doesn't damp out — left running, `moved` keeps
- * oscillating (and can spike) indefinitely instead of settling near zero, so
- * an idle loop that waits for rest never stops. A held drag always continues
- * (the pointer is actively driving a node); otherwise the loop gets the same
- * `IDLE_FRAME_BUDGET` ticks as the reduced-motion snapshot and then goes
- * idle, matching what reduced-motion users see as "the" layout.
+ * Whether the animate loop should schedule another frame. A held drag always
+ * continues (the pointer is actively driving a node); otherwise the loop gets
+ * the same `IDLE_FRAME_BUDGET` ticks as the build-time layout and then goes idle.
  */
 export function shouldAnimate(frame: number, dragging: boolean, budget = IDLE_FRAME_BUDGET): boolean {
   return dragging || frame < budget;

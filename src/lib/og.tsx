@@ -69,7 +69,7 @@ export function openGraphImage(locale: Locale) {
               textTransform: "uppercase",
             }}
           >
-            {`${t.kicker} · ${t.seeking}`}
+            {t.seeking}
           </div>
         </div>
       </div>

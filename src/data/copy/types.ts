@@ -19,13 +19,8 @@ export type UiCopy = {
   activity: ActivityStrings;
   place: string;
   now: string;
-  kicker: string;
-  /** HUD pill in the sticky chrome — atlas is live. */
-  atlasLive: string;
-  /** Wordkeep App Store status ribbon on the hero stage. */
+  /** Wordkeep App Store status, captioning the hero atlas. */
   pendingRibbon: string;
-  /** Aria label for the first-viewport legend strip. */
-  legendLabel: string;
   /**
    * Two public titles. Index 0 is the Fors Corp office. Index 1 is the engineering role.
    * Render them as separate elements. Do not join them with a middle dot.
@@ -37,6 +32,19 @@ export type UiCopy = {
   metaDescription: string;
   tagline: string;
   lede: string;
+  /** Recruiter facts under the hero. Every value follows the CV. */
+  facts: {
+    /** Section heading; names the trade recruiters search for. */
+    title: string;
+    experience: string;
+    experienceValue: string;
+    focus: string;
+    location: string;
+    openTo: string;
+    openToValue: string;
+    languagesValue: string;
+    contact: string;
+  };
   proofLine: string;
   workTitle: string;
   breakTitle: string;

@@ -24,7 +24,6 @@ describe("recruiter emphasis", () => {
         t.contactLede,
         t.hirePathLede,
         t.roles.join("\n"),
-        t.kicker,
         careerBreak[locale].map((role) => role.body).join("\n"),
       ].join("\n");
       expect(t.hits.length).toBeGreaterThan(3);

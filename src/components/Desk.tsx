@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { NameWordmark } from "@/components/NameWordmark";
@@ -22,6 +23,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeSwitcherFallback } from "@/components/ThemeSwitcherFallback";
 import { TechnologyChips } from "@/components/TechnologyChips";
 import { linkLabel } from "@/lib/labels";
+import { leadSentences } from "@/lib/leadSentences";
 import { githubStats } from "@/lib/githubStats";
 import { CV_FILENAME, CV_PATH, FORS_CORP_URL, SITE_HOST, SITE_REPO } from "@/lib/site";
 import { SUPPORT_PATH } from "@/lib/support";
@@ -90,56 +92,6 @@ function HeartIcon() {
   );
 }
 
-/** Inline HUD icons for the hero legend strip — called from Desk JSX (~197–211). */
-function StripIcon({ kind }: { kind: "projects" | "signal" | "work" | "hire" }) {
-  const common = {
-    className: "strip-icon",
-    width: 20,
-    height: 20,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.75,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true as const,
-    focusable: false as const,
-  };
-  if (kind === "projects") {
-    return (
-      <svg {...common}>
-        <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
-        <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
-        <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
-        <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
-      </svg>
-    );
-  }
-  if (kind === "signal") {
-    return (
-      <svg {...common}>
-        <path d="M4 12h2.5l2-5 3 10 2.5-6H20" />
-      </svg>
-    );
-  }
-  if (kind === "work") {
-    return (
-      <svg {...common}>
-        <path d="M4 7h16" />
-        <path d="M4 12h16" />
-        <path d="M4 17h10" />
-        <circle cx="18.5" cy="17" r="1.5" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
-      <path d="m5 8 7 5 7-5" />
-    </svg>
-  );
-}
-
 function ProofLine({ text }: { text: string }) {
   // Every token in the proof line is a curated recruiter keyword, so all of them
   // are emphasised. (The old English-only `token === "Barcelona"` check left the
@@ -153,6 +105,62 @@ function ProofLine({ text }: { text: string }) {
         </span>
       ))}
     </p>
+  );
+}
+
+/** What a recruiter checks first, in one block. Values follow the CV. */
+function HeroFacts({ locale }: { locale: Locale }) {
+  const t = copy[locale];
+  const rows: [string, ReactNode][] = [
+    [t.facts.experience, t.facts.experienceValue],
+    [t.facts.focus, t.now],
+    [t.facts.location, t.place],
+    [t.facts.openTo, t.facts.openToValue],
+    [t.langsTitle, t.facts.languagesValue],
+    [
+      t.facts.contact,
+      <a className="hero-email" key="email" href={`mailto:${contact.email}`}>
+        {contact.email}
+      </a>,
+    ],
+  ];
+  return (
+    <div className="hero-facts">
+      <h2>{t.facts.title}</h2>
+      <dl>
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/** Full-size cards at the top of Selected work; later ones render compact. */
+const LEAD_PROJECTS = 6;
+
+function ProjectCard({ project, locale, compact = false }: { project: Project; locale: Locale; compact?: boolean }) {
+  const t = copy[locale];
+  return (
+    <article className={compact ? "card project-card project-card--compact" : "card project-card"}>
+      <div className="card-status">
+        <span className={project.live ? "badge live" : project.private ? "badge private" : "badge"}>
+          {project.live ? t.live : project.private ? t.private : t.public}
+        </span>
+        {project.live && project.private ? <span className="badge private">{t.private}</span> : null}
+      </div>
+      <h3>
+        {project.mark === "fors" ? <ForsMonogram /> : null}
+        {project.name}
+      </h3>
+      {/* The case study holds the whole story; the card only has to earn the click. */}
+      <p>{project.caseStudy ? leadSentences(project.blurb[locale]) : project.blurb[locale]}</p>
+      <TechnologyChips items={project.stack} />
+      {projectLinks(project, locale)}
+    </article>
   );
 }
 
@@ -218,23 +226,11 @@ export function Desk({
             <Link href={withLocale(locale, "/ask")} prefetch={false}>
               {t.askNav}
             </Link>
-            <a
-              href={SITE_REPO}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={linkLabel(t.sourceFor, SITE_HOST)}
-            >
-              {t.source}
-            </a>
             {/* Plain <a>, like the footer link: <Link> would prefetch /donate and fire the redirect on every view. */}
             <a className="nav-support" href={SUPPORT_PATH}>
               <HeartIcon />
               {t.supportLink}
             </a>
-            <span className="hud-pill" aria-hidden="true">
-              <span className="signal-pip" />
-              {t.atlasLive}
-            </span>
             <a className="nav-hire" href={mailTo(t.hireSubject)}>
               {t.hireCta}
             </a>
@@ -248,7 +244,6 @@ export function Desk({
         <main id="main" className="sheet" tabIndex={-1}>
           <section id="intro" className="hero atlas-hero">
             <div className="atlas-hero-intro">
-              <p className="atlas-pending">{t.pendingRibbon}</p>
               <div className="atlas-hero-title">
                 <h1 className="hero-name">
                   <NameWordmark className="name-wordmark name-wordmark-hero" />
@@ -257,7 +252,20 @@ export function Desk({
                 <p className="seeking">{t.seeking}</p>
                 <p className="tagline">{t.tagline}</p>
               </div>
+              <div className="cta-row">
+                <a className="cta" href={mailTo(t.hireSubject)}>
+                  {t.hireCta}
+                </a>
+                {/* The real CV file, straight to disk. Not the /print route, which builds a PDF from page markup. */}
+                <a className="cta ghost" href={CV_PATH} download={CV_FILENAME}>
+                  {t.cvCta}
+                </a>
+                <a className="cta ghost" href={contact.linkedin} target="_blank" rel="noopener noreferrer">
+                  LinkedIn
+                </a>
+              </div>
             </div>
+            <HeroFacts locale={locale} />
             <div className="atlas-hero-stage">
               {/* The graph is on screen from the first paint as a static
                   snapshot (with its legend, so nothing shifts later);
@@ -265,31 +273,9 @@ export function Desk({
               <div id={DESK_DEFER.atlas}>
                 <AtlasSnapshot locale={locale} variant="hero" layout={atlasLayout} />
               </div>
+              <p className="atlas-pending">{t.pendingRibbon}</p>
             </div>
-            <nav className="atlas-legend-strip" aria-label={t.legendLabel}>
-              <a href="#projects">
-                <StripIcon kind="projects" />
-                <span className="strip-label">{t.projectsTitle}</span>
-              </a>
-              <a href="#signal">
-                <StripIcon kind="signal" />
-                <span className="strip-label">{t.signalTitle}</span>
-              </a>
-              <a href="#work">
-                <StripIcon kind="work" />
-                <span className="strip-label">{t.workTitle}</span>
-              </a>
-              <a href={mailTo(t.hireSubject)}>
-                <StripIcon kind="hire" />
-                <span className="strip-label">{t.hireCta}</span>
-              </a>
-            </nav>
             <div className="atlas-hero-proof">
-              <div className="meta-row">
-                <span className="hit">{t.place}</span>
-                <span className="hit">{t.now}</span>
-                <span className="hit">{t.kicker}</span>
-              </div>
               <p className="lede">
                 <Emphasize text={t.lede} phrases={hits} />
               </p>
@@ -299,36 +285,20 @@ export function Desk({
                 <a className="cta ghost" href={mailTo(t.buildSubject)}>
                   {t.buildCta}
                 </a>
-                {/* The real CV file, straight to disk. Not the /print route, which builds a PDF from page markup. */}
-                <a className="cta ghost" href={CV_PATH} download={CV_FILENAME}>
-                  {t.cvCta}
-                </a>
               </div>
-              <a className="hero-email" href={`mailto:${contact.email}`}>
-                {contact.email}
-              </a>
             </div>
           </section>
 
           <section id="projects" className="section reveal">
             <h2>{t.projectsTitle}</h2>
             <div className="grid-cards">
-              {spotlight.map((project) => (
-                <article className="card project-card" key={project.name}>
-                  <div className="card-status">
-                    <span className={project.live ? "badge live" : project.private ? "badge private" : "badge"}>
-                      {project.live ? t.live : project.private ? t.private : t.public}
-                    </span>
-                    {project.live && project.private ? <span className="badge private">{t.private}</span> : null}
-                  </div>
-                  <h3>
-                    {project.mark === "fors" ? <ForsMonogram /> : null}
-                    {project.name}
-                  </h3>
-                  <p>{project.blurb[locale]}</p>
-                  <TechnologyChips items={project.stack} />
-                  {projectLinks(project, locale)}
-                </article>
+              {spotlight.slice(0, LEAD_PROJECTS).map((project) => (
+                <ProjectCard key={project.name} project={project} locale={locale} />
+              ))}
+            </div>
+            <div className="grid-cards grid-cards--compact">
+              {spotlight.slice(LEAD_PROJECTS).map((project) => (
+                <ProjectCard key={project.name} project={project} locale={locale} compact />
               ))}
             </div>
             {restWork.length > 0 ? (

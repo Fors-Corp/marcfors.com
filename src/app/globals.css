@@ -216,7 +216,7 @@
   align-items: center;
   gap: var(--s-1) 14px;
   font-size: var(--t-sm);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 /* Compact chrome menus: current language / theme as a pill, options in a panel. */
@@ -390,10 +390,10 @@
 .nav button:hover {
   color: var(--paper);
 }
-/* Outlined, never filled: a chart fill would swallow the chart label, and the
-   orbiting border stays on the hero's filled CTA. */
+/* The one filled control in the header: hiring is what the site is for. */
 .nav .nav-hire {
-  color: var(--brass);
+  background: var(--brass);
+  color: var(--brass-ink);
   padding: 0 var(--s-4);
   border: 1px solid var(--brass);
   border-radius: var(--r-pill);
@@ -401,32 +401,20 @@
 }
 .nav .nav-hire:hover {
   text-decoration: none;
-  background: color-mix(in srgb, var(--brass) 12%, transparent);
-  color: var(--paper);
+  background: color-mix(in srgb, var(--brass) 88%, var(--paper));
+  color: var(--brass-ink);
 }
-/* The tip hub, filled in the theme's warm accent with a heart: the one
-   colour in the nav that is not chart blue, so it reads as its own ask. */
+/* The tip hub: a quiet link with a warm heart, so it never outshouts Hire. */
 .nav .nav-support {
-  gap: var(--s-2);
-  min-height: 44px;
-  padding: var(--s-3) 22px;
-  border-radius: var(--r-pill);
-  background: var(--danger);
-  color: var(--ink);
-  font-weight: 600;
+  gap: 6px;
   letter-spacing: 0.02em;
   text-transform: none;
-  transition: filter var(--dur-base) var(--ease-standard), translate var(--dur-instant) var(--ease-standard);
 }
 .nav .nav-support:hover {
   text-decoration: none;
-  color: var(--ink);
-  filter: brightness(1.08);
-}
-.nav .nav-support:active {
-  translate: 0 1px;
 }
 .nav-support .heart {
+  color: var(--danger);
   flex: 0 0 14px;
 }
 /* The case-study header's way back to the atlas. */
@@ -918,6 +906,20 @@ h2, h3 {
   margin: var(--s-1) 0 var(--s-3);
 }
 
+.grid-cards--compact {
+  margin-top: var(--s-4);
+}
+.project-card--compact {
+  min-height: 0;
+  padding: var(--s-4);
+}
+.project-card--compact h3 {
+  font-size: var(--t-title);
+}
+.project-card--compact p {
+  font-size: var(--t-body-sm);
+}
+
 .badge {
   font-size: var(--t-xs);
   letter-spacing: 0.1em;
@@ -1313,16 +1315,37 @@ footer a {
 }
 .span-row.error { color: var(--danger); }
 
+/* Icon-only theme trigger where the header is tight; its aria-label names it. */
+@media (max-width: 1100px) {
+  .themes-menu .chrome-menu-label { display: none; }
+}
+@media (max-width: 900px) {
+  .nav { gap: 0 10px; }
+  .chrome-menu-trigger { padding: 0 10px; }
+  .langs-menu .chrome-menu-trigger .lang-code { display: none; }
+}
+
 @media (max-width: 720px) {
   .job { grid-template-columns: 1fr; gap: var(--s-2); }
+  /* Two short rows: name and menus, then links and Hire. The nav's children
+     join the header's own flex row so the menus can sit beside the name. */
   .top {
-    flex-direction: column;
-    align-items: flex-start;
-    margin: 0 0 var(--s-6);
-    padding: 14px 14px;
-    gap: var(--s-3);
+    justify-content: flex-start;
+    margin: 0 0 var(--s-4);
+    padding: var(--s-1) 14px;
+    gap: 0 10px;
     top: 6px;
   }
+  .nav { display: contents; }
+  .brand { order: -2; margin-right: auto; }
+  .chrome-menu { order: -1; margin-left: 0; }
+  .top [id="desk-defer-theme"] { order: -1; }
+  /* The Ask launcher is already pinned to the corner. */
+  .nav > a[href$="/ask"] { display: none; }
+  /* Still one tap away in Contact and the footer. */
+  .nav .nav-support { display: none; }
+  .nav .nav-hire { min-height: 36px; margin: var(--s-1) 0 var(--s-1) auto; }
+  .project-card--compact .chips { display: none; }
   .atlas-hero-intro {
     padding: 14px 14px var(--s-4);
   }
@@ -1347,12 +1370,15 @@ footer a {
   .wrap { padding: 22px max(var(--s-4), env(safe-area-inset-right)) 72px max(var(--s-4), env(safe-area-inset-left)); }
   h1 { font-size: var(--t-4xl); }
   .cta { width: 100%; }
+  .atlas-hero-intro .cta.ghost { flex: 1 1 0; width: auto; }
   .links a { flex: 1 1 auto; }
   .repo-row { grid-template-columns: minmax(0, 1fr); }
   .tip { width: min(240px, 86vw); }
   .signal-rail { width: 2px; }
-  .nav > a:not(.nav-hire):not(.nav-support) {
+  .nav > a {
     font-size: var(--t-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 }
 
@@ -1453,18 +1479,6 @@ footer a {
 
 
 /* ---- Semantic Atlas hero ---- */
-.hud-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  padding: var(--s-2) var(--s-3);
-  border: 1px solid color-mix(in srgb, var(--brass) 70%, transparent);
-  color: color-mix(in srgb, var(--brass) 85%, var(--paper));
-  font-size: var(--t-xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border-radius: var(--r-xs);
-}
 .atlas-hero {
   display: grid;
   gap: var(--s-5);
@@ -1474,7 +1488,7 @@ footer a {
 .atlas-hero-intro {
   display: grid;
   gap: var(--s-4);
-  max-width: 720px;
+  align-content: center;
   position: relative;
   z-index: var(--z-raised);
   padding: 18px var(--s-5) var(--s-5);
@@ -1503,7 +1517,7 @@ footer a {
   /* Shorter first-viewport stage — less paint before the LCP tagline settles.
      Match the live stage wash so Speed Index treats the hero as visually
      complete while the canvas chunk waits out the mobile TBT window. */
-  min-height: clamp(160px, min(28vh, 28vw), 260px);
+  min-height: clamp(220px, 34vh, 300px);
   border: 0;
   border-radius: var(--r-none);
   background:
@@ -1512,7 +1526,7 @@ footer a {
 }
 /* Hero stage must win over the later embed `.atlas-stage` rule. */
 .atlas-hero .atlas-stage {
-  height: clamp(160px, min(28vh, 28vw), 260px);
+  height: clamp(220px, 34vh, 300px);
   border-radius: var(--r-none);
   border: 0;
   /* Own surface — graph ink stays inside this panel only. */
@@ -1521,19 +1535,64 @@ footer a {
   background: var(--bg2);
 }
 .atlas-pending {
-  position: static;
-  justify-self: start;
-  width: fit-content;
-  max-width: 100%;
   margin: 0;
-  padding: var(--s-3) 18px;
-  border: 1px solid var(--signal);
-  border-radius: var(--r-md);
-  color: var(--signal);
+  padding: 0 var(--s-6) var(--s-4);
+  color: var(--paper-dim);
   font-size: var(--t-ui);
-  letter-spacing: 0.02em;
-  /* Opaque enough without backdrop-filter (blur delayed sibling LCP paint). */
-  background: color-mix(in srgb, var(--ink) 94%, var(--panel));
+  background: color-mix(in srgb, var(--bg2) 70%, var(--ink));
+}
+/* Recruiter facts: label over value, three across on a desktop. */
+.hero-facts {
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--ink) 92%, var(--panel));
+}
+.hero-facts h2 {
+  margin: 0 0 var(--s-4);
+  color: var(--paper);
+  font-size: var(--t-title);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.hero-facts dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: var(--s-4) var(--s-6);
+  margin: 0;
+}
+.hero-facts dt {
+  color: var(--paper-dim);
+  font-size: var(--t-ui);
+}
+.hero-facts dd {
+  margin: 0;
+  color: var(--paper);
+  font-size: var(--t-md);
+  line-height: 1.5;
+}
+.hero-facts .hero-email {
+  font: inherit;
+  color: var(--brass);
+}
+@media (max-width: 360px) {
+  .brand .brand-mark { display: none; }
+  .brand .name-wordmark { height: 15px; }
+  .chrome-menu-trigger { padding: 0 var(--s-2); }
+  .atlas-hero-intro .cta.ghost { flex-basis: 100%; }
+}
+/* Name and actions beside the graph, so both land in the first screen. */
+@media (min-width: 960px) {
+  .atlas-hero {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  .atlas-hero-stage {
+    grid-area: 1 / 2;
+  }
+  .hero-facts,
+  .atlas-hero-proof {
+    grid-column: 1 / -1;
+  }
 }
 .atlas-hero-title {
   position: static;
@@ -1564,7 +1623,7 @@ footer a {
 @media (min-width: 900px) {
   .atlas-hero-title .role {
     flex-direction: row;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: baseline;
     column-gap: 0.75em;
     min-height: 1.2em;
@@ -1579,60 +1638,6 @@ footer a {
   margin-top: var(--s-2);
   color: var(--paper-dim);
   max-width: 42ch;
-}
-.atlas-legend-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-3);
-  padding: var(--s-4) 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  overflow: visible;
-}
-.atlas-legend-strip a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-3);
-  min-height: 52px;
-  padding: 14px 18px;
-  border: 1px solid color-mix(in srgb, var(--brass) 42%, var(--line));
-  border-radius: var(--r-lg);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--brass) 10%, transparent), transparent 55%),
-    color-mix(in srgb, var(--panel) 88%, var(--bg2));
-  color: var(--paper);
-  text-decoration: none;
-  /* Mono — keep Spectral off the above-fold hero so the LCP tagline does not
-     share a VeryHigh webfont fetch with the legend. */
-  font-family: var(--mono);
-  font-size: 1.05rem;
-  line-height: 1.2;
-  overflow: hidden;
-  transition: border-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), background var(--dur-fast) var(--ease-standard);
-}
-.atlas-legend-strip .strip-icon {
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  color: var(--brass);
-}
-.atlas-legend-strip .strip-label {
-  min-width: 0;
-}
-.atlas-legend-strip a:hover {
-  border-color: var(--signal);
-  color: var(--signal);
-  text-decoration: none;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--signal) 14%, transparent), transparent 55%),
-    color-mix(in srgb, var(--panel) 88%, var(--bg2));
-}
-.atlas-legend-strip a:hover .strip-icon {
-  color: var(--signal);
-}
-.atlas-legend-strip a:focus-visible {
-  outline: 2px solid var(--brass);
-  outline-offset: 2px;
 }
 .atlas-hero-proof {
   display: grid;
@@ -1667,34 +1672,8 @@ footer a {
     height: clamp(220px, 38vh, 280px);
     min-height: clamp(220px, 38vh, 280px);
   }
-  .atlas-legend-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-2);
-    padding: 10px 0 var(--s-1);
-  }
-  .atlas-legend-strip a {
-    align-items: flex-start;
-    gap: var(--s-2);
-    min-height: 44px;
-    padding: 10px var(--s-3);
-    border-radius: var(--r-md);
-    font-size: 0.9rem;
-  }
-  .atlas-legend-strip .strip-icon {
-    flex: 0 0 18px;
-    width: 18px;
-    height: 18px;
-    margin-top: 1px;
-  }
-  .atlas-legend-strip .strip-label {
-    flex: 1 1 auto;
-    overflow-wrap: anywhere;
-    hyphens: auto;
-  }
   .atlas-pending {
-    font-size: var(--t-sm);
-    padding: var(--s-3) 14px;
-    border-radius: var(--r-md);
+    padding: 0 var(--s-3) var(--s-3);
   }
   .atlas-hero .atlas-legend {
     padding: 10px var(--s-3) var(--s-2);
@@ -1703,9 +1682,6 @@ footer a {
   }
   .atlas-hero .atlas-keys {
     gap: 6px 10px;
-  }
-  .hud-pill {
-    display: none;
   }
 }
 @media (max-width: 480px) {
@@ -1716,13 +1692,6 @@ footer a {
   .atlas-hero .atlas-stage--loading {
     height: clamp(200px, 34vh, 260px);
     min-height: clamp(200px, 34vh, 260px);
-  }
-  .atlas-legend-strip {
-    gap: 6px;
-  }
-  .atlas-legend-strip a {
-    padding: 9px 10px;
-    font-size: 0.85rem;
   }
 }
 
@@ -1745,7 +1714,7 @@ footer a {
   background: var(--panel);
 }
 .atlas-hero .atlas-stage--loading {
-  min-height: clamp(160px, min(28vh, 28vw), 260px);
+  min-height: clamp(220px, 34vh, 300px);
   border: 0;
   border-radius: var(--r-none);
   background:
@@ -2017,12 +1986,6 @@ footer a {
 
   /* No atlas-hero-stage entrance motion — sibling of the LCP intro; keep the
      first paint free of animation setup on the hero grid. */
-  .atlas-legend-strip a {
-    transition: border-color var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard), background-color var(--dur-base) var(--ease-standard), translate var(--dur-base) var(--ease-standard);
-  }
-  .atlas-legend-strip a:hover {
-    translate: 0 -2px;
-  }
 
 
   /* Highlighted chips catch the light one after another, then rest. */
@@ -2052,7 +2015,7 @@ footer a {
 
   /* Star Border: a light orbits the primary call-to-action's edge. Filled CTAs
      only: on the plain-text nav hire link a chart fill swallowed the chart label. */
-  .cta:not(.ghost) {
+  .path-card .cta:not(.ghost) {
     border-color: transparent;
     background:
       linear-gradient(var(--brass), var(--brass)) padding-box,
@@ -2118,7 +2081,6 @@ footer a {
     translate: none !important;
     transform: none !important;
   }
-  .atlas-legend-strip a { transition: none !important; translate: none !important; }
   .top { backdrop-filter: none; }
 }
 

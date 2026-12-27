@@ -17,6 +17,15 @@ describe("settledAtlasLayout", () => {
     });
   });
 
+  it("spreads the words out instead of piling them on the walls", () => {
+    const layout = settledAtlasLayout();
+    const onWall = layout.filter((p) => p.x <= 0.04 || p.x >= 0.97 || p.y <= 0.13 || p.y >= 0.94);
+    expect(onWall).toHaveLength(0);
+    layout.forEach((a, i) =>
+      layout.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(0.02)),
+    );
+  });
+
   it("stays inside the sim's clamp box and is computed once", () => {
     const layout = settledAtlasLayout();
     for (const p of layout) {

@@ -4,6 +4,29 @@ All notable changes to this project are versioned with [SemVer](https://semver.o
 
 ## Unreleased
 
+## 0.35.0 — 2026-12-27
+
+### Added
+
+- Recruiter facts under the hero in every locale: experience, focus, location and right to work, what Marc is open to, languages and contact. Values follow the CV.
+- Hire me, Download CV and LinkedIn buttons in the first screen.
+
+### Changed
+
+- Home titles, descriptions, hero lede and the facts heading target "AI Software Engineer" (for example "Marc Fors — AI Software Engineer in Barcelona · Fors Corp"). The two current roles stay separate and keep their titles.
+- The hero says it is open to AI engineering roles as well as partnerships, and sits beside the word graph on a desktop instead of above it.
+- The header is one row on a desktop and two on a phone (98px, was 274px). Hire me is its one filled control; Support is a quiet link, and on phones stays in Contact and the footer only. The "Atlas live" pill, the Source link and the four tiles under the graph are gone.
+- Selected work shows six full cards, then compact ones. Cards open with the first sentences of each blurb; the case study keeps the rest. LMaaS, forsight and Fors Design System move ahead of Fors Photography.
+- The homepage document is about 17% smaller over the wire. The stylesheet is imported by the locale layout, so it is no longer sent a second time for the not-found shell.
+
+### Fixed
+
+- The word graph settles into a readable layout. Repulsion was so strong that 48 of its 56 words ended up stacked on the walls and corners.
+
+### Security
+
+- `parse5` 8.1.1 and `semver` 6.3.2 / 7.8.6 clear one high and one moderate denial-of-service advisory.
+
 ## 0.34.1 — 2026-12-05
 
 ### Fixed

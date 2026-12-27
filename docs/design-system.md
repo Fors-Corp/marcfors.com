@@ -108,7 +108,7 @@ is the hover wash for outline buttons; 35–55% is the range for borders and rin
 | Lede | `--mono` (Manrope) | `--t-lg` 19px | 400 | `--lh-relaxed` 1.7 | — | `.lede` |
 | Body | `--mono` | `--t-base` 15px | 400 | `--lh-normal` 1.55 | — | Paragraphs |
 | UI label | `--mono` | `--t-sm` 12px | 500 | `--lh-snug` | 0.12–0.14em, UPPERCASE | Nav, CTA, back link |
-| Micro label | `--mono` | `--t-xs` 11px | 500 | `--lh-snug` | 0.08–0.1em, UPPERCASE | Chips, HUD pill, lang code |
+| Micro label | `--mono` | `--t-xs` 11px | 500 | `--lh-snug` | 0.08–0.1em, UPPERCASE | Chips, lang code |
 
 | Token | px | Role |
 |---|---|---|
@@ -164,7 +164,7 @@ counted, and the count may only go down (see §7).
 ### 3.4 Radius
 
 `--r-none` 0 (full-bleed atlas stage) · `--r-2xs` 4 (tiny badges) · `--r-xs` 6
-(skip link, HUD pill) · `--r-sm` 10 (tooltips, inputs) · `--r-md` 14 (cards,
+(skip link) · `--r-sm` 10 (tooltips, inputs) · `--r-md` 14 (cards,
 header, menus) · `--r-lg` 18 (legend tiles, embedded atlas) · `--r-pill` 999
 (buttons, chips, nav triggers). `50%` is allowed for dots only.
 
@@ -251,19 +251,14 @@ directional links. Don't put two primaries side by side.
 
 ### Nav hire — `.nav .nav-hire`
 
-Header Hire link. Outline only (never filled, so it can't compete with the hero
-CTA), `--r-pill`, 44px tall. Hover: 12% accent wash. Hire never leaves the
-header.
+Header Hire link and the only filled control in the header: accent fill,
+`--brass-ink` label, `--r-pill`, 44px tall (36px on phones). Hire never leaves
+the header.
 
 ### Support — `.nav .nav-support`
 
-The tip link. The only warm fill in the nav (`--danger` fill, `--ink` label,
-heart icon) so it reads as its own ask, not as navigation.
-
-### HUD pill — `.hud-pill`
-
-Small outlined status tag in the atlas HUD. `--r-xs`, 70% accent border, micro
-label. Informational, not clickable.
+The tip link. Plain nav text with a `--danger` heart, so it never outshouts
+Hire. Hidden under 720px, where Contact and the footer still carry it.
 
 ### Chrome menu — `.chrome-menu` (`<details>`)
 
@@ -282,7 +277,9 @@ on hover. Arrow rotated 180°.
 Tonal panel: `--panel`, 1px `--line`, `--r-md`, `--s-5` padding, grid with 10px
 gap. `.project-card` fixes the row order: status → title → blurb → chips →
 actions, with chips absorbing slack so actions align across a row. Optional
-pointer spotlight wash. No resting shadow.
+pointer spotlight wash. No resting shadow. The first six projects are full
+cards; `.project-card--compact` (smaller title and padding, no chips on phones)
+carries the rest. Cards open with `leadSentences()`; the case study has it all.
 
 ### Chip — `.chip`
 
@@ -309,11 +306,11 @@ One vitals row: label left, value right, 1px rule below, tabular numbers.
 Value colour follows the rating: `.good` `--signal`, `.needs-improvement`
 `--brass`, `.poor` `--danger`.
 
-### Legend strip — `.atlas-legend-strip`
+### Recruiter facts — `.hero-facts`
 
-The four doors under the hero (Work / Signal / Proof / Hire). Four columns
-(two under 720px), `--r-lg` tiles with a faint accent gradient, 52px min height,
-20px icon in `--brass`.
+Label-over-value `<dl>` under the hero: experience, focus, location, what Marc is
+open to, languages, contact. Values follow the CV. Three columns on desktop, one
+on a phone.
 
 ### Signal rail — `.signal-rail`
 
@@ -434,7 +431,7 @@ the migration: zero differences.
 2. **Fold the legacy 10 / 14 / 18 / 28px rhythm onto the scale.** 93 off-scale
    spacing lengths remain. Each snap is a small visual change, so do it a
    component at a time with screenshots, and lower the test baseline as you go.
-3. **Give the warm accent its own role.** `.nav-support` uses `--danger` as "the
+3. **Give the warm accent its own role.** The Support heart uses `--danger` as "the
    warm colour". Add a `--warm` (or `--support`) role to `ThemePalette` so the
    error colour can change without moving the tip button.
 4. **Derive the theme swatches.** `.theme-dot-*` hard-codes five hex values; red
